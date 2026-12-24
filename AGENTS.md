@@ -5,16 +5,16 @@ Read before changing anything. Detailed rules live in `.cursor/rules/` (Cursor) 
 
 | Work | Read first |
 |---|---|
-| Any UI, styling, color, typography or component change | `DESIGN-subway.md` |
+| Any UI, styling, color, typography or component change | `DESIGN.md` |
 | Any user-facing words | `COPY-voice.md` |
 | Licensing facts and plan data | `data/` is research-backed (`docs/research/`); never change it for a design task |
 | Rebranding / `app/theme.css` / `app/themeFonts.ts` / `npm run theme` | `docs/developer/theming.md` (never commit third-party DESIGN.md files) |
 | Worker, JSON API or MCP tools | `docs/developer/ai-clients.md`, `docs/architecture/adr-005-worker-api-mcp.md` |
 
-Design in one paragraph: the app borrows the NYC subway's design rules, not its artwork.
-Colored circles are route bullets and always mean identity (a module, workload family or
-add-on); status is never a circle. Line colors and letters come only from
-`lib/lineIdentity.ts`. No raw hex outside `app/globals.css`. No gradients. Never mention
-the subway, MTA or NYC in the product.
+Design in one paragraph: the default theme is Vercel-inspired (Geist, ink on near-white,
+hairline borders, pill buttons), and any DESIGN.md can replace it, so components read
+tokens and never hard-code a theme's look. Colored marks always mean identity (a module,
+workload family or add-on); status is never a mark. Line colors and letters come only from
+`lib/lineIdentity.ts`. No raw hex outside `app/globals.css`. No gradients.
 
 If a spec does not cover your case, stop and ask. Do not invent.

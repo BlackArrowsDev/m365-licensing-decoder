@@ -18,7 +18,7 @@ Use **Report an issue** in the app (it fills in the plans and feature you were l
 - Node 22 (`.nvmrc`). Run `npm ci`, then `npm run dev`.
 - Write the test first. Tests live in `__tests__/`, mirroring the source path.
 - Shared, framework-free logic goes in `lib/`. The Worker in `worker/` must only import from `lib/` and `data/`.
-- UI work follows [`DESIGN-subway.md`](DESIGN-subway.md). User-facing words follow [`COPY-voice.md`](COPY-voice.md).
+- UI work follows [`DESIGN.md`](DESIGN.md). User-facing words follow [`COPY-voice.md`](COPY-voice.md).
 - `make ci` must pass before you open a pull request.
 
 AI coding agents: read [`AGENTS.md`](AGENTS.md) first.

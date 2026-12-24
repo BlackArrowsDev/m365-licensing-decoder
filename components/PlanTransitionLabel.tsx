@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { SignArrow } from "@/components/subway/SignArrow";
+import { ArrowGlyph } from "@/components/ArrowGlyph";
 import {
   PLAN_TRANSITION_PLAIN_SEP,
   formatPlanTransitionLabel,
@@ -52,7 +52,7 @@ export function PlanTransitionLabel({
         {parts.map((part, index) => (
           <Fragment key={`${part}-${index}`}>
             {index > 0 ? (
-              <SignArrow direction="right" className={chevronClassName} />
+              <ArrowGlyph direction="right" className={chevronClassName} />
             ) : null}
             {part}
           </Fragment>

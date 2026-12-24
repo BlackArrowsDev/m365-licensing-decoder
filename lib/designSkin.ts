@@ -27,7 +27,9 @@ const SAFE_LENGTHS = /^(\d+(\.\d+)?(px|rem|em)|0)( (\d+(\.\d+)?(px|rem|em)|0)){0
 const SAFE_SHADOW = /^[a-z0-9#.,()%\s-]+$/i;
 const MAX_CARD_PADDING_PX = 40;
 const MAX_HERO_TITLE_PX = 64;
-const PILL_RADIUS_PX = 999;
+/** A radius this large on a button means pill-shaped. */
+const PILL_RADIUS_PX = 32;
+const DEFAULT_BUTTON_HEIGHT = "2.5rem";
 const MIN_TRACKING_EM = -0.04;
 const MAX_TRACKING_EM = 0.12;
 const HOVER_KEYS = ["primary-hover", "primary-active", "primary-deep", "primary-press"];
@@ -42,7 +44,6 @@ export function buildSkin(design: DesignMd, palette: Record<string, string>): Sk
   const card = findComponent(design, COMPONENTS.card);
   return {
     shape: {
-      "--sign-rule-height": "0px",
       ...typeTokens("display", display),
       ...heroTitleSize(display),
       ...buttonShape(design, button),
@@ -102,9 +103,17 @@ function buttonShape(design: DesignMd, button: ResolvedComponent | undefined): R
   return {
     ...length("--button-radius", radius),
     ...length("--button-padding", button?.padding),
+    ...buttonHeight(button),
     ...typeTokens("button", button?.typography),
     "--button-font": "var(--brand-font-sans)",
   };
+}
+
+/** Buttons need a height when the design only pads them sideways ("0px 12px"). */
+function buttonHeight(button: ResolvedComponent | undefined): Record<string, string> {
+  if (button?.height) return length("--button-min-height", button.height);
+  const vertical = parseFloat(button?.padding?.split(" ")[0] ?? "");
+  return vertical === 0 ? { "--button-min-height": DEFAULT_BUTTON_HEIGHT } : {};
 }
 
 function cardShape(design: DesignMd, card: ResolvedComponent | undefined): Record<string, string> {
@@ -130,10 +139,10 @@ function headerColors(design: DesignMd, palette: Record<string, string>): Record
   const text = readable(color(header?.text), background) ?? palette["--foreground"];
   if (!background || !text) return {};
   return {
-    "--sign-bg": background,
-    "--sign-fg": text,
-    "--sign-muted": readable(palette["--muted-foreground"], background) ?? text,
-    "--sign-border": palette["--border"] ?? "transparent",
+    "--header-bg": background,
+    "--header-fg": text,
+    "--header-muted": readable(palette["--muted-foreground"], background) ?? text,
+    "--header-border": palette["--border"] ?? "transparent",
   };
 }
 

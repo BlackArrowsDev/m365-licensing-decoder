@@ -39,8 +39,8 @@ describe("buildTheme", () => {
       "--muted-foreground": "#475569",
       "--accent": "#2563eb",
       "--accent-text": "#1d4ed8",
-      "--sign-bg": "#ffffff",
-      "--sign-fg": "#0f172a",
+      "--header-bg": "#ffffff",
+      "--header-fg": "#0f172a",
     });
   });
 
@@ -54,7 +54,7 @@ describe("buildTheme", () => {
     });
     expect(theme.dark["--page"]).toBeUndefined();
     expect(theme.dark["--accent-text"]).toBeUndefined();
-    expect(theme.dark["--sign-bg"]).toBeUndefined();
+    expect(theme.dark["--header-bg"]).toBeUndefined();
   });
 
   it("should leave brand fills that vanish on the dark page out of dark mode", () => {
@@ -63,7 +63,7 @@ describe("buildTheme", () => {
   });
 
   it("should carry component shapes for both modes", () => {
-    expect(buildTheme(light).shape).toMatchObject({ "--sign-rule-height": "0px", "--card-radius": "10px" });
+    expect(buildTheme(light).shape).toMatchObject({ "--card-radius": "10px" });
   });
 
   it("should apply a dark design to both modes", () => {
@@ -98,8 +98,8 @@ describe("buildTheme", () => {
 
   it("should use the display and body font families", () => {
     const { fonts } = buildTheme(light);
-    expect(fonts["--brand-font-display"]).toBe("Space Grotesk, var(--font-inter-tight), sans-serif");
-    expect(fonts["--brand-font-sans"]).toBe("'IBM Plex Sans', var(--font-inter), sans-serif");
+    expect(fonts["--brand-font-display"]).toBe("Space Grotesk, var(--font-geist-sans), sans-serif");
+    expect(fonts["--brand-font-sans"]).toBe("'IBM Plex Sans', var(--font-geist-sans), sans-serif");
   });
 });
 
@@ -113,7 +113,7 @@ describe("buildTheme with a font catalog", () => {
     const theme = buildTheme(light, catalog);
     expect(theme.fontChoices).toEqual({ display: { family: "Space Grotesk" }, body: { family: "IBM Plex Sans" } });
     expect(theme.fonts["--brand-font-display"]).toBe(
-      "Space Grotesk, var(--theme-font-display), var(--font-inter-tight), sans-serif",
+      "Space Grotesk, var(--theme-font-display), var(--font-geist-sans), sans-serif",
     );
   });
 
@@ -124,12 +124,12 @@ describe("buildTheme with a font catalog", () => {
 
 describe("fontStack", () => {
   it("should drop generic and system families so the bundled font is the fallback", () => {
-    expect(fontStack("Söhne, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif", "var(--font-inter)"))
-      .toBe("Söhne, Roboto, var(--font-inter), sans-serif");
+    expect(fontStack("Söhne, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif", "var(--font-geist-sans)"))
+      .toBe("Söhne, Roboto, var(--font-geist-sans), sans-serif");
   });
 
   it("should return undefined when only generic families are listed", () => {
-    expect(fontStack("system-ui, sans-serif", "var(--font-inter)")).toBeUndefined();
+    expect(fontStack("system-ui, sans-serif", "var(--font-geist-sans)")).toBeUndefined();
   });
 });
 

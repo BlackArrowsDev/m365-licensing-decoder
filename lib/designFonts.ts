@@ -95,7 +95,7 @@ const MODULE_HEADER = [
   "// next/font downloads these from Google Fonts at build time and serves them from this site.",
 ];
 
-/** Committed default: no theme fonts, so the app keeps Inter and Inter Tight. */
+/** Committed default: no theme fonts, so the app keeps Geist. */
 export const DEFAULT_THEME_FONTS_MODULE = [
   ...MODULE_HEADER,
   "",

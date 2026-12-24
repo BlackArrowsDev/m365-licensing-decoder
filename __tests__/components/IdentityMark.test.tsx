@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { RouteBullet } from "@/components/subway/RouteBullet";
+import { IdentityMark } from "@/components/IdentityMark";
 
 const SIZES = [
   ["xs", "h-[16px]", "w-[16px]", "text-[10px]"],
@@ -10,10 +10,10 @@ const SIZES = [
   ["xl", "h-[56px]", "w-[56px]", "text-[34px]"],
 ] as const;
 
-describe("RouteBullet", () => {
+describe("IdentityMark", () => {
   it.each(SIZES)("should render a %s bullet at the spec size", (size, height, width, letter) => {
     render(
-      <RouteBullet line="purple" letter="S" size={size} label="Security add-on" />,
+      <IdentityMark line="purple" letter="S" size={size} label="Security add-on" />,
     );
 
     const bullet = screen.getByRole("img", { name: "Security add-on" });
@@ -33,7 +33,7 @@ describe("RouteBullet", () => {
 
   it("should render the gray line when unavailable", () => {
     render(
-      <RouteBullet
+      <IdentityMark
         line="turquoise"
         letter="C"
         size="sm"
@@ -50,7 +50,7 @@ describe("RouteBullet", () => {
 
   it("should append className on the root", () => {
     render(
-      <RouteBullet
+      <IdentityMark
         line="brown"
         letter="V"
         size="xs"

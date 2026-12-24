@@ -3,18 +3,26 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens — single palette (light/dark bases + shared semantics). */
+/*
+ * Design tokens. The default theme is derived from the Vercel-inspired DESIGN.md
+ * in Awesome DESIGN.md by VoltAgent (https://github.com/VoltAgent/awesome-design-md):
+ * Geist type, ink-on-white surfaces, hairline borders, pill buttons. Not affiliated
+ * with Vercel. app/theme.css (npm run theme) can override any token below.
+ */
 :root {
-  /* Brand fonts: app/theme.css (npm run theme) may override these two. */
-  --brand-font-sans: var(--font-inter);
-  --brand-font-display: var(--font-inter-tight);
-  --page: #F7F7F8;
+  --brand-font-sans: var(--font-geist-sans);
+  --brand-font-display: var(--font-geist-sans);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --page: #FAFAFA;
   --surface: #FFFFFF;
-  --border: #E4E4E7;
-  --foreground: #111111;
-  --muted-foreground: #5C5C66;
-  --accent: #1D4ED8;
-  --accent-text: #1D4ED8;
+  --border: #EBEBEB;
+  --foreground: #171717;
+  --muted-foreground: #4D4D4D;
+  --accent: #0761D1;
+  --accent-text: #0761D1;
   --background: var(--page);
   --sidebar: var(--surface);
   --sidebar-border: var(--border);
@@ -22,31 +30,33 @@
   --semantic-warning: #F19E39;
   --semantic-danger: #f87171;
   --semantic-neutral: #94a3b8;
-  --line-blue: #1D4ED8;
+  /* Category lines: hand-picked from the Vercel-inspired palette, clear of status hues. */
+  --line-blue: #0070F3;
   --line-blue-ink: #FFFFFF;
+  --line-purple: #7928CA;
+  --line-purple-ink: #FFFFFF;
+  --line-brown: #FF0080;
+  --line-brown-ink: #111111;
+  --line-turquoise: #29BC9B;
+  --line-turquoise-ink: #111111;
+  --line-yellow: #F9CB28;
+  --line-yellow-ink: #111111;
+  --line-lime: #A3D930;
+  --line-lime-ink: #111111;
+  /* Reserved lines: status, unavailable. Never themed, never a category. */
   --line-orange: #F96B1E;
   --line-orange-ink: #111111;
-  --line-lime: #6CC24A;
-  --line-lime-ink: #111111;
   --line-gray: #A1A1AA;
   --line-gray-ink: #111111;
-  --line-brown: #8F6030;
-  --line-brown-ink: #FFFFFF;
-  --line-yellow: #FACC15;
-  --line-yellow-ink: #111111;
   --line-red: #DC2626;
   --line-red-ink: #FFFFFF;
   --line-green: #15803D;
   --line-green-ink: #FFFFFF;
-  --line-purple: #B43AB0;
-  --line-purple-ink: #FFFFFF;
-  --line-turquoise: #0AA8CC;
-  --line-turquoise-ink: #111111;
   --line-slate: #71717A;
   --line-slate-ink: #FFFFFF;
-  --sign-bg: #000000;
-  --sign-fg: #FFFFFF;
-  --sign-muted: #A1A1AA;
+  --header-bg: #FFFFFF;
+  --header-fg: #171717;
+  --header-muted: #4D4D4D;
   --status-success-text: #15803D;
   --status-warning-text: #B45309;
   --status-danger-text: #DC2626;
@@ -55,112 +65,82 @@
   --ink-on-warning: #6B2710;
   --ink-on-danger: #450A0A;
   /* Module identity fills — Compare / Advise / Visualize */
-  --module-compare: var(--line-green);
-  --module-compare-hover: color-mix(in srgb, var(--line-green) 92%, #000);
-  --module-advise: var(--line-purple);
-  --module-advise-hover: color-mix(in srgb, var(--line-purple) 92%, #000);
-  --module-visualize: var(--line-orange);
-  --module-visualize-hover: color-mix(in srgb, var(--line-orange) 92%, #000);
+  --module-compare: #171717;
+  --module-compare-hover: #383838;
+  --module-compare-ink: #FFFFFF;
+  --module-advise: #0070F3;
+  --module-advise-hover: #0761D1;
+  --module-advise-ink: #FFFFFF;
+  --module-visualize: #7928CA;
+  --module-visualize-hover: #4C2889;
+  --module-visualize-ink: #FFFFFF;
   --cta: var(--module-advise);
   --cta-hover: var(--module-advise-hover);
-  /* Light mode: card depth + panels (dark uses none — see .dark) */
-  --card-shadow: 0 1px 2px 0 rgb(17 17 17 / 0.06);
+  --button-primary-bg: #171717;
+  --button-primary-fg: #FFFFFF;
+  --button-primary-hover: #383838;
+  --card-shadow: 0 1px 1px rgb(0 0 0 / 0.02), 0 2px 2px rgb(0 0 0 / 0.04);
   /* Licensing research callout (legacy shell; CalloutCard is preferred) */
   --research-callout-bg: #fffbeb;
   --research-callout-border: #e2e8f0;
   --research-callout-border-l: #fde68a;
   /*
-   * Component tokens. These values are the default look; app/theme.css
-   * (npm run theme) overrides them from a DESIGN.md's components block.
-   * Colors that follow the mode are written with var() so .dark applies.
+   * Component tokens. app/theme.css (npm run theme) overrides them from a
+   * DESIGN.md's components block. Colors that follow the mode use var().
    */
-  --sign-rule-height: 2px;
-  --sign-border: transparent;
-  --brand-fill: var(--sign-bg);
-  --brand-fill-ink: var(--sign-fg);
-  --display-weight: 700;
-  --display-tracking: -0.01em;
+  --header-border: var(--border);
+  --brand-fill: var(--button-primary-bg);
+  --brand-fill-ink: var(--button-primary-fg);
+  --display-weight: 600;
+  --display-tracking: -0.04em;
   --display-transform: none;
-  --hero-title-size: 1.875rem;
+  --hero-title-size: clamp(1.875rem, 4.5vw, 48px);
   --hero-bg: transparent;
   --hero-fg: var(--foreground);
   --hero-muted: var(--muted-foreground);
   --hero-padding: 0px;
-  --button-radius: 6px;
-  --button-padding: 0.75rem 1.25rem;
-  --button-font: var(--brand-font-display);
-  --button-weight: 600;
+  --button-radius: 100px;
+  --button-padding: 0 1rem;
+  --button-min-height: 2.5rem;
+  --button-font: var(--brand-font-sans);
+  --button-weight: 500;
   --button-tracking: normal;
   --button-transform: none;
-  --card-radius: 8px;
-  --card-padding: 1.25rem;
-  --card-band-inset: 1rem;
+  --card-radius: 12px;
+  --card-padding: 1.5rem;
+  --card-band-inset: 1.5rem;
   --card-bg: var(--surface);
   --card-border: var(--border);
-  --card-band-bg: var(--sign-bg);
-  --card-band-fg: var(--sign-fg);
+  --card-band-bg: var(--card-bg);
+  --card-band-fg: var(--foreground);
   --mark-radius: 9999px;
   --grid-gap: 1.5rem;
-  --module-compare-ink: var(--line-green-ink);
-  --module-advise-ink: var(--line-purple-ink);
-  --module-visualize-ink: var(--line-orange-ink);
 }
 
 .dark {
-  --page: #111111;
-  --surface: #1F1F1F;
-  --border: #2A2A2A;
-  --foreground: #F1F2F4;
-  --muted-foreground: #A1A1AA;
-  --accent: #4D8BFF;
-  --accent-text: #4D8BFF;
+  --page: #0A0A0A;
+  --surface: #111111;
+  --border: #2E2E2E;
+  --foreground: #EDEDED;
+  --muted-foreground: #A1A1A1;
+  --accent: #3291FF;
+  --accent-text: #52A8FF;
   --background: var(--page);
   --sidebar: var(--surface);
   --sidebar-border: var(--border);
-  --semantic-success: #21c55e;
-  --semantic-warning: #F19E39;
-  --semantic-danger: #f87171;
-  --semantic-neutral: #94a3b8;
-  --line-blue: #1D4ED8;
-  --line-blue-ink: #FFFFFF;
-  --line-orange: #F96B1E;
-  --line-orange-ink: #111111;
-  --line-lime: #6CC24A;
-  --line-lime-ink: #111111;
-  --line-gray: #A1A1AA;
-  --line-gray-ink: #111111;
-  --line-brown: #8F6030;
-  --line-brown-ink: #FFFFFF;
-  --line-yellow: #FACC15;
-  --line-yellow-ink: #111111;
-  --line-red: #DC2626;
-  --line-red-ink: #FFFFFF;
-  --line-green: #15803D;
-  --line-green-ink: #FFFFFF;
-  --line-purple: #B43AB0;
-  --line-purple-ink: #FFFFFF;
-  --line-turquoise: #0AA8CC;
-  --line-turquoise-ink: #111111;
-  --line-slate: #71717A;
-  --line-slate-ink: #FFFFFF;
-  --sign-bg: #000000;
-  --sign-fg: #FFFFFF;
-  --sign-muted: #A1A1AA;
+  --header-bg: #0A0A0A;
+  --header-fg: #EDEDED;
+  --header-muted: #A1A1A1;
   --status-success-text: #21C55E;
   --status-warning-text: #F19E39;
   --status-danger-text: #F87171;
   --status-neutral-text: #94A3B8;
-  --ink-on-success: #054536;
-  --ink-on-warning: #6B2710;
-  --ink-on-danger: #450A0A;
-  --module-compare: var(--line-green);
-  --module-compare-hover: color-mix(in srgb, var(--line-green) 92%, #000);
-  --module-advise: var(--line-purple);
-  --module-advise-hover: color-mix(in srgb, var(--line-purple) 92%, #000);
-  --module-visualize: var(--line-orange);
-  --module-visualize-hover: color-mix(in srgb, var(--line-orange) 92%, #000);
-  --cta: var(--module-advise);
-  --cta-hover: var(--module-advise-hover);
+  --module-compare: #EDEDED;
+  --module-compare-hover: #CCCCCC;
+  --module-compare-ink: #0A0A0A;
+  --button-primary-bg: #EDEDED;
+  --button-primary-fg: #0A0A0A;
+  --button-primary-hover: #CCCCCC;
   --card-shadow: 0 0 #0000;
   --research-callout-bg: var(--surface);
   --research-callout-border: var(--border);
@@ -209,9 +189,9 @@
   --color-line-turquoise-ink: var(--line-turquoise-ink);
   --color-line-slate: var(--line-slate);
   --color-line-slate-ink: var(--line-slate-ink);
-  --color-sign-bg: var(--sign-bg);
-  --color-sign-fg: var(--sign-fg);
-  --color-sign-muted: var(--sign-muted);
+  --color-header-bg: var(--header-bg);
+  --color-header-fg: var(--header-fg);
+  --color-header-muted: var(--header-muted);
   --color-status-success-text: var(--status-success-text);
   --color-status-warning-text: var(--status-warning-text);
   --color-status-danger-text: var(--status-danger-text);
@@ -257,6 +237,7 @@ body {
   }
 
   .brand-button {
+    min-height: var(--button-min-height);
     border-radius: var(--button-radius);
     padding: var(--button-padding);
     font-family: var(--button-font);

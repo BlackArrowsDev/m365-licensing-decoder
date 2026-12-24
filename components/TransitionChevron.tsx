@@ -1,4 +1,4 @@
-import { SignArrow } from "@/components/subway/SignArrow";
+import { ArrowGlyph } from "@/components/ArrowGlyph";
 
 type TransitionChevronProps = {
   className?: string;
@@ -8,5 +8,5 @@ type TransitionChevronProps = {
 export function TransitionChevron({
   className = "h-4 w-4 shrink-0",
 }: TransitionChevronProps) {
-  return <SignArrow direction="right" className={className} />;
+  return <ArrowGlyph direction="right" className={className} />;
 }

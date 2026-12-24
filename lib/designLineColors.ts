@@ -15,6 +15,9 @@ const HUE_STEPS = 24;
 const SATURATION_RANGE = [0.45, 0.75] as const;
 const LIGHTNESS_RANGE = [0.4, 0.55] as const;
 const FALLBACK_SEED = "#3b6fd6";
+/** Danger red, warning amber and success green: categories must not look like status. */
+const STATUS_HUES = ["#ff0000", "#f5a623", "#21c55e"];
+const MIN_STATUS_HUE_GAP = 24;
 
 /**
  * Category line colors for a design: its own distinct brand hues first, then
@@ -27,9 +30,11 @@ export function pickLineColors(colors: Record<string, string>, page: string): Re
   const chosen: string[] = [];
   for (const value of [primary, ...candidateFills(colors, page)]) {
     if (chosen.length === THEMED_LINES.length) break;
-    if (isUsable(value, page) && isDistinct(value, chosen)) chosen.push(value);
+    const isBrandPrimary = value === primary;
+    if (!isUsable(value, page) || !isDistinct(value, chosen)) continue;
+    if (isBrandPrimary || !looksLikeStatus(value)) chosen.push(value);
   }
-  const candidates = wheelAround(chosen[0] ?? FALLBACK_SEED);
+  const candidates = wheelAround(chosen[0] ?? FALLBACK_SEED).filter((value) => !looksLikeStatus(value));
   while (chosen.length < THEMED_LINES.length) chosen.push(farthestHue(candidates, chosen));
   return Object.fromEntries(THEMED_LINES.map((line, i) => [line, { fill: chosen[i], ink: inkFor(chosen[i]) }]));
 }
@@ -37,6 +42,10 @@ export function pickLineColors(colors: Record<string, string>, page: string): Re
 function isUsable(value: string, page: string): boolean {
   const hsl = toHsl(value);
   return Boolean(hsl && hsl.saturation >= SATURATION_RANGE[0] / 2 && (contrastRatio(value, page) ?? 0) > 1);
+}
+
+function looksLikeStatus(value: string): boolean {
+  return STATUS_HUES.some((status) => hueDistance(status, value) < MIN_STATUS_HUE_GAP);
 }
 
 function isDistinct(value: string, chosen: string[]): boolean {

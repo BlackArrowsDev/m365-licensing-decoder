@@ -33,17 +33,8 @@ export function ComparisonSiteHeader() {
     <header
       ref={headerRef}
       data-condensed={condensed ? "true" : undefined}
-      className="sticky top-0 z-10 border-b border-[var(--sign-border)] bg-sign-bg text-sign-fg"
+      className="sticky top-0 z-10 border-b border-[var(--header-border)] bg-header-bg text-header-fg"
     >
-      {/*
-        Sign-band colors and rule, inlined. SignBand's fixed padding and
-        always-visible subtitle would fight this header's scroll compaction.
-      */}
-      <div
-        data-sign-rule
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-[6px] h-[var(--sign-rule-height)] bg-sign-fg"
-      />
       <div
         className={`mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 motion-safe:transition-[padding] motion-safe:duration-200 ${
           condensed ? "py-2" : "py-6"
@@ -52,10 +43,10 @@ export function ComparisonSiteHeader() {
         <Link
           href={HOME_HREF}
           aria-label="Home"
-          className="block rounded-lg outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-sign-bg"
+          className="block rounded-lg outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-header-bg"
         >
           <h1
-            className={`brand-display text-sign-fg motion-safe:transition-[font-size] motion-safe:duration-200 ${
+            className={`brand-display text-header-fg motion-safe:transition-[font-size] motion-safe:duration-200 ${
               condensed
                 ? "text-base sm:text-lg"
                 : "text-xl sm:text-2xl"
@@ -69,7 +60,7 @@ export function ComparisonSiteHeader() {
             }`}
           >
             <div className="overflow-hidden">
-              <p className="mt-1 text-sm text-sign-muted sm:text-base">
+              <p className="mt-1 text-sm text-header-muted sm:text-base">
                 Microsoft 365 licensing, decoded
               </p>
             </div>

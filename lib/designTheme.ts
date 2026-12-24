@@ -145,9 +145,9 @@ function buildFonts(design: DesignMd, choices: Theme["fontChoices"]): Record<str
     choice ? `var(${variable}), ${bundled}` : bundled;
   const display = fontStack(
     familyFor(design, DISPLAY_STYLES),
-    loaded(choices.display, DISPLAY_FONT_VAR, "var(--font-inter-tight)"),
+    loaded(choices.display, DISPLAY_FONT_VAR, "var(--font-geist-sans)"),
   );
-  const body = fontStack(familyFor(design, BODY_STYLES), loaded(choices.body, BODY_FONT_VAR, "var(--font-inter)"));
+  const body = fontStack(familyFor(design, BODY_STYLES), loaded(choices.body, BODY_FONT_VAR, "var(--font-geist-sans)"));
   return {
     ...(display ? { "--brand-font-display": display } : {}),
     ...(body ? { "--brand-font-sans": body } : {}),

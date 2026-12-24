@@ -46,27 +46,24 @@ describe("ComparisonSiteHeader", () => {
     );
   });
 
-  it("should render a sign band with a 2px rule on the page header", () => {
-    const { container } = render(<ComparisonSiteHeader />);
-    const rule = container.querySelector("[data-sign-rule]");
+  it("should color the page header from the header tokens with no decorative rule", () => {
+    render(<ComparisonSiteHeader />);
     const banner = screen.getByRole("banner");
 
-    expect(rule).toBeInTheDocument();
-    expect(rule).toHaveAttribute("aria-hidden", "true");
-    expect(rule).toHaveClass("top-[6px]", "h-[var(--sign-rule-height)]", "bg-sign-fg", "inset-x-0");
-    expect(banner).toHaveClass("bg-sign-bg", "text-sign-fg");
-    expect(banner).toHaveClass("border-b", "border-[var(--sign-border)]");
+    expect(banner.querySelector("[aria-hidden]")).toBeNull();
+    expect(banner).toHaveClass("bg-header-bg", "text-header-fg");
+    expect(banner).toHaveClass("border-b", "border-[var(--header-border)]");
     expect(banner).not.toHaveClass("bg-surface", "shadow-card");
-    expect(container.querySelector("[data-brand-stripe]")).not.toBeInTheDocument();
+    expect(banner.querySelector("[data-brand-stripe]")).not.toBeInTheDocument();
 
     const title = screen.getByRole("heading", { level: 1, name: APP_DISPLAY_NAME });
-    expect(title).toHaveClass("brand-display", "text-sign-fg");
+    expect(title).toHaveClass("brand-display", "text-header-fg");
     expect(title).not.toHaveClass("text-foreground");
     expect(screen.getByText("Microsoft 365 licensing, decoded")).toHaveClass(
-      "text-sign-muted",
+      "text-header-muted",
     );
     expect(screen.getByRole("link", { name: /home/i })).toHaveClass(
-      "focus-visible:ring-offset-sign-bg",
+      "focus-visible:ring-offset-header-bg",
     );
   });
 
@@ -105,7 +102,6 @@ describe("ComparisonSiteHeader", () => {
     expect(
       screen.getByText("Microsoft 365 licensing, decoded"),
     ).toBeInTheDocument();
-    expect(screen.getByRole("banner").querySelector("[data-sign-rule]")).toBeInTheDocument();
   });
 
   it("should use a smaller title when condensed", () => {

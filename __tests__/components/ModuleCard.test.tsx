@@ -56,7 +56,7 @@ describe("ModuleCard", () => {
     expect(cta.className).toMatch(/--module-advise/);
   });
 
-  it("should render a sign-band card without preview artwork", () => {
+  it("should render a header-band card without preview artwork", () => {
     const { container } = render(<ModuleCard module={compareModule} />);
 
     expect(container.querySelector("img")).not.toBeInTheDocument();
@@ -70,12 +70,12 @@ describe("ModuleCard", () => {
     expect(description.className).toMatch(/\bflex-1\b/);
   });
 
-  it("should render the module title once in a card sign band", () => {
+  it("should render the module title once in the card header band", () => {
     render(<ModuleCard module={compareModule} />);
 
     expect(screen.getAllByText("Compare")).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 3, name: "Compare" })).toBeInTheDocument();
-    expect(document.querySelector("[data-sign-rule]")).toBeInTheDocument();
+    expect(document.querySelector("[data-header-band]")).toBeInTheDocument();
     expect(screen.queryByText("./COMPARE")).not.toBeInTheDocument();
     expect(document.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
   });

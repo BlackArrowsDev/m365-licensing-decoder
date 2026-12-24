@@ -2,7 +2,7 @@
 
 import { useInfoTooltip } from "@/components/migration/AddOnInfoTrigger";
 import { useComparisonAddOns } from "@/components/migration/ComparisonAddOnContext";
-import { RouteBullet } from "@/components/subway/RouteBullet";
+import { IdentityMark } from "@/components/IdentityMark";
 import type { FrontlineAddOn } from "@/lib/frontlineAddOns";
 import { ADD_ON_LINES, LINE_CLASSES } from "@/lib/lineIdentity";
 import { formatUsd } from "@/lib/migrationPresentation";
@@ -94,7 +94,7 @@ function AddOnSwitch({
       >
         {identity ? (
           <span aria-hidden>
-            <RouteBullet
+            <IdentityMark
               line={identity.line}
               letter={identity.letter}
               size="sm"

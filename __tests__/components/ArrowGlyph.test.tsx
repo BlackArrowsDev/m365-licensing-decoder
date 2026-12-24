@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
-import { SignArrow, type SignArrowDirection } from "@/components/subway/SignArrow";
+import { ArrowGlyph, type ArrowGlyphDirection } from "@/components/ArrowGlyph";
 
-const ROTATION: Record<SignArrowDirection, number> = {
+const ROTATION: Record<ArrowGlyphDirection, number> = {
   right: 0,
   "down-right": 45,
   down: 90,
@@ -13,11 +13,11 @@ const ROTATION: Record<SignArrowDirection, number> = {
   "up-right": 315,
 };
 
-const DIRECTIONS = Object.keys(ROTATION) as SignArrowDirection[];
+const DIRECTIONS = Object.keys(ROTATION) as ArrowGlyphDirection[];
 
-describe("SignArrow", () => {
+describe("ArrowGlyph", () => {
   it.each(DIRECTIONS)("should render a %s arrow", (direction) => {
-    const { container } = render(<SignArrow direction={direction} />);
+    const { container } = render(<ArrowGlyph direction={direction} />);
     const arrow = container.querySelector("svg");
 
     expect(arrow).toBeInTheDocument();
@@ -31,8 +31,8 @@ describe("SignArrow", () => {
   });
 
   it("should append className on the root", () => {
-    const { container } = render(<SignArrow direction="right" className="text-sign-fg" />);
+    const { container } = render(<ArrowGlyph direction="right" className="text-header-fg" />);
 
-    expect(container.querySelector("svg")).toHaveClass("text-sign-fg");
+    expect(container.querySelector("svg")).toHaveClass("text-header-fg");
   });
 });

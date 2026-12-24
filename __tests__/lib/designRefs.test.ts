@@ -49,6 +49,7 @@ describe("findComponent", () => {
       borderColor: undefined,
       radius: "8px",
       padding: "12px 24px",
+      height: undefined,
       shadow: undefined,
       typography: { fontFamily: "Brand Sans", fontWeight: 500 },
     });

@@ -67,7 +67,7 @@ export function sidebarLogoSlotWidthPx(expanded: boolean): number {
 export const SIDEBAR_MODULE_MARK_COLLAPSED_PX = 40;
 
 /**
- * Shared expanded pill. Wide enough for "Visualize" at 24px Inter Tight,
+ * Shared expanded pill. Wide enough for "Visualize" at 24px in the display font,
  * short enough that the soon tile still fits the rail.
  */
 export const SIDEBAR_MODULE_MARK_EXPANDED_PX = 140;

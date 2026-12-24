@@ -21,7 +21,7 @@ const baseClass =
 const variantClass: Record<Exclude<ButtonVariant, "primary">, string> = {
   secondary:
     "brand-button font-medium text-muted-foreground hover:bg-white/[0.06]",
-  text: "brand-button px-1 py-1 font-medium text-muted-foreground hover:text-foreground",
+  text: "brand-button min-h-0 px-1 py-1 font-medium text-muted-foreground hover:text-foreground",
   destructive:
     "brand-button bg-danger text-ink-on-danger hover:opacity-90",
 };

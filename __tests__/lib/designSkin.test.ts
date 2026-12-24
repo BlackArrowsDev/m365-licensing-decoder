@@ -46,13 +46,12 @@ const design: DesignMd = {
 describe("buildSkin", () => {
   const skin = buildSkin(design, palette);
 
-  it("should turn the black sign band into the design's nav bar", () => {
+  it("should color the page header from the design's nav bar", () => {
     expect(skin.colors).toMatchObject({
-      "--sign-bg": "#faf6f1",
-      "--sign-fg": "#18191b",
-      "--sign-border": "#e0ded9",
+      "--header-bg": "#faf6f1",
+      "--header-fg": "#18191b",
+      "--header-border": "#e0ded9",
     });
-    expect(skin.shape["--sign-rule-height"]).toBe("0px");
   });
 
   it("should style cards from the design's card component", () => {
@@ -80,6 +79,16 @@ describe("buildSkin", () => {
   it("should fall back to ink for a primary button that would vanish on the page", () => {
     const pale = { ...design, colors: { ...design.colors, primary: "#f7f5f0" } };
     expect(buildSkin(pale, palette).colors["--button-primary-bg"]).toBe("#18191b");
+  });
+
+  it("should give buttons a height when the design pads them only sideways", () => {
+    const flat = { ...design, components: { ...design.components, "button-primary": { padding: "0px 12px" } } };
+    expect(buildSkin(flat, palette).shape["--button-min-height"]).toBe("2.5rem");
+  });
+
+  it("should use the button's own height when the design gives one", () => {
+    const tall = { ...design, components: { ...design.components, "button-primary": { height: "44px" } } };
+    expect(buildSkin(tall, palette).shape["--button-min-height"]).toBe("44px");
   });
 
   it("should take display type weight, tracking and a capped size", () => {
@@ -115,7 +124,7 @@ describe("buildSkin", () => {
   });
 
   it("should keep circular marks for a design with pill buttons", () => {
-    const pill = { ...design, rounded: { ...design.rounded, pill: "9999px" } };
+    const pill = { ...design, rounded: { ...design.rounded, pill: "100px" } };
     pill.components = { ...design.components, "button-primary": { rounded: "{rounded.pill}" } };
     expect(buildSkin(pill, palette).shape["--mark-radius"]).toBeUndefined();
   });

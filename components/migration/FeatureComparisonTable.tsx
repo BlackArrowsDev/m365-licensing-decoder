@@ -26,7 +26,7 @@ import type { Category, DiffStatus, Feature, FeatureDiff, Plan, Tier } from "@/l
 import { getRowImpactPresentation } from "@/lib/migrationRowImpact";
 import type { RowCue } from "@/lib/transitionAdvisoryConfig";
 import { AddOnSwitches } from "@/components/migration/AddOnSwitches";
-import { RouteBullet } from "@/components/subway/RouteBullet";
+import { IdentityMark } from "@/components/IdentityMark";
 import { ImpactTooltip } from "./ImpactTooltip";
 import { InclusionHoverTooltip } from "./InclusionHoverTooltip";
 import { ImpactDrawer, type DrawerState } from "./ImpactDrawer";
@@ -900,7 +900,7 @@ function CategoryBlock({
           )}
           {identity ? (
             <span aria-hidden>
-              <RouteBullet
+              <IdentityMark
                 line={identity.line}
                 letter={identity.letter}
                 size="sm"
@@ -920,7 +920,7 @@ function CategoryBlock({
                     key={mark.letter}
                     label={`${mark.addOnName}: ${mark.restored.join(", ")}`}
                   >
-                    <RouteBullet
+                    <IdentityMark
                       line={mark.line}
                       letter={mark.letter}
                       size="xs"
@@ -1088,7 +1088,7 @@ function RestoredWithAddOnMarker({ buyBack }: { buyBack: FeatureBuyBack }) {
   return (
     <span className="inline-flex items-center gap-1">
       {identity ? (
-        <RouteBullet
+        <IdentityMark
           line={identity.line}
           letter={identity.letter}
           size="xs"

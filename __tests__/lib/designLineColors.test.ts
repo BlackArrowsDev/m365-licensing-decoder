@@ -28,6 +28,17 @@ describe("pickLineColors", () => {
     }
   });
 
+  it("should keep added colors away from the status red, amber and green", () => {
+    const lines = pickLineColors({ primary: "#171717", ink: "#171717", "accent-red": "#ff4d4d", violet: "#7928ca" }, "#ffffff");
+    const fills = THEMED_LINES.map((line) => lines[line].fill);
+    expect(fills).not.toContain("#ff4d4d");
+    for (const fill of fills) {
+      for (const status of ["#ff0000", "#f5a623", "#21c55e"]) {
+        expect(hueDistance(fill, status), `${fill} vs ${status}`).toBeGreaterThanOrEqual(15);
+      }
+    }
+  });
+
   it("should give every line a readable letter color", () => {
     const lines = pickLineColors({ primary: "#00d992", ink: "#f2f2f2" }, "#101010");
     for (const line of THEMED_LINES) {

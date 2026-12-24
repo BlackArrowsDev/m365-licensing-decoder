@@ -1,4 +1,4 @@
-export const SIGN_ARROW_DIRECTIONS = [
+export const ARROW_GLYPH_DIRECTIONS = [
   "up",
   "down",
   "left",
@@ -9,9 +9,9 @@ export const SIGN_ARROW_DIRECTIONS = [
   "up-left",
 ] as const;
 
-export type SignArrowDirection = (typeof SIGN_ARROW_DIRECTIONS)[number];
+export type ArrowGlyphDirection = (typeof ARROW_GLYPH_DIRECTIONS)[number];
 
-const ROTATION: Record<SignArrowDirection, number> = {
+const ROTATION: Record<ArrowGlyphDirection, number> = {
   up: 270,
   down: 90,
   left: 180,
@@ -22,13 +22,13 @@ const ROTATION: Record<SignArrowDirection, number> = {
   "up-left": 225,
 };
 
-type SignArrowProps = {
-  direction: SignArrowDirection;
+type ArrowGlyphProps = {
+  direction: ArrowGlyphDirection;
   className?: string;
 };
 
 /** Geometric arrow drawn in currentColor. Hidden because nearby words carry the meaning. */
-export function SignArrow({ direction, className }: SignArrowProps) {
+export function ArrowGlyph({ direction, className }: ArrowGlyphProps) {
   const classes = ["shrink-0", className].filter(Boolean).join(" ");
 
   return (

@@ -7,6 +7,7 @@ export interface ResolvedComponent {
   borderColor?: string;
   radius?: string;
   padding?: string;
+  height?: string;
   shadow?: string;
   typography?: DesignTypeStyle;
 }
@@ -47,6 +48,7 @@ export function findComponent(design: DesignMd, names: string[]): ResolvedCompon
     borderColor: resolveTokenRefs(design, raw.borderColor),
     radius: resolveTokenRefs(design, raw.rounded),
     padding: resolveTokenRefs(design, raw.padding),
+    height: resolveTokenRefs(design, raw.height),
     shadow: resolveTokenRefs(design, raw.shadow),
     typography: resolveTypography(design, raw.typography),
   };

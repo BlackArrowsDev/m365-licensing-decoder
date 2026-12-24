@@ -12,7 +12,7 @@ npm run theme -- --reset                                    # back to the defaul
 
 The command writes two files. **`app/theme.css`** loads after `app/globals.css` and sets the design's tokens. **`app/themeFonts.ts`** loads its fonts with `next/font/google`. Commit both in your fork and deploy (`npm run deploy`). Re-running the command replaces them.
 
-A theme restyles the whole app, not just its colors: the page header, cards, buttons, identity marks, headline type, fonts and corner radii all follow the design. With no theme applied, the app keeps its default look (`DESIGN-subway.md`).
+A theme restyles the whole app, not just its colors: the page header, cards, buttons, identity marks, headline type, fonts and corner radii all follow the design. With no theme applied, the app uses its default look, a Vercel-inspired theme (`DESIGN.md`).
 
 ## What a theme changes
 
@@ -35,15 +35,15 @@ Component tokens come from the DESIGN.md `components:` block. References such as
 
 | Part of the app | Tokens | Taken from |
 |-----------------|--------|------------|
-| Page header (default: black sign band with a white rule) | `--sign-bg`, `--sign-fg`, `--sign-muted`, `--sign-border`, `--sign-rule-height` | `top-nav` or `nav-bar` colors, else `canvas` and `ink`. The rule is hidden and a hairline border is added. |
+| Page header | `--header-bg`, `--header-fg`, `--header-muted`, `--header-border` | `top-nav` or `nav-bar` colors, else `canvas` and `ink`, with a hairline bottom border. |
 | Cards (module cards, card title bands) | `--card-bg`, `--card-border`, `--card-radius`, `--card-padding`, `--card-band-*`, `--card-shadow` | `feature-card`, `product-card`, `pricing-card` or `card` |
-| Primary buttons | `--button-primary-bg/-fg/-hover`, `--button-radius`, `--button-padding`, `--button-weight`, `--button-tracking`, `--button-transform` | `button-primary` (colors, `rounded`, `padding`, `typography`); hover from `primary-hover`, `primary-active`, `primary-deep` or `primary-press` |
+| Primary buttons | `--button-primary-bg/-fg/-hover`, `--button-radius`, `--button-padding`, `--button-min-height`, `--button-weight`, `--button-tracking`, `--button-transform` | `button-primary` (colors, `rounded`, `padding`, `typography`); hover from `primary-hover`, `primary-active`, `primary-deep` or `primary-press` |
 | Logo plate and "on" toggles | `--brand-fill`, `--brand-fill-ink` | the primary button color |
 | Headlines | `--display-weight`, `--display-tracking`, `--display-transform`, `--hero-title-size` | the `display-*` typography style. Letter spacing is converted to `em` and capped so small headings stay legible. |
 | Landing intro panel | `--hero-bg`, `--hero-fg`, `--hero-muted`, `--hero-padding` | `hero-band`, only when its background differs from the page |
 | Module colors (Compare, Advise, Visualize) | `--module-*`, `--module-*-ink`, `--module-*-hover` | `primary` for Compare. The next clearly different brand hues (`accent-*`, `secondary` and others first) go to Advise and Visualize. A single-hue brand uses its primary for all three. |
-| Identity marks (sidebar letters, route bullets) | `--mark-radius` | `rounded.md`; designs with pill buttons keep circles |
-| Category colors: the colored bar on each comparison-table row and its letter badge (Office, Email, Teams, Identity, Defender…) | `--line-blue`, `--line-yellow`, `--line-lime`, `--line-brown`, `--line-purple`, `--line-turquoise`, each with `-ink` | The design's own distinct brand hues first (primary, then `accent-*`, `secondary` and others), at least 30° apart. Missing colors are filled with hues spread around the wheel at the primary's saturation and lightness, so they still feel like the brand. Letters switch to black or white for 4.5:1. |
+| Identity marks (sidebar letters, category letter badges) | `--mark-radius` | `rounded.md`; designs with pill buttons (radius 32px or more) keep circles |
+| Category colors: the colored bar on each comparison-table row and its letter badge (Office, Email, Teams, Identity, Defender…) | `--line-blue`, `--line-yellow`, `--line-lime`, `--line-brown`, `--line-purple`, `--line-turquoise`, each with `-ink` | The design's own distinct brand hues first (primary, then `accent-*`, `secondary` and others), at least 30° apart. Missing colors are filled with the hues farthest from those already chosen, at the brand's saturation and lightness. Colors within 24° of the status red, amber or green are skipped (except the brand primary), and so are the design's own `success`, `warning`, `error` and similar tokens. Letters switch to black or white for 4.5:1. |
 | Risk and compliance callouts | `brand-card` plus the status colors | Card background, radius, padding and shadow follow the theme. The severity outline and label keep the status colors. |
 | Card grid spacing | `--grid-gap` | `spacing.lg` |
 

@@ -70,24 +70,23 @@ const SOLID_FILL_PAIRS = [
 ] as const;
 
 const LINE_TOKENS = [
-  ["--line-blue", "#1D4ED8", "--line-blue-ink", "#FFFFFF"],
+  ["--line-blue", "#0070F3", "--line-blue-ink", "#FFFFFF"],
   ["--line-orange", "#F96B1E", "--line-orange-ink", "#111111"],
-  ["--line-lime", "#6CC24A", "--line-lime-ink", "#111111"],
+  ["--line-lime", "#A3D930", "--line-lime-ink", "#111111"],
   ["--line-gray", "#A1A1AA", "--line-gray-ink", "#111111"],
-  ["--line-brown", "#8F6030", "--line-brown-ink", "#FFFFFF"],
-  ["--line-yellow", "#FACC15", "--line-yellow-ink", "#111111"],
+  ["--line-brown", "#FF0080", "--line-brown-ink", "#111111"],
+  ["--line-yellow", "#F9CB28", "--line-yellow-ink", "#111111"],
   ["--line-red", "#DC2626", "--line-red-ink", "#FFFFFF"],
   ["--line-green", "#15803D", "--line-green-ink", "#FFFFFF"],
-  ["--line-purple", "#B43AB0", "--line-purple-ink", "#FFFFFF"],
-  ["--line-turquoise", "#0AA8CC", "--line-turquoise-ink", "#111111"],
+  ["--line-purple", "#7928CA", "--line-purple-ink", "#FFFFFF"],
+  ["--line-turquoise", "#29BC9B", "--line-turquoise-ink", "#111111"],
   ["--line-slate", "#71717A", "--line-slate-ink", "#FFFFFF"],
 ] as const;
 
-const SIGN_TOKENS = [
-  ["--sign-bg", "#000000"],
-  ["--sign-fg", "#FFFFFF"],
-  ["--sign-muted", "#A1A1AA"],
-] as const;
+const HEADER_TOKENS = {
+  light: [["--header-bg", "#FFFFFF"], ["--header-fg", "#171717"], ["--header-muted", "#4D4D4D"]],
+  dark: [["--header-bg", "#0A0A0A"], ["--header-fg", "#EDEDED"], ["--header-muted", "#A1A1A1"]],
+} as const;
 
 const INK_ON_TOKENS = [
   ["--ink-on-success", "#054536"],
@@ -125,9 +124,9 @@ const EXPOSED_COLOR_TOKENS = [
   "line-turquoise-ink",
   "line-slate",
   "line-slate-ink",
-  "sign-bg",
-  "sign-fg",
-  "sign-muted",
+  "header-bg",
+  "header-fg",
+  "header-muted",
   "status-success-text",
   "status-warning-text",
   "status-danger-text",
@@ -144,44 +143,40 @@ describe("designTokens", () => {
   const darkBlock = blockBetween(globalsCss, "\n.dark {", "\n@theme inline {");
   const themeBlock = blockBetween(globalsCss, "@theme inline {", "\nbody {");
 
-  it("should set .dark tokens to the source-of-truth dark palette", () => {
-    expect(cssVar(darkBlock, "--page")).toBe("#111111");
-    expect(cssVar(darkBlock, "--surface")).toBe("#1F1F1F");
-    expect(cssVar(darkBlock, "--border")).toBe("#2A2A2A");
-    expect(cssVar(darkBlock, "--foreground")).toBe("#F1F2F4");
-    expect(cssVar(darkBlock, "--muted-foreground")).toBe("#A1A1AA");
-    expect(cssVar(darkBlock, "--accent")).toBe("#4D8BFF");
-    expect(cssVar(darkBlock, "--accent-text")).toBe("#4D8BFF");
-    expect(cssVar(darkBlock, "--cta")).toBe("var(--module-advise)");
-    expect(cssVar(darkBlock, "--cta-hover")).toBe("var(--module-advise-hover)");
-    expect(cssVar(darkBlock, "--module-compare")).toBe("var(--line-green)");
-    expect(cssVar(darkBlock, "--module-advise")).toBe("var(--line-purple)");
-    expect(cssVar(darkBlock, "--module-visualize")).toBe("var(--line-orange)");
+  it("should set .dark tokens to the default dark palette", () => {
+    expect(cssVar(darkBlock, "--page")).toBe("#0A0A0A");
+    expect(cssVar(darkBlock, "--surface")).toBe("#111111");
+    expect(cssVar(darkBlock, "--border")).toBe("#2E2E2E");
+    expect(cssVar(darkBlock, "--foreground")).toBe("#EDEDED");
+    expect(cssVar(darkBlock, "--muted-foreground")).toBe("#A1A1A1");
+    expect(cssVar(darkBlock, "--accent")).toBe("#3291FF");
+    expect(cssVar(darkBlock, "--accent-text")).toBe("#52A8FF");
+    expect(cssVar(darkBlock, "--button-primary-bg")).toBe("#EDEDED");
+    expect(cssVar(darkBlock, "--button-primary-fg")).toBe("#0A0A0A");
+    expect(cssVar(darkBlock, "--module-compare")).toBe("#EDEDED");
     expect(cssVar(darkBlock, "--card-shadow")).toBe("0 0 #0000");
   });
 
-  it("should set :root tokens to the derived light palette", () => {
-    expect(cssVar(rootBlock, "--page")).toBe("#F7F7F8");
+  it("should set :root tokens to the default light palette", () => {
+    expect(cssVar(rootBlock, "--page")).toBe("#FAFAFA");
     expect(cssVar(rootBlock, "--surface")).toBe("#FFFFFF");
-    expect(cssVar(rootBlock, "--border")).toBe("#E4E4E7");
-    expect(cssVar(rootBlock, "--foreground")).toBe("#111111");
-    expect(cssVar(rootBlock, "--muted-foreground")).toBe("#5C5C66");
-    expect(cssVar(rootBlock, "--accent")).toBe("#1D4ED8");
-    expect(cssVar(rootBlock, "--accent-text")).toBe("#1D4ED8");
+    expect(cssVar(rootBlock, "--border")).toBe("#EBEBEB");
+    expect(cssVar(rootBlock, "--foreground")).toBe("#171717");
+    expect(cssVar(rootBlock, "--muted-foreground")).toBe("#4D4D4D");
+    expect(cssVar(rootBlock, "--accent")).toBe("#0761D1");
+    expect(cssVar(rootBlock, "--accent-text")).toBe("#0761D1");
     expect(cssVar(rootBlock, "--cta")).toBe("var(--module-advise)");
     expect(cssVar(rootBlock, "--cta-hover")).toBe("var(--module-advise-hover)");
-    expect(cssVar(rootBlock, "--card-shadow")).toBe(
-      "0 1px 2px 0 rgb(17 17 17 / 0.06)",
-    );
+    expect(cssVar(rootBlock, "--button-primary-bg")).toBe("#171717");
+    expect(cssVar(rootBlock, "--card-shadow")).toBe("0 1px 1px rgb(0 0 0 / 0.02), 0 2px 2px rgb(0 0 0 / 0.04)");
   });
 
-  it("should keep the risk/status semantic palette in both themes (warning = brand orange)", () => {
-    for (const block of [rootBlock, darkBlock]) {
-      expect(cssVar(block, "--semantic-success")).toBe("#21c55e");
-      expect(cssVar(block, "--semantic-warning")).toBe("#F19E39");
-      expect(cssVar(block, "--semantic-danger")).toBe("#f87171");
-      expect(cssVar(block, "--semantic-neutral")).toBe("#94a3b8");
-    }
+  it("should define the status palette once, shared by both modes", () => {
+    expect(cssVar(rootBlock, "--semantic-success")).toBe("#21c55e");
+    expect(cssVar(rootBlock, "--semantic-warning")).toBe("#F19E39");
+    expect(cssVar(rootBlock, "--semantic-danger")).toBe("#f87171");
+    expect(cssVar(rootBlock, "--semantic-neutral")).toBe("#94a3b8");
+    expect(darkBlock).not.toMatch(/--semantic-/);
   });
 
   it("should not define retired --risk-low-* tint tokens", () => {
@@ -232,20 +227,15 @@ describe("designTokens", () => {
     expect(globalsCss).not.toContain("#5468ff");
   });
 
-  it("should meet WCAG AA contrast for text and fills in dark theme", () => {
-    const page = "#111111";
-    const surface = "#1F1F1F";
-    const foreground = "#F1F2F4";
-    const muted = "#A1A1AA";
-    const accentText = "#4D8BFF";
-
-    expect(contrastRatio(foreground, page)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(muted, page)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(foreground, surface)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(muted, surface)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(accentText, page)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(accentText, surface)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio("#FFFFFF", "#1D4ED8")).toBeGreaterThanOrEqual(4.5);
+  it("should meet WCAG AA contrast for text and fills in dark mode", () => {
+    for (const background of [cssVar(darkBlock, "--page"), cssVar(darkBlock, "--surface")]) {
+      for (const token of ["--foreground", "--muted-foreground", "--accent-text"]) {
+        expect(contrastRatio(cssVar(darkBlock, token), background)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    expect(
+      contrastRatio(cssVar(darkBlock, "--button-primary-fg"), cssVar(darkBlock, "--button-primary-bg")),
+    ).toBeGreaterThanOrEqual(4.5);
   });
 
   it("should use theme-aware sidebar nav hover backgrounds", () => {
@@ -351,38 +341,29 @@ describe("designTokens", () => {
     expect(globalsCss).not.toMatch(/scroll-padding-top:\s*\d+px/);
   });
 
-  it("should meet WCAG AA contrast for text and fills in light theme", () => {
-    const page = "#F7F7F8";
-    const surface = "#FFFFFF";
-    const foreground = "#111111";
-    const muted = "#5C5C66";
-    const accent = "#1D4ED8";
-    const nearWhite = "#F1F2F4";
-
-    expect(contrastRatio(foreground, page)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(muted, page)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(accent, page)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(foreground, surface)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(muted, surface)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(accent, surface)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(nearWhite, accent)).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it("should define the same line and ink tokens in both themes", () => {
-    for (const block of [rootBlock, darkBlock]) {
-      for (const [line, lineHex, ink, inkHex] of LINE_TOKENS) {
-        expect(cssVar(block, line)).toBe(lineHex);
-        expect(cssVar(block, ink)).toBe(inkHex);
+  it("should meet WCAG AA contrast for text and fills in light mode", () => {
+    for (const background of [cssVar(rootBlock, "--page"), cssVar(rootBlock, "--surface")]) {
+      for (const token of ["--foreground", "--muted-foreground", "--accent-text", "--accent"]) {
+        expect(contrastRatio(cssVar(rootBlock, token), background)).toBeGreaterThanOrEqual(4.5);
       }
     }
+    expect(
+      contrastRatio(cssVar(rootBlock, "--button-primary-fg"), cssVar(rootBlock, "--button-primary-bg")),
+    ).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("should define sign and solid-fill ink tokens in both themes", () => {
-    for (const block of [rootBlock, darkBlock]) {
-      for (const [name, hex] of [...SIGN_TOKENS, ...INK_ON_TOKENS]) {
-        expect(cssVar(block, name)).toBe(hex);
-      }
+  it("should define line and ink tokens once, shared by both modes", () => {
+    for (const [line, lineHex, ink, inkHex] of LINE_TOKENS) {
+      expect(cssVar(rootBlock, line)).toBe(lineHex);
+      expect(cssVar(rootBlock, ink)).toBe(inkHex);
     }
+    expect(darkBlock).not.toMatch(/--line-/);
+  });
+
+  it("should define header tokens per mode and solid-fill ink once", () => {
+    for (const [name, hex] of HEADER_TOKENS.light) expect(cssVar(rootBlock, name)).toBe(hex);
+    for (const [name, hex] of HEADER_TOKENS.dark) expect(cssVar(darkBlock, name)).toBe(hex);
+    for (const [name, hex] of INK_ON_TOKENS) expect(cssVar(rootBlock, name)).toBe(hex);
   });
 
   it("should set status text tokens per theme", () => {
@@ -396,25 +377,20 @@ describe("designTokens", () => {
     expect(cssVar(rootBlock, "--status-neutral-text")).toBe("#475569");
   });
 
-  it("should point module fills and hovers at line tokens in both themes", () => {
-    for (const block of [rootBlock, darkBlock]) {
-      expect(cssVar(block, "--module-compare")).toBe("var(--line-green)");
-      expect(cssVar(block, "--module-advise")).toBe("var(--line-purple)");
-      expect(cssVar(block, "--module-visualize")).toBe("var(--line-orange)");
-      expect(cssVar(block, "--module-compare-hover")).toBe(
-        "color-mix(in srgb, var(--line-green) 92%, #000)",
-      );
-      expect(cssVar(block, "--module-advise-hover")).toBe(
-        "color-mix(in srgb, var(--line-purple) 92%, #000)",
-      );
-      expect(cssVar(block, "--module-visualize-hover")).toBe(
-        "color-mix(in srgb, var(--line-orange) 92%, #000)",
-      );
+  it("should give each module a fill, hover and readable ink", () => {
+    for (const moduleKey of ["compare", "advise", "visualize"]) {
+      expect(
+        contrastRatio(cssVar(rootBlock, `--module-${moduleKey}-ink`), cssVar(rootBlock, `--module-${moduleKey}`)),
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(cssVar(rootBlock, `--module-${moduleKey}-hover`)).toMatch(/^#/);
     }
+    expect(
+      contrastRatio(cssVar(darkBlock, "--module-compare-ink"), cssVar(darkBlock, "--module-compare")),
+    ).toBeGreaterThanOrEqual(4.5);
   });
 
   it("should keep solid-fill ink at WCAG AA against its fill token", () => {
-    for (const block of [rootBlock, darkBlock]) {
+    for (const block of [rootBlock]) {
       for (const [ink, fill] of SOLID_FILL_PAIRS) {
         expect(contrastRatio(cssVar(block, ink), cssVar(block, fill))).toBeGreaterThanOrEqual(
           4.5,
@@ -432,7 +408,7 @@ describe("designTokens", () => {
   });
 
   it("should keep line ink at WCAG AA against its line color", () => {
-    for (const block of [rootBlock, darkBlock]) {
+    for (const block of [rootBlock]) {
       for (const [line, , ink] of LINE_TOKENS) {
         expect(
           contrastRatio(cssVar(block, ink), cssVar(block, line)),
@@ -466,19 +442,20 @@ describe("designTokens", () => {
   it("should route sans and display fonts through overridable brand variables", () => {
     expect(themeBlock).toContain("--font-sans: var(--brand-font-sans);");
     expect(themeBlock).toContain("--font-display: var(--brand-font-display);");
-    expect(rootBlock).toContain("--brand-font-sans: var(--font-inter);");
-    expect(rootBlock).toContain("--brand-font-display: var(--font-inter-tight);");
-    expect(themeBlock).not.toContain("--font-geist-sans");
+    expect(rootBlock).toContain("--brand-font-sans: var(--font-geist-sans);");
+    expect(rootBlock).toContain("--brand-font-display: var(--font-geist-sans);");
   });
 
-  it("should give every component token a default that keeps the default look", () => {
-    expect(cssVar(rootBlock, "--sign-rule-height")).toBe("2px");
-    expect(cssVar(rootBlock, "--button-radius")).toBe("6px");
-    expect(cssVar(rootBlock, "--card-radius")).toBe("8px");
+  it("should give every component token a default", () => {
+    expect(cssVar(rootBlock, "--button-radius")).toBe("100px");
+    expect(cssVar(rootBlock, "--button-min-height")).toBe("2.5rem");
+    expect(cssVar(rootBlock, "--card-radius")).toBe("12px");
     expect(cssVar(rootBlock, "--mark-radius")).toBe("9999px");
-    expect(cssVar(rootBlock, "--card-band-bg")).toBe("var(--sign-bg)");
-    expect(cssVar(rootBlock, "--brand-fill")).toBe("var(--sign-bg)");
-    expect(cssVar(rootBlock, "--module-compare-ink")).toBe("var(--line-green-ink)");
+    expect(cssVar(rootBlock, "--card-band-bg")).toBe("var(--card-bg)");
+    expect(cssVar(rootBlock, "--header-border")).toBe("var(--border)");
+    expect(cssVar(rootBlock, "--brand-fill")).toBe("var(--button-primary-bg)");
+    expect(cssVar(rootBlock, "--display-weight")).toBe("600");
+    expect(globalsCss).not.toMatch(/sign-rule|--sign-/);
   });
 
   it("should load theme fonts through app/themeFonts.ts, empty by default", () => {
@@ -486,15 +463,11 @@ describe("designTokens", () => {
     expect(readFileSync(resolve(__dirname, "../../app/themeFonts.ts"), "utf8")).toBe(DEFAULT_THEME_FONTS_MODULE);
   });
 
-  it("should load Inter and Inter Tight and drop Geist sans", () => {
-    expect(layoutTsx).toContain('variable: "--font-inter"');
-    expect(layoutTsx).toContain('variable: "--font-inter-tight"');
-    expect(layoutTsx).toMatch(/weight:\s*\["600",\s*"700",\s*"800"\]/);
-    expect(layoutTsx).toContain("Inter_Tight");
-    expect(layoutTsx).not.toMatch(/\bGeist\b/);
+  it("should load Geist and Geist Mono", () => {
+    expect(layoutTsx).toContain('variable: "--font-geist-sans"');
     expect(layoutTsx).toContain("Geist_Mono");
-    expect(layoutTsx).not.toContain("Fredoka");
-    expect(layoutTsx).toContain("${inter.variable}");
-    expect(layoutTsx).toContain("${interTight.variable}");
+    expect(layoutTsx).not.toMatch(/\bInter\b|Inter_Tight/);
+    expect(layoutTsx).toContain("${geistSans.variable}");
   });
+
 });

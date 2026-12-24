@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { SignArrow } from "@/components/subway/SignArrow";
-import { SignBand } from "@/components/subway/SignBand";
+import { ArrowGlyph } from "@/components/ArrowGlyph";
+import { HeaderBand } from "@/components/HeaderBand";
 import {
   liveCtaClassName,
   type LandingModule,
@@ -19,14 +19,14 @@ export function ModuleCard({ module }: { module: LandingModule }) {
 
   const body = (
     <>
-      <SignBand
+      <HeaderBand
         variant="card"
         title={
           <h3 className="text-[22px] leading-[1.1]">
             {module.title}
           </h3>
         }
-        trailing={<SignArrow direction="right" />}
+        trailing={<ArrowGlyph direction="right" />}
       />
       <div className="flex flex-1 flex-col p-[var(--card-padding)]">
         <p className="flex-1 text-sm leading-relaxed text-muted-foreground">

@@ -36,7 +36,7 @@ These rules apply to all work in this repo and load automatically:
 | Need | Location |
 |------|----------|
 | User-facing copy & voice (Apple marketing prose + anti-AI quality bar) | `COPY-voice.md` (guardrail: `.cursor/rules/copywriting-voice.mdc`) |
-| UI, styling, color and component work | `DESIGN-subway.md` (guardrail: `.cursor/rules/subway-design-system.mdc`) |
+| UI, styling, color and component work | `DESIGN.md` (guardrails: `.claude/rules/design-system.md`, `.cursor/rules/design-system.mdc`) |
 | System design, diagrams, ADRs | `docs/architecture/` |
 | Setup, workflows, how-to guides | `docs/developer/` |
 | Debugging, error resolution | `docs/troubleshooting/` |
