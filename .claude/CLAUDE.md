@@ -44,6 +44,7 @@ These rules apply to all work in this repo and load automatically:
 | AI coding rules | `.claude/rules/` (imported above) |
 | Deploying the Worker | `docs/developer/deploy-workers.md` |
 | MCP tools, AI client setup, JSON API | `docs/developer/ai-clients.md` |
+| Fork theming from a DESIGN.md (`npm run theme`, `app/theme.css`) | `docs/developer/theming.md` |
 
 **Key documents:**
 

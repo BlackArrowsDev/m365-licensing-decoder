@@ -462,9 +462,11 @@ describe("designTokens", () => {
     }
   });
 
-  it("should map sans and display fonts to Inter variables", () => {
-    expect(themeBlock).toContain("--font-sans: var(--font-inter);");
-    expect(themeBlock).toContain("--font-display: var(--font-inter-tight);");
+  it("should route sans and display fonts through overridable brand variables", () => {
+    expect(themeBlock).toContain("--font-sans: var(--brand-font-sans);");
+    expect(themeBlock).toContain("--font-display: var(--brand-font-display);");
+    expect(rootBlock).toContain("--brand-font-sans: var(--font-inter);");
+    expect(rootBlock).toContain("--brand-font-display: var(--font-inter-tight);");
     expect(themeBlock).not.toContain("--font-geist-sans");
   });
 

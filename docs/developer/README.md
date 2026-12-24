@@ -13,6 +13,7 @@ Everything you need to work in this codebase — setup, workflows, and conventio
 | [Deploy to Cloudflare Workers](deploy-workers.md) | Wrangler deploy, Git-connected builds, custom domains, routing |
 | [Connect an AI client](ai-clients.md) | MCP tools, client setup (Claude, ChatGPT, Cursor, VS Code, …), JSON API |
 | [Report an issue](report-issue.md) | In-app form that opens a prefilled GitHub issue |
+| [Theming with DESIGN.md](theming.md) | `npm run theme`: rebrand colors, fonts and radii from a DESIGN.md |
 | [Coding Standards](#coding-standards) | Conventions enforced in this project |
 | [**Licensing research**](../research/README.md) | Research notes behind the `data/` catalog |
 | [**Data & MCP handbook**](data-and-mcp-handbook.md) | **Updating YAML plan data**, `validate-data`, **Cursor MCP** (Microsoft Learn, verifying tools) |
@@ -62,6 +63,7 @@ All common tasks are available via `make`. Run `make help` to see the full list.
 | `make lint-fix` | Run ESLint with auto-fix |
 | `make typecheck` | Type-check the app and the Worker |
 | `make validate-data` | Validate plan YAML files for integrity |
+| `npm run theme -- <DESIGN.md>` | Apply a brand theme to `app/theme.css` (`--reset` to undo) |
 | `make ci` | Full CI locally (lint → typecheck → test → validate-data → build) |
 | `make clean` | Remove build artifacts and caches |
 | `make deploy` | Build and deploy the Worker (`wrangler login` first) |

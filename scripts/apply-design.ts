@@ -1,0 +1,70 @@
+/**
+ * Applies a DESIGN.md as this app's brand theme.
+ *
+ *   npm run theme -- path/to/DESIGN.md      (or a folder containing one)
+ *   npm run theme -- --reset                restore the default look
+ *
+ * Writes app/theme.css (or --out <file>). See docs/developer/theming.md.
+ */
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { DesignMdError, parseDesignMd } from "../lib/designMd";
+import { buildTheme } from "../lib/designTheme";
+import { DEFAULT_THEME_CSS, renderThemeCss } from "../lib/designThemeCss";
+
+const DEFAULT_OUT = path.join(process.cwd(), "app", "theme.css");
+const USAGE = "Usage: npm run theme -- <path to DESIGN.md or its folder> | --reset  [--out <file>]";
+
+function parseArgs(argv: string[]) {
+  const outIndex = argv.indexOf("--out");
+  if (outIndex < 0) return withFlags(argv, DEFAULT_OUT);
+  const rest = argv.filter((_, i) => i !== outIndex && i !== outIndex + 1);
+  return withFlags(rest, argv[outIndex + 1]);
+}
+
+function withFlags(rest: string[], out: string | undefined) {
+  return { out, reset: rest.includes("--reset"), input: rest.find((a) => !a.startsWith("--")) };
+}
+
+function resolveDesignFile(input: string): string {
+  const resolved = path.resolve(input.replace(/^~(?=\/)/, process.env.HOME ?? "~"));
+  if (!existsSync(resolved)) throw new DesignMdError(`Not found: ${resolved}`);
+  if (!statSync(resolved).isDirectory()) return resolved;
+  const inside = path.join(resolved, "DESIGN.md");
+  if (!existsSync(inside)) throw new DesignMdError(`No DESIGN.md in folder ${resolved}`);
+  return inside;
+}
+
+function main() {
+  const { out, reset, input } = parseArgs(process.argv.slice(2));
+  if (!out) throw new DesignMdError(USAGE);
+
+  if (reset) {
+    writeFileSync(out, DEFAULT_THEME_CSS);
+    console.log(`Restored the default theme in ${path.relative(process.cwd(), out)}.`);
+    return;
+  }
+  if (!input) throw new DesignMdError(USAGE);
+
+  const file = resolveDesignFile(input);
+  const design = parseDesignMd(readFileSync(file, "utf8"));
+  const theme = buildTheme(design);
+  writeFileSync(out, renderThemeCss(theme, design));
+
+  console.log(`Applied "${theme.name}" (${theme.isDark ? "dark" : "light"} design) to ${path.relative(process.cwd(), out)}.`);
+  console.log(`  colors: ${Object.keys(theme.light).length}, fonts: ${Object.keys(theme.fonts).length}, radii: ${Object.keys(theme.radii).length}`);
+  for (const [token, stack] of Object.entries(theme.fonts)) console.log(`  ${token}: ${stack}`);
+  for (const warning of theme.warnings) console.log(`  warning: ${warning}`);
+  if (Object.keys(design.attribution).length) {
+    console.log("  Attribution lines from the DESIGN.md were kept in the CSS header. Keep them if you publish.");
+  }
+  console.log("Preview with `npm run dev`. Undo with `npm run theme -- --reset`.");
+}
+
+try {
+  main();
+} catch (error) {
+  if (!(error instanceof DesignMdError)) throw error;
+  console.error(`theme: ${error.message}`);
+  process.exit(1);
+}

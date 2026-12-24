@@ -18,6 +18,7 @@
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit && tsc -p worker/tsconfig.json",
     "validate-data": "tsx scripts/validate-data.ts",
+    "theme": "tsx scripts/apply-design.ts",
     "worker:dev": "wrangler dev",
     "preview": "next build && wrangler dev",
     "deploy": "next build && wrangler deploy"

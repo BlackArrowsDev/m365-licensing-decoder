@@ -4,6 +4,10 @@
 > Codex). Every color role maps to a CSS variable in `app/globals.css`, mirrored in
 > `tailwind.config.ts` and `@theme inline`.
 >
+> **Forks:** `npm run theme` can restyle the neutral palette, fonts and radii from a DESIGN.md
+> into `app/theme.css` (see `docs/developer/theming.md`). Identity colors, bullets and status
+> rules in this spec still apply.
+>
 > **Status:** APPROVED by the maintainer, 2026-09-25, including every item previously marked
 > `⚑ SIGN-OFF` and the callout changes in section 5.11.
 

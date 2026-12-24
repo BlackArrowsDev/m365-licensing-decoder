@@ -24,7 +24,7 @@ The app borrows the NYC subway's design rules, not its artwork.
   `--status-*-text` tokens and the risk callout.
 - Line colors and letters come only from `lib/lineIdentity.ts`. Never invent a line,
   letter or color mapping.
-- No raw hex outside `app/globals.css`. Use token classes or `var(--line-*)`.
+- No raw hex outside `app/globals.css` (and the generated `app/theme.css`). Use token classes or `var(--line-*)`.
 - `--line-red`, `--line-green`, `--line-orange`, `--line-gray`, `--line-slate` are never
   category colors.
 - Bullets never change color with status, never fade, never get borders, shadows or

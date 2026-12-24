@@ -61,6 +61,17 @@ Then ask: *"What would our users lose moving from Microsoft 365 E5 to E3?"*
 
 Setup for Claude Desktop, ChatGPT, Cursor, VS Code and others: **[docs/developer/ai-clients.md](docs/developer/ai-clients.md)**.
 
+## Make it yours: themes from DESIGN.md
+
+Restyle your fork with any `DESIGN.md` design-system file, such as one from the **[Awesome DESIGN.md](https://github.com/VoltAgent/awesome-design-md)** collection by VoltAgent, or one you write:
+
+```bash
+npm run theme -- ../awesome-design-md/design-md/<name>   # writes app/theme.css
+npm run theme -- --reset                                 # default look
+```
+
+Colors, fonts and corner radii follow the design. Module colors keep their meaning. See the [theming guide](docs/developer/theming.md), including what you may and may not commit from third-party design files.
+
 ## Plans covered
 
 Microsoft 365 Business Basic, Standard and Premium; Office 365 E1; Microsoft 365 E3 and E5; Microsoft 365 F1 and F3. Commercial list prices in USD for annual upfront, annual billed monthly, and month-to-month terms.
@@ -92,7 +103,12 @@ Corrections to licensing data are the most valuable contribution. Use **Report a
 | [Deploy to Cloudflare Workers](docs/developer/deploy-workers.md) | Your own deployment |
 | [Connect an AI client](docs/developer/ai-clients.md) | MCP and API usage |
 | [Data handbook](docs/developer/data-and-mcp-handbook.md) | Editing and validating plan YAML |
+| [Theming with DESIGN.md](docs/developer/theming.md) | Rebranding your fork |
 | [Architecture](docs/architecture/README.md) | How the pieces fit |
+
+## Acknowledgements
+
+- Theming uses the DESIGN.md format and builds on the **[Awesome DESIGN.md](https://github.com/VoltAgent/awesome-design-md)** collection by **[VoltAgent](https://github.com/VoltAgent)** (MIT), with design analyses from [getdesign.md](https://getdesign.md). No third-party DESIGN.md files are included in this repository.
 
 ## License
 

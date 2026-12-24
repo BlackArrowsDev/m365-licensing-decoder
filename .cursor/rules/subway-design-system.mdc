@@ -20,7 +20,7 @@ without looking like an MTA product.
   `+ ~ ! ≠ =`, the `--status-*-text` tokens and the risk callout. No status dots, no pills.
 - **Line colors and letters come only from `lib/lineIdentity.ts`.** Never hard-code which
   color or letter a module, category or add-on gets. Never invent a new letter or line.
-- **No raw hex outside `app/globals.css`.** Use token classes (`bg-line-purple
+- **No raw hex outside `app/globals.css` (and the generated `app/theme.css`).** Use token classes (`bg-line-purple
   text-line-purple-ink`) or `var(--line-purple)`. `bg-[#...]` in a component is a defect.
 - **Reserved lines:** `--line-red`, `--line-green`, `--line-orange`, `--line-gray`,
   `--line-slate` are never assigned to a category.

@@ -5,6 +5,9 @@
 
 /* Design tokens — single palette (light/dark bases + shared semantics). */
 :root {
+  /* Brand fonts: app/theme.css (npm run theme) may override these two. */
+  --brand-font-sans: var(--font-inter);
+  --brand-font-display: var(--font-inter-tight);
   --page: #F7F7F8;
   --surface: #FFFFFF;
   --border: #E4E4E7;
@@ -181,8 +184,8 @@
   --color-ink-on-success: var(--ink-on-success);
   --color-ink-on-warning: var(--ink-on-warning);
   --color-ink-on-danger: var(--ink-on-danger);
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-inter-tight);
+  --font-sans: var(--brand-font-sans);
+  --font-display: var(--brand-font-display);
   --font-mono: var(--font-geist-mono);
 }
 

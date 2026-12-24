@@ -8,6 +8,7 @@ Read before changing anything. Detailed rules live in `.cursor/rules/` (Cursor) 
 | Any UI, styling, color, typography or component change | `DESIGN-subway.md` |
 | Any user-facing words | `COPY-voice.md` |
 | Licensing facts and plan data | `data/` is research-backed (`docs/research/`); never change it for a design task |
+| Rebranding / `app/theme.css` / `npm run theme` | `docs/developer/theming.md` (never commit third-party DESIGN.md files) |
 | Worker, JSON API or MCP tools | `docs/developer/ai-clients.md`, `docs/architecture/adr-005-worker-api-mcp.md` |
 
 Design in one paragraph: the app borrows the NYC subway's design rules, not its artwork.

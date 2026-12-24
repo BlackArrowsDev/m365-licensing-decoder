@@ -14,6 +14,7 @@ All project documentation lives under `docs/`, organized by purpose.
 | [developer/deploy-workers.md](developer/deploy-workers.md) | **Deploy** your own Cloudflare Worker (site + API + MCP) |
 | [developer/ai-clients.md](developer/ai-clients.md) | **Connect an AI client** over MCP, or call the JSON API |
 | [developer/report-issue.md](developer/report-issue.md) | Report an issue → prefilled GitHub issue |
+| [developer/theming.md](developer/theming.md) | **Rebrand** a fork from a DESIGN.md (Awesome DESIGN.md by VoltAgent) |
 
 ## Architecture
 

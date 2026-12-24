@@ -4,8 +4,11 @@ import { describe, expect, it } from "vitest";
 
 const REPO_ROOT = resolve(__dirname, "../..");
 const SCAN_ROOTS = ["components", "lib", "app"] as const;
-/** No component file is allowed to keep raw hex. */
-const ALLOWLIST = new Set<string>();
+/**
+ * Only color-processing code may hold raw hex: the theme builder compares DESIGN.md
+ * colors against the default page colors. UI code must use tokens.
+ */
+const ALLOWLIST = new Set<string>(["lib/designTheme.ts"]);
 const SOURCE_FILE = /\.tsx?$/;
 const RAW_HEX =
   /(?<![\w&])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z-])/g;

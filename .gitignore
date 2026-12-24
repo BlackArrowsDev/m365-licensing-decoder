@@ -70,3 +70,6 @@ dist-worker/
 # Local-only review notes
 /REVIEW-FINDINGS.md
 /.claude/claude-code-review-brief.md
+
+# Third-party DESIGN.md files you are trying out (their licenses may forbid republishing)
+/.design/
