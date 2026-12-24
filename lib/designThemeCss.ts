@@ -15,11 +15,12 @@ export const DEFAULT_THEME_CSS = `${comment([...HEADER, "", "No theme applied: t
 /** Renders a theme as CSS custom properties layered over app/globals.css. */
 export function renderThemeCss(theme: Theme, design: DesignMd): string {
   const shared = { ...theme.fonts, ...theme.radii };
-  const blocks = [
-    comment([...HEADER, "", `Theme: ${theme.name}`, ...attributionLines(design)]),
-    rule(":root", { ...theme.light, ...shared }),
-    rule(".dark", theme.dark),
-  ];
+  // A dark design applies everywhere. A light design's palette must not apply
+  // in dark mode: plain :root would tie with globals.css .dark and win by order.
+  const palette = theme.isDark
+    ? [rule(":root", { ...theme.light, ...shared }), rule(".dark", theme.dark)]
+    : [rule(":root", shared), rule(":root:not(.dark)", theme.light), rule(".dark", theme.dark)];
+  const blocks = [comment([...HEADER, "", `Theme: ${theme.name}`, ...attributionLines(design)]), ...palette];
   return `${blocks.filter(Boolean).join("\n\n")}\n`;
 }
 

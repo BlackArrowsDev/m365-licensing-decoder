@@ -111,6 +111,13 @@ describe("renderThemeCss", () => {
     expect(css).toMatch(/\.dark \{[^}]*--page: #101010;/);
   });
 
+  it("should scope a light design's palette to light mode so dark mode still switches", () => {
+    const css = renderThemeCss(buildTheme(light), light);
+    expect(css).toMatch(/:root:not\(\.dark\) \{[^}]*--page: #ffffff;/);
+    expect(css).not.toMatch(/:root \{[^}]*--page:/);
+    expect(css).toMatch(/:root \{[^}]*--brand-font-sans:/);
+  });
+
   it("should never emit an undefined value", () => {
     expect(renderThemeCss(buildTheme(dark), dark)).not.toContain("undefined");
   });
