@@ -46,7 +46,7 @@ describe("ModuleCard", () => {
 
     const cta = screen.getByText("Open Compare");
     expect(cta.className).toMatch(/--module-compare/);
-    expect(cta).toHaveClass("rounded-[6px]");
+    expect(cta).toHaveClass("brand-button");
   });
 
   it("should use Advise magenta for the Advise CTA", () => {
@@ -60,7 +60,7 @@ describe("ModuleCard", () => {
     const { container } = render(<ModuleCard module={compareModule} />);
 
     expect(container.querySelector("img")).not.toBeInTheDocument();
-    expect(container.firstElementChild).toHaveClass("rounded-[8px]", "bg-surface");
+    expect(container.firstElementChild).toHaveClass("brand-card");
   });
 
   it("should grow the description so CTAs align across equal-height cards", () => {
@@ -93,7 +93,7 @@ describe("ModuleCard", () => {
     render(<ModuleCard module={comingSoon} />);
 
     expect(screen.getByText("Soon")).toHaveClass(
-      "rounded-[6px]",
+      "brand-button",
       "bg-line-gray",
       "text-line-gray-ink",
     );

@@ -1,5 +1,7 @@
 import { MIN_TEXT_CONTRAST, contrastRatio, isDarkColor } from "./colorContrast";
+import { BODY_FONT_VAR, DISPLAY_FONT_VAR, chooseFont, type FontChoice, type GoogleFontCatalog } from "./designFonts";
 import type { DesignMd } from "./designMd";
+import { DISPLAY_STYLES, buildSkin } from "./designSkin";
 
 /** Default dark page in app/globals.css; a light design's accent must stay visible on it. */
 const DEFAULT_DARK_PAGE = "#111111";
@@ -26,7 +28,6 @@ const RADIUS_SOURCES: Record<string, string> = {
   "--radius-sm": "sm", "--radius-md": "md", "--radius-lg": "lg", "--radius-xl": "xl", "--radius-2xl": "xxl",
 };
 
-const DISPLAY_STYLES = ["display-lg", "display-xl", "display", "heading-lg", "display-md", "heading-md"];
 const BODY_STYLES = ["body-md", "body", "body-lg", "body-sm"];
 
 export interface Theme {
@@ -35,12 +36,28 @@ export interface Theme {
   light: Record<string, string>;
   dark: Record<string, string>;
   fonts: Record<string, string>;
+  /** Fonts app/themeFonts.ts loads with next/font/google (empty without a font catalog). */
+  fontChoices: { display?: FontChoice; body?: FontChoice };
   radii: Record<string, string>;
+  /** Component sizes and type (buttons, cards, marks); the same in both modes. */
+  shape: Record<string, string>;
   warnings: string[];
 }
 
-/** Maps a DESIGN.md's tokens onto this app's brand layer. Identity colors (modules, lines) are left alone. */
-export function buildTheme(design: DesignMd): Theme {
+/** Brand fills a light design may carry into dark mode, each with the tokens that travel with it. */
+const DARK_MODE_FILLS: Record<string, string[]> = {
+  "--accent": [],
+  "--button-primary-bg": ["--button-primary-fg", "--button-primary-hover", "--brand-fill", "--brand-fill-ink"],
+  "--module-compare": ["--module-compare-hover", "--module-compare-ink"],
+  "--module-advise": ["--module-advise-hover", "--module-advise-ink"],
+  "--module-visualize": ["--module-visualize-hover", "--module-visualize-ink"],
+};
+
+/**
+ * Maps a DESIGN.md onto this app: palette, fonts, radii and component tokens.
+ * Pass next/font's Google Fonts catalog to also choose fonts to load.
+ */
+export function buildTheme(design: DesignMd, fontCatalog?: GoogleFontCatalog): Theme {
   const warnings: string[] = [];
   const pick = (keys: string[]) => keys.map((k) => design.colors[k]).find((v) => v && SAFE_COLOR.test(v));
 
@@ -54,18 +71,19 @@ export function buildTheme(design: DesignMd): Theme {
 
   const accentText = readableAccent(pick(["link", "primary"]), palette, warnings);
   if (accentText) palette["--accent-text"] = accentText;
-  if (!isDark && palette["--foreground"]) {
-    palette["--sign-bg"] = palette["--foreground"];
-    palette["--sign-fg"] = page;
-  }
   checkText(palette, warnings);
+  const skin = buildSkin(design, palette);
+  const light = { ...palette, ...skin.colors };
+  const fontChoices = fontCatalog ? chooseFonts(design, fontCatalog) : {};
 
   return {
     name: design.name,
     isDark,
-    light: palette,
-    dark: isDark ? palette : lightDesignInDarkMode(palette, warnings),
-    fonts: buildFonts(design),
+    light,
+    dark: isDark ? light : lightDesignInDarkMode(light, warnings),
+    fonts: buildFonts(design, fontChoices),
+    fontChoices,
+    shape: skin.shape,
     radii: Object.fromEntries(
       Object.entries(RADIUS_SOURCES)
         .map(([token, key]) => [token, design.rounded[key]])
@@ -93,18 +111,41 @@ function checkText(palette: Record<string, string>, warnings: string[]) {
   }
 }
 
-function lightDesignInDarkMode(palette: Record<string, string>, warnings: string[]): Record<string, string> {
-  const accent = palette["--accent"];
-  const ratio = accent ? contrastRatio(accent, DEFAULT_DARK_PAGE) : null;
-  if (accent && (ratio === null || ratio >= MIN_UI_CONTRAST)) return { "--accent": accent };
-  warnings.push("The brand accent is too dark for dark mode; dark mode keeps the default accent.");
-  return {};
+/**
+ * Dark mode keeps the app's dark palette and borrows only brand fills that
+ * stand out on it, each with its text color and hover.
+ */
+function lightDesignInDarkMode(light: Record<string, string>, warnings: string[]): Record<string, string> {
+  const dark: Record<string, string> = {};
+  for (const [token, companions] of Object.entries(DARK_MODE_FILLS)) {
+    const fill = light[token];
+    if (!fill) continue;
+    const ratio = contrastRatio(fill, DEFAULT_DARK_PAGE);
+    if (ratio !== null && ratio < MIN_UI_CONTRAST) continue;
+    for (const key of [token, ...companions]) if (light[key]) dark[key] = light[key];
+  }
+  if (!dark["--accent"]) warnings.push("The brand accent is too dark for dark mode; dark mode keeps the default accent.");
+  return dark;
 }
 
-function buildFonts(design: DesignMd): Record<string, string> {
-  const family = (styles: string[]) => styles.map((s) => design.typography[s]?.fontFamily).find(Boolean);
-  const display = fontStack(family(DISPLAY_STYLES), "var(--font-inter-tight)");
-  const body = fontStack(family(BODY_STYLES), "var(--font-inter)");
+function chooseFonts(design: DesignMd, catalog: GoogleFontCatalog) {
+  const display = chooseFont(familyFor(design, DISPLAY_STYLES), catalog);
+  const body = chooseFont(familyFor(design, BODY_STYLES), catalog);
+  return { ...(display ? { display } : {}), ...(body ? { body } : {}) };
+}
+
+function familyFor(design: DesignMd, styles: string[]): string | undefined {
+  return styles.map((s) => design.typography[s]?.fontFamily).find(Boolean);
+}
+
+function buildFonts(design: DesignMd, choices: Theme["fontChoices"]): Record<string, string> {
+  const loaded = (choice: FontChoice | undefined, variable: string, bundled: string) =>
+    choice ? `var(${variable}), ${bundled}` : bundled;
+  const display = fontStack(
+    familyFor(design, DISPLAY_STYLES),
+    loaded(choices.display, DISPLAY_FONT_VAR, "var(--font-inter-tight)"),
+  );
+  const body = fontStack(familyFor(design, BODY_STYLES), loaded(choices.body, BODY_FONT_VAR, "var(--font-inter)"));
   return {
     ...(display ? { "--brand-font-display": display } : {}),
     ...(body ? { "--brand-font-sans": body } : {}),

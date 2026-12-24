@@ -5,7 +5,7 @@ import { loadLicenseAdvisorData } from "@/lib/licenseAdvisorData";
 
 function expectPrimaryButton(button: HTMLElement) {
   expect(button).toHaveClass("w-full");
-  expect(button).toHaveClass("rounded-[6px]");
+  expect(button).toHaveClass("brand-button");
   expect(button.className).toMatch(/--module-advise/);
   expect(button).not.toHaveClass("rounded-full");
 }

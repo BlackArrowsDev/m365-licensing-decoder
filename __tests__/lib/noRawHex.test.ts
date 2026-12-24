@@ -8,7 +8,11 @@ const SCAN_ROOTS = ["components", "lib", "app"] as const;
  * Only color-processing code may hold raw hex: the theme builder compares DESIGN.md
  * colors against the default page colors. UI code must use tokens.
  */
-const ALLOWLIST = new Set<string>(["lib/designTheme.ts"]);
+const ALLOWLIST = new Set<string>([
+  "lib/designTheme.ts",
+  "lib/designSkin.ts",
+  "lib/designModuleColors.ts",
+]);
 const SOURCE_FILE = /\.tsx?$/;
 const RAW_HEX =
   /(?<![\w&])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z-])/g;

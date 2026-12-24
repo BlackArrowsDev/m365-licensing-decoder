@@ -4,9 +4,13 @@
 > Codex). Every color role maps to a CSS variable in `app/globals.css`, mirrored in
 > `tailwind.config.ts` and `@theme inline`.
 >
-> **Forks:** `npm run theme` can restyle the neutral palette, fonts and radii from a DESIGN.md
-> into `app/theme.css` (see `docs/developer/theming.md`). Identity colors, bullets and status
-> rules in this spec still apply.
+> **Default theme.** This spec is the app's default look. `npm run theme` can replace it with
+> a DESIGN.md (see `docs/developer/theming.md`): palette, fonts, header, cards, buttons, module
+> colors and the corner radius of identity marks then follow that design, through the component
+> tokens in `app/globals.css`. The rules below still govern structure under any theme: one
+> header per page, circles/marks are identity only, status glyphs and tokens, workload line
+> colors from `lib/lineIdentity.ts`, and WCAG AA. Components must read the tokens (`brand-*`
+> classes, `var(--…)`) rather than hard-code the default values.
 >
 > **Status:** APPROVED by the maintainer, 2026-09-25, including every item previously marked
 > `⚑ SIGN-OFF` and the callout changes in section 5.11.

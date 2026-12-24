@@ -33,7 +33,7 @@ export function ComparisonSiteHeader() {
     <header
       ref={headerRef}
       data-condensed={condensed ? "true" : undefined}
-      className="sticky top-0 z-10 bg-sign-bg text-sign-fg"
+      className="sticky top-0 z-10 border-b border-[var(--sign-border)] bg-sign-bg text-sign-fg"
     >
       {/*
         Sign-band colors and rule, inlined. SignBand's fixed padding and
@@ -42,7 +42,7 @@ export function ComparisonSiteHeader() {
       <div
         data-sign-rule
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-[6px] h-[2px] bg-sign-fg"
+        className="pointer-events-none absolute inset-x-0 top-[6px] h-[var(--sign-rule-height)] bg-sign-fg"
       />
       <div
         className={`mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 motion-safe:transition-[padding] motion-safe:duration-200 ${
@@ -55,7 +55,7 @@ export function ComparisonSiteHeader() {
           className="block rounded-lg outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-sign-bg"
         >
           <h1
-            className={`font-display font-bold tracking-tight text-sign-fg motion-safe:transition-[font-size] motion-safe:duration-200 ${
+            className={`brand-display text-sign-fg motion-safe:transition-[font-size] motion-safe:duration-200 ${
               condensed
                 ? "text-base sm:text-lg"
                 : "text-xl sm:text-2xl"

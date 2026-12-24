@@ -14,7 +14,7 @@ export const DEFAULT_THEME_CSS = `${comment([...HEADER, "", "No theme applied: t
 
 /** Renders a theme as CSS custom properties layered over app/globals.css. */
 export function renderThemeCss(theme: Theme, design: DesignMd): string {
-  const shared = { ...theme.fonts, ...theme.radii };
+  const shared = { ...theme.fonts, ...theme.radii, ...theme.shape };
   // A dark design applies everywhere. A light design's palette must not apply
   // in dark mode: plain :root would tie with globals.css .dark and win by order.
   const palette = theme.isDark

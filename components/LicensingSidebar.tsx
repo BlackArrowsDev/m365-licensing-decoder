@@ -13,7 +13,7 @@ import {
   HOME_HREF,
   VISUALIZE_HREF,
 } from "@/lib/routes";
-import { MODULE_MARKS, type LineName } from "@/lib/lineIdentity";
+import type { ModuleTone } from "@/lib/moduleColors";
 import {
   SIDEBAR_ASIDE_TRANSITION_CLASS,
   SIDEBAR_COLLAPSE_TRANSITION_MS,
@@ -52,7 +52,7 @@ type NavItemProps = {
   title: string;
   isActive: boolean;
   collapsed: boolean;
-  line: LineName;
+  tone: ModuleTone;
   comingSoon?: boolean;
 };
 
@@ -67,7 +67,7 @@ function NavItem({
   title,
   isActive,
   collapsed,
-  line,
+  tone,
   comingSoon,
 }: NavItemProps) {
   const disabled = Boolean(comingSoon);
@@ -89,7 +89,7 @@ function NavItem({
         <SidebarModuleMark
           expanded={!collapsed}
           name={title}
-          line={line}
+          tone={tone}
         />
       </span>
       <span
@@ -262,21 +262,21 @@ export function LicensingSidebar({
           title="Compare"
           isActive={activeNav === "compare"}
           collapsed={showIconRail}
-          line={MODULE_MARKS.compare.line}
+          tone="compare"
         />
         <NavItem
           href={ADVISE_HREF}
           title="Advise"
           isActive={activeNav === "advise"}
           collapsed={showIconRail}
-          line={MODULE_MARKS.advise.line}
+          tone="advise"
         />
         <NavItem
           href={VISUALIZE_HREF}
           title="Visualize"
           isActive={activeNav === "visualize"}
           collapsed={showIconRail}
-          line={MODULE_MARKS.visualize.line}
+          tone="visualize"
           comingSoon
         />
       </nav>

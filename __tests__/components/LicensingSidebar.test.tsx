@@ -450,8 +450,8 @@ describe("LicensingSidebar", () => {
     expect(link.className).not.toMatch(/bg-accent(?!-)/);
     expect(link.querySelector("[data-active-dot]")).not.toBeInTheDocument();
     expect(link.querySelector("[data-sidebar-module-mark]")).toHaveClass(
-      "bg-line-green",
-      "text-line-green-ink",
+      "bg-[var(--module-compare)]",
+      "text-[color:var(--module-compare-ink)]",
     );
   });
 
@@ -502,11 +502,11 @@ describe("LicensingSidebar", () => {
     expect(marks).toHaveLength(3);
     expect(marks[0]).toHaveAttribute("data-expanded", "true");
     expect(marks[0]).toHaveTextContent("Compare");
-    expect(marks[0]).toHaveClass("bg-line-green");
+    expect(marks[0]).toHaveClass("bg-[var(--module-compare)]");
     expect(marks[1]).toHaveTextContent("Advise");
-    expect(marks[1]).toHaveClass("bg-line-purple");
+    expect(marks[1]).toHaveClass("bg-[var(--module-advise)]");
     expect(marks[2]).toHaveTextContent("Visualize");
-    expect(marks[2]).toHaveClass("bg-line-orange");
+    expect(marks[2]).toHaveClass("bg-[var(--module-visualize)]");
     expect(document.querySelector("[data-sidebar-module-icon]")).not.toBeInTheDocument();
     expect(document.querySelector("[data-sidebar-module-mark] img")).not.toBeInTheDocument();
   });
@@ -526,8 +526,8 @@ describe("LicensingSidebar", () => {
     expect(link).not.toHaveAttribute("style");
     expect(link.querySelector("[data-active-dot]")).not.toBeInTheDocument();
     expect(link.querySelector("[data-sidebar-module-mark]")).toHaveClass(
-      "bg-line-purple",
-      "text-line-purple-ink",
+      "bg-[var(--module-advise)]",
+      "text-[color:var(--module-advise-ink)]",
     );
   });
 
@@ -566,7 +566,7 @@ describe("LicensingSidebar", () => {
 
     const item = moduleMark("Visualize").closest(".sidebar-nav-item");
     const mark = item?.querySelector("[data-sidebar-module-mark]");
-    expect(mark).toHaveClass("bg-line-orange", "text-line-orange-ink");
+    expect(mark).toHaveClass("bg-[var(--module-visualize)]", "text-[color:var(--module-visualize-ink)]");
     expect(mark?.className).not.toMatch(/\bopacity-/);
   });
 

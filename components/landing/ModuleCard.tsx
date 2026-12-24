@@ -7,14 +7,14 @@ import {
 } from "@/lib/landingModules";
 
 const ctaBaseClass =
-  "mt-6 inline-flex w-full items-center justify-center rounded-[6px] px-5 py-3 font-display text-sm font-semibold transition";
+  "brand-button mt-6 inline-flex w-full items-center justify-center text-sm transition";
 
 const cardClass =
-  "group flex h-full flex-col overflow-hidden rounded-[8px] border border-border bg-surface shadow-card transition hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page";
+  "brand-card group flex h-full flex-col overflow-hidden transition hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-page";
 
 export function ModuleCard({ module }: { module: LandingModule }) {
   const ctaClass = module.comingSoon
-    ? `${ctaBaseClass} bg-line-gray font-semibold text-line-gray-ink`
+    ? `${ctaBaseClass} bg-line-gray text-line-gray-ink`
     : `${ctaBaseClass} ${liveCtaClassName(module.ctaTone)}`;
 
   const body = (
@@ -22,13 +22,13 @@ export function ModuleCard({ module }: { module: LandingModule }) {
       <SignBand
         variant="card"
         title={
-          <h3 className="text-[22px] font-bold leading-[1.1] tracking-[-0.01em]">
+          <h3 className="text-[22px] leading-[1.1]">
             {module.title}
           </h3>
         }
         trailing={<SignArrow direction="right" />}
       />
-      <div className="flex flex-1 flex-col p-5">
+      <div className="flex flex-1 flex-col p-[var(--card-padding)]">
         <p className="flex-1 text-sm leading-relaxed text-muted-foreground">
           {module.description}
         </p>

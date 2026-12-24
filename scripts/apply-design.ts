@@ -4,15 +4,20 @@
  *   npm run theme -- path/to/DESIGN.md      (or a folder containing one)
  *   npm run theme -- --reset                restore the default look
  *
- * Writes app/theme.css (or --out <file>). See docs/developer/theming.md.
+ * Writes app/theme.css (or --out <file>) and, next to it, themeFonts.ts, which
+ * loads the theme's fonts with next/font/google. See docs/developer/theming.md.
  */
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { DEFAULT_THEME_FONTS_MODULE, renderThemeFontsModule, type GoogleFontCatalog } from "../lib/designFonts";
 import { DesignMdError, parseDesignMd } from "../lib/designMd";
 import { buildTheme } from "../lib/designTheme";
 import { DEFAULT_THEME_CSS, renderThemeCss } from "../lib/designThemeCss";
 
 const DEFAULT_OUT = path.join(process.cwd(), "app", "theme.css");
+const FONT_CATALOG = path.resolve(
+  __dirname, "..", "node_modules", "next", "dist", "compiled", "@next", "font", "dist", "google", "font-data.json",
+);
 const USAGE = "Usage: npm run theme -- <path to DESIGN.md or its folder> | --reset  [--out <file>]";
 
 function parseArgs(argv: string[]) {
@@ -35,12 +40,23 @@ function resolveDesignFile(input: string): string {
   return inside;
 }
 
+function fontsModulePath(cssOut: string): string {
+  return path.join(path.dirname(cssOut), "themeFonts.ts");
+}
+
+function loadFontCatalog(): GoogleFontCatalog | undefined {
+  if (existsSync(FONT_CATALOG)) return JSON.parse(readFileSync(FONT_CATALOG, "utf8")) as GoogleFontCatalog;
+  console.log("  warning: next's Google Fonts list is missing (run npm install); fonts fall back to Inter.");
+  return undefined;
+}
+
 function main() {
   const { out, reset, input } = parseArgs(process.argv.slice(2));
   if (!out) throw new DesignMdError(USAGE);
 
   if (reset) {
     writeFileSync(out, DEFAULT_THEME_CSS);
+    writeFileSync(fontsModulePath(out), DEFAULT_THEME_FONTS_MODULE);
     console.log(`Restored the default theme in ${path.relative(process.cwd(), out)}.`);
     return;
   }
@@ -48,12 +64,17 @@ function main() {
 
   const file = resolveDesignFile(input);
   const design = parseDesignMd(readFileSync(file, "utf8"));
-  const theme = buildTheme(design);
+  const catalog = loadFontCatalog();
+  const theme = buildTheme(design, catalog);
   writeFileSync(out, renderThemeCss(theme, design));
+  writeFileSync(fontsModulePath(out), renderThemeFontsModule(theme.fontChoices, catalog ?? {}));
 
   console.log(`Applied "${theme.name}" (${theme.isDark ? "dark" : "light"} design) to ${path.relative(process.cwd(), out)}.`);
-  console.log(`  colors: ${Object.keys(theme.light).length}, fonts: ${Object.keys(theme.fonts).length}, radii: ${Object.keys(theme.radii).length}`);
-  for (const [token, stack] of Object.entries(theme.fonts)) console.log(`  ${token}: ${stack}`);
+  console.log(`  colors: ${Object.keys(theme.light).length}, component tokens: ${Object.keys(theme.shape).length}, radii: ${Object.keys(theme.radii).length}`);
+  for (const [role, choice] of Object.entries(theme.fontChoices)) {
+    const note = choice.substituteFor ? ` (open lookalike for ${choice.substituteFor})` : "";
+    console.log(`  ${role} font: ${choice.family}${note}`);
+  }
   for (const warning of theme.warnings) console.log(`  warning: ${warning}`);
   if (Object.keys(design.attribution).length) {
     console.log("  Attribution lines from the DESIGN.md were kept in the CSS header. Keep them if you publish.");

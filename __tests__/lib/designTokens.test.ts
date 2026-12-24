@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { DEFAULT_THEME_FONTS_MODULE } from "@/lib/designFonts";
 
 const globalsCss = readFileSync(
   resolve(__dirname, "../../app/globals.css"),
@@ -468,6 +469,21 @@ describe("designTokens", () => {
     expect(rootBlock).toContain("--brand-font-sans: var(--font-inter);");
     expect(rootBlock).toContain("--brand-font-display: var(--font-inter-tight);");
     expect(themeBlock).not.toContain("--font-geist-sans");
+  });
+
+  it("should give every component token a default that keeps the default look", () => {
+    expect(cssVar(rootBlock, "--sign-rule-height")).toBe("2px");
+    expect(cssVar(rootBlock, "--button-radius")).toBe("6px");
+    expect(cssVar(rootBlock, "--card-radius")).toBe("8px");
+    expect(cssVar(rootBlock, "--mark-radius")).toBe("9999px");
+    expect(cssVar(rootBlock, "--card-band-bg")).toBe("var(--sign-bg)");
+    expect(cssVar(rootBlock, "--brand-fill")).toBe("var(--sign-bg)");
+    expect(cssVar(rootBlock, "--module-compare-ink")).toBe("var(--line-green-ink)");
+  });
+
+  it("should load theme fonts through app/themeFonts.ts, empty by default", () => {
+    expect(layoutTsx).toContain("${themeFontVariables}");
+    expect(readFileSync(resolve(__dirname, "../../app/themeFonts.ts"), "utf8")).toBe(DEFAULT_THEME_FONTS_MODULE);
   });
 
   it("should load Inter and Inter Tight and drop Geist sans", () => {

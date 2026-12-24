@@ -10,10 +10,10 @@ describe("SignBand", () => {
 
     const rule = container.querySelector("[data-sign-rule]");
     expect(rule).toBeInTheDocument();
-    expect(rule).toHaveClass("top-[6px]", "h-[2px]", "bg-sign-fg", "inset-x-0");
+    expect(rule).toHaveClass("top-[6px]", "h-[var(--sign-rule-height)]", "bg-sign-fg", "inset-x-0");
     const band = rule?.parentElement;
     expect(band?.tagName).toBe("DIV");
-    expect(band).toHaveClass("bg-sign-bg", "text-sign-fg", "font-display", "font-bold");
+    expect(band).toHaveClass("bg-sign-bg", "text-sign-fg", "brand-display");
     expect(band?.className).not.toMatch(/rounded/);
     expect(screen.getByText("Two plans")).toHaveClass("text-sign-muted");
   });
@@ -24,6 +24,15 @@ describe("SignBand", () => {
     expect(container.querySelector("[data-sign-rule]")?.parentElement).toHaveClass(
       "rounded-t-[6px]",
     );
+  });
+
+  it("should color the card variant from the card band tokens so themes can restyle it", () => {
+    const { container } = render(<SignBand variant="card" title="Impact" />);
+    const band = container.querySelector("[data-sign-rule]")?.parentElement;
+
+    expect(band).toHaveClass("bg-[var(--card-band-bg)]", "text-[color:var(--card-band-fg)]");
+    expect(band).not.toHaveClass("bg-sign-bg");
+    expect(band?.lastElementChild).toHaveClass("px-[var(--card-band-inset)]");
   });
 
   it("should place leading and trailing slots beside the title", () => {

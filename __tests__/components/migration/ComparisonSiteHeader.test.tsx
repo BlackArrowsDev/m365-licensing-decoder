@@ -53,13 +53,14 @@ describe("ComparisonSiteHeader", () => {
 
     expect(rule).toBeInTheDocument();
     expect(rule).toHaveAttribute("aria-hidden", "true");
-    expect(rule).toHaveClass("top-[6px]", "h-[2px]", "bg-sign-fg", "inset-x-0");
+    expect(rule).toHaveClass("top-[6px]", "h-[var(--sign-rule-height)]", "bg-sign-fg", "inset-x-0");
     expect(banner).toHaveClass("bg-sign-bg", "text-sign-fg");
-    expect(banner).not.toHaveClass("bg-surface", "border-b", "shadow-card");
+    expect(banner).toHaveClass("border-b", "border-[var(--sign-border)]");
+    expect(banner).not.toHaveClass("bg-surface", "shadow-card");
     expect(container.querySelector("[data-brand-stripe]")).not.toBeInTheDocument();
 
     const title = screen.getByRole("heading", { level: 1, name: APP_DISPLAY_NAME });
-    expect(title).toHaveClass("font-display", "font-bold", "text-sign-fg");
+    expect(title).toHaveClass("brand-display", "text-sign-fg");
     expect(title).not.toHaveClass("text-foreground");
     expect(screen.getByText("Microsoft 365 licensing, decoded")).toHaveClass(
       "text-sign-muted",

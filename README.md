@@ -66,11 +66,11 @@ Setup for Claude Desktop, ChatGPT, Cursor, VS Code and others: **[docs/developer
 Restyle your fork with any `DESIGN.md` design-system file, such as one from the **[Awesome DESIGN.md](https://github.com/VoltAgent/awesome-design-md)** collection by VoltAgent, or one you write:
 
 ```bash
-npm run theme -- ../awesome-design-md/design-md/<name>   # writes app/theme.css
+npm run theme -- ../awesome-design-md/design-md/<name>   # writes app/theme.css and app/themeFonts.ts
 npm run theme -- --reset                                 # default look
 ```
 
-Colors, fonts and corner radii follow the design. Module colors keep their meaning. See the [theming guide](docs/developer/theming.md), including what you may and may not commit from third-party design files.
+The whole interface follows the design: palette, fonts (loaded from Google Fonts, with open lookalikes for proprietary brand fonts), the page header, cards, buttons, identity marks and headline type. See the [theming guide](docs/developer/theming.md), including what you may and may not commit from third-party design files.
 
 ## Plans covered
 

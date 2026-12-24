@@ -1,4 +1,4 @@
-import { LINE_CLASSES, type LineName } from "@/lib/lineIdentity";
+import { moduleMarkClasses, type ModuleTone } from "@/lib/moduleColors";
 import {
   SIDEBAR_COLLAPSE_SOFT_CLOSE_MS,
   SIDEBAR_COLLAPSE_TRANSITION_MS,
@@ -11,7 +11,7 @@ import {
 type SidebarModuleMarkProps = {
   expanded: boolean;
   name: string;
-  line: LineName;
+  tone: ModuleTone;
 };
 
 /** Pulls the rest of the name against a letter centered in the 40px circle. */
@@ -26,9 +26,9 @@ const EDGE_MASK = `linear-gradient(to right, black calc(100% - ${SIDEBAR_MODULE_
 export function SidebarModuleMark({
   expanded,
   name,
-  line,
+  tone: module,
 }: SidebarModuleMarkProps) {
-  const tone = LINE_CLASSES[line];
+  const tone = moduleMarkClasses(module);
   const width = expanded
     ? SIDEBAR_MODULE_MARK_EXPANDED_PX
     : SIDEBAR_MODULE_MARK_COLLAPSED_PX;
@@ -43,7 +43,7 @@ export function SidebarModuleMark({
     <span
       data-sidebar-module-mark
       data-expanded={expanded ? "true" : "false"}
-      className={`relative inline-block h-10 overflow-hidden rounded-full font-display text-[24px] font-bold leading-none ${tone.fill} ${tone.ink}`}
+      className={`brand-mark relative inline-block h-10 overflow-hidden font-display text-[24px] font-bold leading-none ${tone.fill} ${tone.ink}`}
       style={{
         width,
         transition: sidebarMotionTransition("width"),

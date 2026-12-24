@@ -19,6 +19,12 @@ disagree, the spec wins and you say so.
 
 The app borrows the NYC subway's design rules, not its artwork.
 
+This is the **default theme**. A DESIGN.md applied with `npm run theme` may change the
+palette, fonts, header, cards, buttons, module colors and mark radius through the component
+tokens in `app/globals.css`. Values below (black band, 6px buttons, circles, Inter Tight) are
+the defaults: components must read them from tokens (`brand-display`, `brand-button`,
+`brand-card`, `brand-mark`, `var(--sign-*)`, `var(--module-*)`), never hard-code them.
+
 - A circle is always identity; status is never a circle. Colored circles come only from
   `components/subway/RouteBullet.tsx`. Status uses the glyphs `+ ~ ! ≠ =`, the
   `--status-*-text` tokens and the risk callout.
@@ -29,10 +35,12 @@ The app borrows the NYC subway's design rules, not its artwork.
   category colors.
 - Bullets never change color with status, never fade, never get borders, shadows or
   gradients. Unavailable means `--line-gray`.
-- Sign band: black in both themes, 2px white rule 6px from the top, Inter Tight 700 white,
-  Title Case, one per page header.
+- Sign band: by default black in both themes, 2px white rule (`--sign-rule-height`) 6px from
+  the top, Inter Tight 700 white, Title Case, one per page header.
 - Fonts: Inter Tight for display, Inter for body, Geist Mono for SKUs only.
-- Rectangles everywhere except bullets: buttons 6px, tiles 4px, cards 8px. No `rounded-full` outside `RouteBullet`.
+- Rectangles everywhere except identity marks: buttons 6px (`--button-radius`), tiles 4px,
+  cards 8px (`--card-radius`). Marks use `brand-mark` (`--mark-radius`, a circle by default);
+  no `rounded-full` elsewhere.
 - Retired: gradient stripe, `--gradient-*`, `./LABEL` monospace headings, amber `#FBBF24`,
   pill buttons.
 - Never mention the subway, MTA or NYC in the product; never reproduce an MTA mark, map,

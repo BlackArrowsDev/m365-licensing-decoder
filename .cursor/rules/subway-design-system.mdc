@@ -26,12 +26,18 @@ without looking like an MTA product.
   `--line-slate` are never assigned to a category.
 - **A bullet never changes color with status,** never fades, never gets a border, shadow
   or gradient. Unavailable = `--line-gray`.
-- **Sign band** (`components/subway/SignBand.tsx`): `--sign-bg` black in both themes, 2px
-  `--sign-fg` rule 6px from the top, Inter Tight 700 white, Title Case. One per page header.
+- **Default theme.** These values are the default look. `npm run theme` may restyle the
+  palette, fonts, header, cards, buttons, module colors and mark radius through the component
+  tokens in `app/globals.css`, so components read tokens (`brand-display`, `brand-button`,
+  `brand-card`, `brand-mark`, `var(--sign-*)`, `var(--module-*)`) instead of hard-coding them.
+- **Sign band** (`components/subway/SignBand.tsx`): by default `--sign-bg` black in both themes,
+  2px `--sign-fg` rule (`--sign-rule-height`) 6px from the top, Inter Tight 700 white, Title
+  Case. One per page header.
 - **Fonts:** Inter Tight (`--font-display`) for headings, sign bands, bullets, buttons.
   Inter (`--font-sans`) for body and tables. Geist Mono for SKUs and code only.
-- **Shapes:** everything is a rectangle except the bullet. Buttons 6px radius, tiles 4px,
-  cards 8px. No `rounded-full` except inside `RouteBullet`.
+- **Shapes:** everything is a rectangle except identity marks. Buttons 6px radius
+  (`--button-radius`), tiles 4px, cards 8px (`--card-radius`). Marks use `brand-mark`
+  (`--mark-radius`, a circle by default). No `rounded-full` elsewhere.
 - **Retired, do not reintroduce:** the gradient stripe (`--brand-stripe`, `--gradient-*`),
   uppercase monospace `./LABEL` headings, amber `#FBBF24`, pill buttons.
 - **Never reference the subway in the product.** No "subway," "MTA," "NYC," "train" or

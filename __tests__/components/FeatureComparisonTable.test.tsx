@@ -1358,11 +1358,11 @@ describe("FeatureComparisonTable", () => {
     fireEvent.click(compliance);
     fireEvent.click(teams);
 
-    expect(security.className).toMatch(/bg-sign-bg/);
+    expect(security.className).toMatch(/--brand-fill/);
     expect(security.className).toMatch(/border-line-purple/);
-    expect(compliance.className).toMatch(/bg-sign-bg/);
+    expect(compliance.className).toMatch(/--brand-fill/);
     expect(compliance.className).toMatch(/border-line-turquoise/);
-    expect(teams.className).toMatch(/bg-sign-bg/);
+    expect(teams.className).toMatch(/--brand-fill/);
     expect(teams.className).toMatch(/border-line-brown/);
     expect(security.parentElement?.className).toMatch(/gap-3/);
 
@@ -1463,7 +1463,7 @@ describe("FeatureComparisonTable", () => {
 
     const subtitle = within(row).getByText("Exchange Online email and calendar services");
     const complianceMark = within(row).getByText("C");
-    expect(complianceMark.className).toMatch(/rounded-full/);
+    expect(complianceMark.className).toMatch(/brand-mark/);
     expect(complianceMark.className).toMatch(/bg-line-turquoise/);
     expect(complianceMark.className).toMatch(/text-line-turquoise-ink/);
     expect(subtitle.nextElementSibling).toContainElement(complianceMark);
@@ -1722,7 +1722,11 @@ describe("FeatureComparisonTable", () => {
     fireEvent.click(security);
 
     expect(security).toHaveAttribute("aria-checked", "true");
-    expect(security).toHaveClass("bg-sign-bg", "text-sign-fg", "border-line-purple");
+    expect(security).toHaveClass(
+      "bg-[var(--brand-fill)]",
+      "text-[color:var(--brand-fill-ink)]",
+      "border-line-purple",
+    );
     expect(within(security).getByText("S").className).toMatch(/bg-line-purple/);
   });
 

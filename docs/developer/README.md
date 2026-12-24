@@ -63,7 +63,7 @@ All common tasks are available via `make`. Run `make help` to see the full list.
 | `make lint-fix` | Run ESLint with auto-fix |
 | `make typecheck` | Type-check the app and the Worker |
 | `make validate-data` | Validate plan YAML files for integrity |
-| `npm run theme -- <DESIGN.md>` | Apply a brand theme to `app/theme.css` (`--reset` to undo) |
+| `npm run theme -- <DESIGN.md>` | Apply a brand theme to `app/theme.css` and `app/themeFonts.ts` (`--reset` to undo) |
 | `make ci` | Full CI locally (lint → typecheck → test → validate-data → build) |
 | `make clean` | Remove build artifacts and caches |
 | `make deploy` | Build and deploy the Worker (`wrangler login` first) |

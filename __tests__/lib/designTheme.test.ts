@@ -22,6 +22,8 @@ const dark: DesignMd = {
   },
   typography: {},
   rounded: {},
+  spacing: {},
+  components: {},
   attribution: {},
 };
 
@@ -37,14 +39,31 @@ describe("buildTheme", () => {
       "--muted-foreground": "#475569",
       "--accent": "#2563eb",
       "--accent-text": "#1d4ed8",
-      "--sign-bg": "#0f172a",
-      "--sign-fg": "#ffffff",
+      "--sign-bg": "#ffffff",
+      "--sign-fg": "#0f172a",
     });
   });
 
-  it("should keep the default dark palette for a light design but carry the accent", () => {
+  it("should keep the default dark palette for a light design but carry its brand fills", () => {
     const theme = buildTheme(light);
-    expect(theme.dark).toEqual({ "--accent": "#2563eb" });
+    expect(theme.dark).toMatchObject({
+      "--accent": "#2563eb",
+      "--button-primary-bg": "#2563eb",
+      "--button-primary-fg": "#ffffff",
+      "--module-compare": "#2563eb",
+    });
+    expect(theme.dark["--page"]).toBeUndefined();
+    expect(theme.dark["--accent-text"]).toBeUndefined();
+    expect(theme.dark["--sign-bg"]).toBeUndefined();
+  });
+
+  it("should leave brand fills that vanish on the dark page out of dark mode", () => {
+    const navy = { ...light, colors: { ...light.colors, primary: "#1e1b4b" } };
+    expect(buildTheme(navy).dark["--button-primary-bg"]).toBeUndefined();
+  });
+
+  it("should carry component shapes for both modes", () => {
+    expect(buildTheme(light).shape).toMatchObject({ "--sign-rule-height": "0px", "--card-radius": "10px" });
   });
 
   it("should apply a dark design to both modes", () => {
@@ -84,6 +103,25 @@ describe("buildTheme", () => {
   });
 });
 
+describe("buildTheme with a font catalog", () => {
+  const catalog = {
+    "Space Grotesk": { weights: ["variable"], subsets: ["latin"] },
+    "IBM Plex Sans": { weights: ["400", "700"], subsets: ["latin"] },
+  };
+
+  it("should choose fonts to load and put them ahead of the bundled fallback", () => {
+    const theme = buildTheme(light, catalog);
+    expect(theme.fontChoices).toEqual({ display: { family: "Space Grotesk" }, body: { family: "IBM Plex Sans" } });
+    expect(theme.fonts["--brand-font-display"]).toBe(
+      "Space Grotesk, var(--theme-font-display), var(--font-inter-tight), sans-serif",
+    );
+  });
+
+  it("should not choose fonts without a catalog", () => {
+    expect(buildTheme(light).fontChoices).toEqual({});
+  });
+});
+
 describe("fontStack", () => {
   it("should drop generic and system families so the bundled font is the fallback", () => {
     expect(fontStack("Söhne, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif", "var(--font-inter)"))
@@ -116,6 +154,7 @@ describe("renderThemeCss", () => {
     expect(css).toMatch(/:root:not\(\.dark\) \{[^}]*--page: #ffffff;/);
     expect(css).not.toMatch(/:root \{[^}]*--page:/);
     expect(css).toMatch(/:root \{[^}]*--brand-font-sans:/);
+    expect(css).toMatch(/:root \{[^}]*--card-radius:/);
   });
 
   it("should never emit an undefined value", () => {

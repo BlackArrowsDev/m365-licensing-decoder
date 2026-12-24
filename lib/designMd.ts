@@ -12,7 +12,12 @@ export interface DesignTypeStyle {
   fontFamily?: string;
   fontSize?: string;
   fontWeight?: number | string;
+  letterSpacing?: string | number;
+  textTransform?: string;
 }
+
+/** One entry under `components:`. Values may reference tokens, e.g. "{colors.primary}". */
+export type DesignComponent = Record<string, string>;
 
 /** Credit lines some DESIGN.md files carry; they must survive into anything we generate. */
 export interface DesignAttribution {
@@ -27,6 +32,8 @@ export interface DesignMd {
   colors: Record<string, string>;
   typography: Record<string, DesignTypeStyle>;
   rounded: Record<string, string>;
+  spacing: Record<string, string>;
+  components: Record<string, DesignComponent>;
   attribution: DesignAttribution;
 }
 
@@ -64,6 +71,8 @@ export function parseDesignMd(markdown: string): DesignMd {
     colors,
     typography: (isRecord(data.typography) ? data.typography : {}) as Record<string, DesignTypeStyle>,
     rounded: stringRecord(data.rounded),
+    spacing: stringRecord(data.spacing),
+    components: componentRecord(data.components),
     attribution: {
       ...optional("analyzedBy", data.analyzedBy),
       ...optional("source", data.source),
@@ -82,6 +91,15 @@ function stringRecord(value: unknown): Record<string, string> {
     Object.entries(value)
       .filter(([, v]) => typeof v === "string" || typeof v === "number")
       .map(([k, v]) => [k, String(v).trim()]),
+  );
+}
+
+function componentRecord(value: unknown): Record<string, DesignComponent> {
+  if (!isRecord(value)) return {};
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([, v]) => isRecord(v))
+      .map(([k, v]) => [k, stringRecord(v)]),
   );
 }
 

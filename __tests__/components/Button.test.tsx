@@ -32,10 +32,10 @@ describe("Button", () => {
 
     const button = screen.getByRole("button", { name: "Start" });
     expect(button).toHaveClass("w-full");
-    expect(button).toHaveClass("rounded-[6px]", "font-display", "font-semibold");
+    expect(button).toHaveClass("brand-button");
     expect(button).not.toHaveClass("rounded-full");
-    expect(button.className).toMatch(/--module-advise/);
-    expect(button).toHaveClass("text-line-purple-ink");
+    expect(button.className).toMatch(/--button-primary-bg,var\(--module-advise\)/);
+    expect(button.className).toMatch(/--module-advise-ink/);
   });
 
   it("should render primary Compare tone with the module green fill", () => {
@@ -43,8 +43,8 @@ describe("Button", () => {
 
     const button = screen.getByRole("button", { name: "Open Compare" });
     expect(button.className).toMatch(/--module-compare/);
-    expect(button).toHaveClass("rounded-[6px]");
-    expect(button).toHaveClass("text-line-green-ink");
+    expect(button).toHaveClass("brand-button");
+    expect(button.className).toMatch(/--module-compare-ink/);
   });
 
   it("should render primary Visualize tone with the module orange fill", () => {
@@ -52,7 +52,7 @@ describe("Button", () => {
 
     const button = screen.getByRole("button", { name: "Open Visualize" });
     expect(button.className).toMatch(/--module-visualize/);
-    expect(button).toHaveClass("text-line-orange-ink");
+    expect(button.className).toMatch(/--module-visualize-ink/);
   });
 
   it("should render secondary as quiet full-width text without fill or border", () => {
@@ -64,7 +64,7 @@ describe("Button", () => {
 
     const button = screen.getByRole("button", { name: "Skip" });
     expect(button).toHaveClass("w-full");
-    expect(button).toHaveClass("rounded-[6px]");
+    expect(button).toHaveClass("brand-button");
     expect(button).toHaveClass("text-muted-foreground");
     expect(button.className).not.toMatch(/border-border|bg-surface|bg-\[var\(--cta\)\]|bg-cta/);
     expect(button).toHaveClass("hover:bg-white/[0.06]");
@@ -78,7 +78,7 @@ describe("Button", () => {
     );
 
     const button = screen.getByRole("button", { name: "Back" });
-    expect(button).toHaveClass("rounded-[6px]");
+    expect(button).toHaveClass("brand-button");
     expect(button).toHaveClass("text-muted-foreground");
     expect(button).not.toHaveClass("w-full");
     expect(button.className).not.toMatch(/border-border|bg-\[var\(--cta\)\]|bg-cta/);
@@ -91,7 +91,7 @@ describe("Button", () => {
     expect(button.className).toMatch(/bg-danger|bg-\[var\(--semantic-danger\)\]/);
     expect(button).toHaveClass("text-ink-on-danger");
     expect(button).not.toHaveClass("text-white");
-    expect(button).toHaveClass("rounded-[6px]");
+    expect(button).toHaveClass("brand-button");
   });
 
   it("should optionally render a right chevron", () => {

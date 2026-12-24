@@ -12,7 +12,9 @@ type SignBandProps = {
 };
 
 /**
- * Black header band with a 2px rule 6px from the top.
+ * Header band with a rule 6px from the top. By default it is black with a 2px
+ * white rule; a theme recolors it through the sign and card-band tokens and
+ * may hide the rule (`--sign-rule-height`).
  * The caller supplies any landmark role; this renders a plain div.
  */
 export function SignBand({
@@ -24,8 +26,10 @@ export function SignBand({
   className,
 }: SignBandProps) {
   const classes = [
-    "relative bg-sign-bg font-display font-bold text-sign-fg",
-    variant === "card" ? "rounded-t-[6px]" : "",
+    "brand-display relative",
+    variant === "card"
+      ? "rounded-t-[6px] bg-[var(--card-band-bg)] text-[color:var(--card-band-fg)]"
+      : "bg-sign-bg text-sign-fg",
     className,
   ]
     .filter(Boolean)
@@ -36,9 +40,11 @@ export function SignBand({
       <div
         data-sign-rule
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-[6px] h-[2px] bg-sign-fg"
+        className="pointer-events-none absolute inset-x-0 top-[6px] h-[var(--sign-rule-height)] bg-sign-fg"
       />
-      <div className="flex items-center gap-3 px-4 pb-3 pt-4">
+      <div
+        className={`flex items-center gap-3 pb-3 pt-4 ${variant === "card" ? "px-[var(--card-band-inset)]" : "px-4"}`}
+      >
         {leading}
         <div className="min-w-0 flex-1">
           <div>{title}</div>

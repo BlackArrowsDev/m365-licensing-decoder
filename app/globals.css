@@ -69,6 +69,41 @@
   --research-callout-bg: #fffbeb;
   --research-callout-border: #e2e8f0;
   --research-callout-border-l: #fde68a;
+  /*
+   * Component tokens. These values are the default look; app/theme.css
+   * (npm run theme) overrides them from a DESIGN.md's components block.
+   * Colors that follow the mode are written with var() so .dark applies.
+   */
+  --sign-rule-height: 2px;
+  --sign-border: transparent;
+  --brand-fill: var(--sign-bg);
+  --brand-fill-ink: var(--sign-fg);
+  --display-weight: 700;
+  --display-tracking: -0.01em;
+  --display-transform: none;
+  --hero-title-size: 1.875rem;
+  --hero-bg: transparent;
+  --hero-fg: var(--foreground);
+  --hero-muted: var(--muted-foreground);
+  --hero-padding: 0px;
+  --button-radius: 6px;
+  --button-padding: 0.75rem 1.25rem;
+  --button-font: var(--brand-font-display);
+  --button-weight: 600;
+  --button-tracking: normal;
+  --button-transform: none;
+  --card-radius: 8px;
+  --card-padding: 1.25rem;
+  --card-band-inset: 1rem;
+  --card-bg: var(--surface);
+  --card-border: var(--border);
+  --card-band-bg: var(--sign-bg);
+  --card-band-fg: var(--sign-fg);
+  --mark-radius: 9999px;
+  --grid-gap: 1.5rem;
+  --module-compare-ink: var(--line-green-ink);
+  --module-advise-ink: var(--line-purple-ink);
+  --module-visualize-ink: var(--line-orange-ink);
 }
 
 .dark {
@@ -206,6 +241,39 @@ body {
   h2,
   h3 {
     font-family: var(--font-display);
+  }
+}
+
+/*
+ * Component skins read the tokens above. Utilities still win (components layer),
+ * so a caller can adjust spacing without fighting the theme.
+ */
+@layer components {
+  .brand-display {
+    font-family: var(--brand-font-display);
+    font-weight: var(--display-weight);
+    letter-spacing: var(--display-tracking);
+    text-transform: var(--display-transform);
+  }
+
+  .brand-button {
+    border-radius: var(--button-radius);
+    padding: var(--button-padding);
+    font-family: var(--button-font);
+    font-weight: var(--button-weight);
+    letter-spacing: var(--button-tracking);
+    text-transform: var(--button-transform);
+  }
+
+  .brand-card {
+    border: 1px solid var(--card-border);
+    border-radius: var(--card-radius);
+    background: var(--card-bg);
+    box-shadow: var(--card-shadow);
+  }
+
+  .brand-mark {
+    border-radius: var(--mark-radius);
   }
 }
 

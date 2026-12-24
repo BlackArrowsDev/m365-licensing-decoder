@@ -22,7 +22,7 @@ describe("RouteBullet", () => {
       height,
       width,
       letter,
-      "rounded-full",
+      "brand-mark",
       "bg-line-purple",
       "text-line-purple-ink",
       "font-display",

@@ -37,7 +37,7 @@ export function AppLogo({ expanded, height = 40, className }: AppLogoProps) {
       <div
         id="app-logo"
         data-expanded={expanded ? "true" : "false"}
-        className="flex h-full w-full items-center justify-center gap-1.5 overflow-hidden rounded-[8px] bg-[var(--sign-bg)] px-2 font-display text-[15px] font-bold leading-none text-[var(--sign-fg)]"
+        className="flex h-full w-full items-center justify-center gap-1.5 overflow-hidden rounded-[8px] bg-[var(--brand-fill)] px-2 font-display text-[15px] font-bold leading-none text-[color:var(--brand-fill-ink)]"
       >
         {expanded ? null : <span>{APP_LOGO_MARK}</span>}
         <span style={reveal}>

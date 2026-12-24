@@ -75,7 +75,7 @@ function AddOnSwitch({
   const { triggerRef, scheduleReveal, revealNow, scheduleHide, tooltip } = useInfoTooltip();
   const identity = addOnIdentity(addOn.id);
   const tone = isEnabled
-    ? `bg-sign-bg text-sign-fg ${identity ? LINE_CLASSES[identity.line].border : "border-border"}`
+    ? `bg-[var(--brand-fill)] text-[color:var(--brand-fill-ink)] ${identity ? LINE_CLASSES[identity.line].border : "border-border"}`
     : "border-border bg-surface text-muted-foreground";
 
   return (

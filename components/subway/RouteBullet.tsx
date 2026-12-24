@@ -19,7 +19,10 @@ type RouteBulletProps = {
   className?: string;
 };
 
-/** Solid identity circle. Color comes from the line map; status never changes it. */
+/**
+ * Solid identity mark: a circle by default, the theme's corner radius otherwise
+ * (`--mark-radius`). Color comes from the line map; status never changes it.
+ */
 export function RouteBullet({
   line,
   letter,
@@ -30,7 +33,7 @@ export function RouteBullet({
 }: RouteBulletProps) {
   const tone = unavailable ? LINE_CLASSES.gray : LINE_CLASSES[line];
   const classes = [
-    "inline-flex shrink-0 items-center justify-center rounded-full font-display font-bold leading-none",
+    "brand-mark inline-flex shrink-0 items-center justify-center font-display font-bold leading-none",
     BULLET_SIZE_CLASS[size],
     tone.fill,
     tone.ink,

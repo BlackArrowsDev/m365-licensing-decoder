@@ -54,4 +54,16 @@ describe("LandingHub", () => {
 
     expect(container.querySelector("img")).not.toBeInTheDocument();
   });
+
+  it("should take the hero panel, headline and grid spacing from theme tokens", () => {
+    const { container } = render(<LandingHub />);
+
+    const hero = container.querySelector("[data-landing-hero]");
+    expect(hero).toHaveClass("bg-[var(--hero-bg)]", "p-[var(--hero-padding)]", "text-[color:var(--hero-fg)]");
+    expect(screen.getByRole("heading", { name: /choose a module/i })).toHaveClass(
+      "brand-display",
+      "text-[length:var(--hero-title-size)]",
+    );
+    expect(container.querySelector("ul")).toHaveClass("gap-[var(--grid-gap)]");
+  });
 });

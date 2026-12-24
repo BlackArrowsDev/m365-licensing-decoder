@@ -22,16 +22,16 @@ function markByName(name: string): HTMLElement {
 describe("SidebarModuleMark", () => {
   it("should show only the letter circle while collapsed", () => {
     render(
-      <SidebarModuleMark expanded={false} name="Compare" line="green" />,
+      <SidebarModuleMark expanded={false} name="Compare" tone="compare" />,
     );
 
     const mark = markByName("Compare");
     const word = mark.querySelector("[data-module-mark-word]");
     expect(mark).toHaveAttribute("data-expanded", "false");
     expect(mark).toHaveClass(
-      "rounded-full",
-      "bg-line-green",
-      "text-line-green-ink",
+      "brand-mark",
+      "bg-[var(--module-compare)]",
+      "text-[color:var(--module-compare-ink)]",
       "h-10",
       "overflow-hidden",
     );
@@ -43,12 +43,12 @@ describe("SidebarModuleMark", () => {
 
   it("should accordion the letter into the full word when expanded", () => {
     render(
-      <SidebarModuleMark expanded name="Advise" line="purple" />,
+      <SidebarModuleMark expanded name="Advise" tone="advise" />,
     );
 
     const mark = markByName("Advise");
     expect(mark).toHaveAttribute("data-expanded", "true");
-    expect(mark).toHaveClass("bg-line-purple", "text-line-purple-ink");
+    expect(mark).toHaveClass("bg-[var(--module-advise)]", "text-[color:var(--module-advise-ink)]");
     expect(mark).toHaveStyle({
       width: `${SIDEBAR_MODULE_MARK_EXPANDED_PX}px`,
     });
@@ -62,8 +62,8 @@ describe("SidebarModuleMark", () => {
   it("should give Compare and Visualize the same expanded pill width", () => {
     render(
       <>
-        <SidebarModuleMark expanded name="Compare" line="green" />
-        <SidebarModuleMark expanded name="Visualize" line="orange" />
+        <SidebarModuleMark expanded name="Compare" tone="compare" />
+        <SidebarModuleMark expanded name="Visualize" tone="visualize" />
       </>,
     );
 
@@ -74,16 +74,16 @@ describe("SidebarModuleMark", () => {
   });
 
   it("should center the letter in the collapsed circle", () => {
-    render(<SidebarModuleMark expanded={false} name="Compare" line="green" />);
+    render(<SidebarModuleMark expanded={false} name="Compare" tone="compare" />);
 
     const letter = markByName("Compare").querySelector("[data-module-mark-letter]");
     expect(letter).toHaveClass("justify-center");
     expect(letter).not.toHaveClass("justify-end");
-    expect(letter).toHaveClass("bg-line-green");
+    expect(letter).toHaveClass("bg-[var(--module-compare)]");
   });
 
   it("should dissolve trailing letters at the clip instead of slicing them", () => {
-    render(<SidebarModuleMark expanded name="Compare" line="green" />);
+    render(<SidebarModuleMark expanded name="Compare" tone="compare" />);
 
     const clip = markByName("Compare").querySelector("[data-module-mark-clip]");
     const mask = `linear-gradient(to right, black calc(100% - ${SIDEBAR_MODULE_MARK_EDGE_FADE_PX}px), transparent)`;
@@ -91,7 +91,7 @@ describe("SidebarModuleMark", () => {
   });
 
   it("should fade the trailing letters during the soft close", () => {
-    render(<SidebarModuleMark expanded={false} name="Compare" line="green" />);
+    render(<SidebarModuleMark expanded={false} name="Compare" tone="compare" />);
 
     const rest = markByName("Compare").querySelector("[data-module-mark-rest]");
     expect(rest).toHaveStyle({
@@ -102,7 +102,7 @@ describe("SidebarModuleMark", () => {
   });
 
   it("should show the trailing letters immediately while open", () => {
-    render(<SidebarModuleMark expanded name="Advise" line="purple" />);
+    render(<SidebarModuleMark expanded name="Advise" tone="advise" />);
 
     const rest = markByName("Advise").querySelector("[data-module-mark-rest]");
     expect(rest).toHaveStyle({
@@ -113,20 +113,20 @@ describe("SidebarModuleMark", () => {
   });
 
   it("should let the open word show through the letter slot", () => {
-    render(<SidebarModuleMark expanded name="Advise" line="purple" />);
+    render(<SidebarModuleMark expanded name="Advise" tone="advise" />);
 
     const letter = markByName("Advise").querySelector("[data-module-mark-letter]");
     expect(letter).toHaveClass("justify-center");
-    expect(letter).not.toHaveClass("bg-line-purple");
+    expect(letter).not.toHaveClass("bg-[var(--module-advise)]");
   });
 
   it("should keep Visualize on the orange line", () => {
     render(
-      <SidebarModuleMark expanded={false} name="Visualize" line="orange" />,
+      <SidebarModuleMark expanded={false} name="Visualize" tone="visualize" />,
     );
 
     const mark = markByName("Visualize");
-    expect(mark).toHaveClass("bg-line-orange", "text-line-orange-ink");
+    expect(mark).toHaveClass("bg-[var(--module-visualize)]", "text-[color:var(--module-visualize-ink)]");
     expect(mark?.className).not.toMatch(/\bborder\b|\bshadow\b|\bopacity\b/);
   });
 });

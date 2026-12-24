@@ -1,9 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { TransitionChevron } from "@/components/TransitionChevron";
-import {
-  modulePrimaryFillClass,
-  type ModuleTone,
-} from "@/lib/moduleColors";
+import type { ModuleTone } from "@/lib/moduleColors";
 
 export type ButtonVariant = "primary" | "secondary" | "text" | "destructive";
 
@@ -23,10 +20,23 @@ const baseClass =
 
 const variantClass: Record<Exclude<ButtonVariant, "primary">, string> = {
   secondary:
-    "rounded-[6px] px-5 py-3 font-medium text-muted-foreground hover:bg-white/[0.06]",
-  text: "rounded-[6px] px-1 py-1 font-medium text-muted-foreground hover:text-foreground",
+    "brand-button font-medium text-muted-foreground hover:bg-white/[0.06]",
+  text: "brand-button px-1 py-1 font-medium text-muted-foreground hover:text-foreground",
   destructive:
-    "rounded-[6px] bg-danger px-5 py-3 text-ink-on-danger hover:opacity-90",
+    "brand-button bg-danger text-ink-on-danger hover:opacity-90",
+};
+
+/**
+ * A theme's primary button color (`--button-primary-*`) wins; without a theme
+ * the button takes its module color. Written in full for Tailwind.
+ */
+const primaryFillClass: Record<ModuleTone, string> = {
+  compare:
+    "bg-[var(--button-primary-bg,var(--module-compare))] text-[color:var(--button-primary-fg,var(--module-compare-ink))] hover:bg-[var(--button-primary-hover,var(--module-compare-hover))]",
+  advise:
+    "bg-[var(--button-primary-bg,var(--module-advise))] text-[color:var(--button-primary-fg,var(--module-advise-ink))] hover:bg-[var(--button-primary-hover,var(--module-advise-hover))]",
+  visualize:
+    "bg-[var(--button-primary-bg,var(--module-visualize))] text-[color:var(--button-primary-fg,var(--module-visualize-ink))] hover:bg-[var(--button-primary-hover,var(--module-visualize-hover))]",
 };
 
 
@@ -47,7 +57,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const widthClass = fullWidth ? "w-full" : "";
     const lookClass =
       variant === "primary"
-        ? `rounded-[6px] px-5 py-3 font-display ${modulePrimaryFillClass(tone)}`
+        ? `brand-button ${primaryFillClass[tone]}`
         : variantClass[variant];
     const classes = [baseClass, lookClass, widthClass, className]
       .filter(Boolean)
