@@ -1,7 +1,7 @@
 /**
  * Solid fill treatment: full-strength background, dark foreground ink.
  *
- * Sourced from the CalloutCard risk-tab tongues. Inclusion badges, savings
+ * The CalloutCard severity label, inclusion badges, savings
  * chips, and impact pills use these tokens so "solid" means one thing.
  */
 

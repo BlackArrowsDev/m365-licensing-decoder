@@ -15,7 +15,7 @@ describe("ComplianceCalloutBox", () => {
     );
 
     const label = screen.getByText("Compliance · Verify");
-    expect(label).toHaveClass("font-display", "font-bold", "text-[13px]");
+    expect(label).toHaveClass("brand-display", "text-[13px]");
     expect(label.className).not.toMatch(/font-mono|uppercase/);
 
     const summary = screen.getByText("Verify in your tenant");

@@ -32,7 +32,7 @@ describe("LicensingResearchEditorial", () => {
     expect(screen.getByText("Supporting detail stays muted.")).toBeInTheDocument();
     expect(screen.getByText("Note one")).toBeInTheDocument();
 
-    expect(container.querySelector("[data-testid='callout-tongue-svg']")).not.toBeInTheDocument();
+    expect(container.querySelector("[data-testid='callout-label']")).not.toBeInTheDocument();
     expect(container.innerHTML).not.toMatch(/semantic-success|semantic-warning|semantic-danger|--accent/);
     expect(researchCalloutPanelClassName).not.toMatch(/border-l-4|rounded-2xl border/);
   });

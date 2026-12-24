@@ -43,10 +43,13 @@ without looking like an MTA product.
 - **Never reference the subway in the product.** No "subway," "MTA," "NYC," "train" or
   "station" in user-facing copy. No MTA logo, map, station names, or real route letters
   presented as routes.
-- **Risk callout:** card background is `--surface` for every severity, no tinted wash.
-  The tongue label is centered on both axes. Tongue geometry is unchanged.
+- **Risk callout** (`CalloutCard`): a themed card (`brand-card`) with a 1.5px severity outline
+  and a solid severity label in a header row. No tinted wash. The downward tab ("tongue") is
+  retired; never reintroduce theme-specific shapes in shared components.
+- **Category line colors** (`--line-blue`, `-yellow`, `-lime`, `-brown`, `-purple`,
+  `-turquoise`) are theme tokens; a theme recolors them. Status lines are never themed.
 - **Keep:** the app logo (`AppLogo`), the light/dark toggle, every `.sidebar-*` transition class,
-  the tongue geometry in `CalloutCard.tsx`, `SidebarCollapseProvider` behavior.
+  `SidebarCollapseProvider` behavior.
 - **Accessibility:** every bullet and arrow has an accessible name and visible text or a
   tooltip. Check WCAG AA (4.5:1 text, 3:1 UI) in both themes. Run `make ci`.
 

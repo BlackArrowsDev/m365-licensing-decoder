@@ -105,6 +105,15 @@ describe("buildSkin", () => {
     expect(skin.colors["--module-advise-ink"]).toBe("#ffffff");
   });
 
+  it("should recolor the category lines and leave status lines alone", () => {
+    expect(skin.colors["--line-blue"]).toBe("#c2410c");
+    expect(skin.colors["--line-yellow"]).toBe("#1d4ed8");
+    expect(skin.colors["--line-turquoise-ink"]).toMatch(/^#/);
+    for (const line of ["red", "green", "orange", "gray", "slate"]) {
+      expect(skin.colors[`--line-${line}`]).toBeUndefined();
+    }
+  });
+
   it("should keep circular marks for a design with pill buttons", () => {
     const pill = { ...design, rounded: { ...design.rounded, pill: "9999px" } };
     pill.components = { ...design.components, "button-primary": { rounded: "{rounded.pill}" } };

@@ -77,8 +77,11 @@ accessed 2026-09-25). The design must stay an homage.
 
 ### 3.1 Line palette
 
-Eleven line colors, each with a fixed ink (the letter color inside a bullet). Values are
-the same in both themes. Ink was chosen for WCAG AA (4.5:1) at bullet letter sizes, which
+Eleven line colors, each with a fixed ink (the letter color inside a bullet). These are
+the **default theme's** values. The six category lines (blue, yellow, lime, brown, purple,
+turquoise) are theme tokens: `npm run theme` replaces them with the design's own colors
+(see `docs/developer/theming.md`). The reserved status lines (red, green, orange, gray,
+slate) are never themed. Values are the same in both color modes. Ink was chosen for WCAG AA (4.5:1) at bullet letter sizes, which
 is why orange, lime and turquoise carry dark ink where the real system uses white. That is
 a deliberate accessibility departure; do not flip it.
 
@@ -366,20 +369,17 @@ Each module card: a sign band header (module name and a `→` arrow; modules car
 letter bullet, so they never collide with category letters), a short description, and the primary button in the module's line color. Coming-soon cards use
 `--line-gray` for the button tile. An optional poster headline sits above the cards.
 
-### 5.11 Risk callout (tongue)
+### 5.11 Risk callout
 
-The downward-tongue callout in `components/CalloutCard.tsx` stays. Tongue geometry,
-severity colors (tongue fill and card outline) and "one callout per view" are unchanged.
-Changes, approved 2026-09-25:
+`components/CalloutCard.tsx` is a themed card (`brand-card`: card background, radius,
+padding and shadow from the theme) with a 1.5px outline in the severity color and a header
+row holding a solid severity label ("Risk of Change · Breaking"): severity fill, darkest
+ink of the hue, the theme's button radius and display type, 13px, Title Case. One callout
+per view. No severity tint on the card body.
 
-- **No severity tint.** The card background is `--surface` for every severity: low,
-  warning and high. Remove the 6% warning and danger washes (`cardBackground()` in
-  `CalloutCard.tsx`). Loudness comes from the tongue fill and the 1.5px outline only.
-- **Label centered in the tongue**, horizontally and vertically: the label box spans the
-  full tongue width (392px) and depth (44px) and centers its text on both axes.
-- **Label font:** Inter Tight 700, 13px, Title Case ("Risk of Change · Breaking"),
-  replacing monospace uppercase. Ink stays the darkest shade of the hue.
-- **Card radius** drops to 8px. The tongue path is untouched.
+The downward tab ("tongue") hanging from the top edge was retired on 2026-12-24: it was a
+shape tied to this default theme and did not survive re-theming. Shared components must not
+carry theme-specific shapes.
 
 ### 5.12 Cards, inputs, overlays
 

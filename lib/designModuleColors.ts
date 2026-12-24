@@ -1,4 +1,5 @@
-import { MIN_TEXT_CONTRAST, contrastRatio, parseHexColor } from "./colorContrast";
+import { MIN_TEXT_CONTRAST, contrastRatio } from "./colorContrast";
+import { hueDistance, toHsl } from "./colorHue";
 
 export type ModuleKey = "compare" | "advise" | "visualize";
 export const MODULE_KEYS: ModuleKey[] = ["compare", "advise", "visualize"];
@@ -19,6 +20,8 @@ const LIGHT_INK = "#ffffff";
 const DARK_INK = "#111111";
 /** Brand color keys most likely to be a deliberate second or third brand hue. */
 const PREFERRED_KEY = /^(secondary|tertiary|accent|brand|highlight)/;
+/** Status colors keep their meaning; they never become identity colors. */
+const STATUS_KEY = /(success|warning|error|danger|info|positive|negative|critical|caution|alert)/;
 
 /**
  * Gives each module its own brand color: Compare gets the primary, Advise and
@@ -58,8 +61,9 @@ export function inkFor(fill: string, preferred?: string): string {
   return (contrastRatio(LIGHT_INK, fill) ?? 0) >= (contrastRatio(DARK_INK, fill) ?? 0) ? LIGHT_INK : DARK_INK;
 }
 
-function candidateFills(colors: Record<string, string>, page: string): string[] {
-  const entries = Object.entries(colors).filter(([key]) => key !== "primary");
+/** Saturated brand colors that read with black or white letters, preferred keys first (primary excluded). */
+export function candidateFills(colors: Record<string, string>, page: string): string[] {
+  const entries = Object.entries(colors).filter(([key]) => key !== "primary" && !STATUS_KEY.test(key));
   const ordered = [
     ...entries.filter(([key]) => PREFERRED_KEY.test(key)),
     ...entries.filter(([key]) => !PREFERRED_KEY.test(key)),
@@ -74,27 +78,4 @@ function isVividFill(value: string, page: string): boolean {
   if (!hsl || hsl.saturation < MIN_SATURATION) return false;
   if ((contrastRatio(value, page) ?? 0) < MIN_FILL_CONTRAST) return false;
   return (contrastRatio(inkFor(value), value) ?? 0) >= MIN_TEXT_CONTRAST;
-}
-
-function hueDistance(a: string, b: string): number {
-  const first = toHsl(a);
-  const second = toHsl(b);
-  if (!first || !second) return 0;
-  const gap = Math.abs(first.hue - second.hue) % 360;
-  return Math.min(gap, 360 - gap);
-}
-
-function toHsl(value: string): { hue: number; saturation: number } | null {
-  const rgb = parseHexColor(value);
-  if (!rgb) return null;
-  const [r, g, b] = rgb.map((c) => c / 255);
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const delta = max - min;
-  if (delta === 0) return { hue: 0, saturation: 0 };
-  const lightness = (max + min) / 2;
-  const saturation = delta / (1 - Math.abs(2 * lightness - 1));
-  const hue =
-    max === r ? ((g - b) / delta) % 6 : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4;
-  return { hue: (hue * 60 + 360) % 360, saturation };
 }

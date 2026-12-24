@@ -1,5 +1,6 @@
 import { MIN_TEXT_CONTRAST, contrastRatio } from "./colorContrast";
 import type { DesignMd, DesignTypeStyle } from "./designMd";
+import { pickLineColors } from "./designLineColors";
 import { MODULE_KEYS, inkFor, pickModuleColors, visibleFill } from "./designModuleColors";
 import { findComponent, type ResolvedComponent } from "./designRefs";
 
@@ -55,6 +56,7 @@ export function buildSkin(design: DesignMd, palette: Record<string, string>): Sk
       ...buttonColors(design, button, page),
       ...heroColors(design, page),
       ...moduleColors(design, page),
+      ...lineColors(design, page),
     },
   };
 }
@@ -181,6 +183,16 @@ function moduleColors(design: DesignMd, page: string): Record<string, string> {
       [`--module-${key}`, picked[key].fill],
       [`--module-${key}-hover`, `color-mix(in srgb, ${picked[key].fill} 88%, black)`],
       [`--module-${key}-ink`, picked[key].ink],
+    ]),
+  );
+}
+
+/** Category colors (table row bars and letter badges) in the design's palette. */
+function lineColors(design: DesignMd, page: string): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(pickLineColors(design.colors, page)).flatMap(([line, { fill, ink }]) => [
+      [`--line-${line}`, fill],
+      [`--line-${line}-ink`, ink],
     ]),
   );
 }

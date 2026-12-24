@@ -45,9 +45,12 @@ the defaults: components must read them from tokens (`brand-display`, `brand-but
   pill buttons.
 - Never mention the subway, MTA or NYC in the product; never reproduce an MTA mark, map,
   station name or real route presented as a route.
-- Risk callout: card background is `--surface` for every severity, no tinted wash;
-  the tongue label is centered on both axes; tongue geometry unchanged.
-- Keep: the app logo (`AppLogo`), theme toggle, `.sidebar-*` transitions, the `CalloutCard` tongue
-  geometry, `SidebarCollapseProvider` behavior.
+- Risk callout (`CalloutCard`): a themed card (`brand-card`) with a 1.5px severity outline
+  and a solid severity label in a header row. No tinted wash. The old downward tab
+  ("tongue") is retired; never reintroduce theme-specific shapes in shared components.
+- Category line colors (`--line-blue`, `-yellow`, `-lime`, `-brown`, `-purple`,
+  `-turquoise`) are theme tokens: a theme recolors them. Status lines are never themed.
+- Keep: the app logo (`AppLogo`), theme toggle, `.sidebar-*` transitions,
+  `SidebarCollapseProvider` behavior.
 - Check WCAG AA in both themes and run `make ci`.
 - If the spec does not cover a case, stop and ask. A design change never touches `data/`.

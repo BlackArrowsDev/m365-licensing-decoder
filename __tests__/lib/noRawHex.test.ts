@@ -12,6 +12,7 @@ const ALLOWLIST = new Set<string>([
   "lib/designTheme.ts",
   "lib/designSkin.ts",
   "lib/designModuleColors.ts",
+  "lib/designLineColors.ts",
 ]);
 const SOURCE_FILE = /\.tsx?$/;
 const RAW_HEX =

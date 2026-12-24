@@ -13,20 +13,19 @@ const baseAssessment: RiskAssessment = {
 };
 
 describe("RiskOfChangeCard", () => {
-  it("should show low risk tongue label and score for low level", () => {
+  it("should show low risk label and score for low level", () => {
     render(<RiskOfChangeCard assessment={baseAssessment} />);
 
     const label = screen.getByText("Risk of Change · Low");
     expect(label).toBeInTheDocument();
-    expect(label).toHaveClass("font-display", "font-bold", "text-[13px]");
-    expect(screen.getByTestId("callout-card")).toHaveClass("rounded-lg");
-    expect(screen.getByTestId("callout-card").style.background).toBe("var(--surface)");
+    expect(label).toHaveClass("brand-display", "text-[13px]");
+    expect(screen.getByTestId("callout-card")).toHaveClass("brand-card");
     expect(screen.getByText(/Score: 10\/100/)).toBeInTheDocument();
     expect(screen.getByText(baseAssessment.message)).toBeInTheDocument();
-    expect(screen.getByTestId("callout-tongue-svg")).toBeInTheDocument();
+    expect(screen.getByTestId("callout-label")).toBeInTheDocument();
   });
 
-  it("should show medium risk tongue label when level is medium", () => {
+  it("should show medium risk label when level is medium", () => {
     const assessment: RiskAssessment = {
       ...baseAssessment,
       level: "medium",
@@ -36,11 +35,10 @@ describe("RiskOfChangeCard", () => {
     render(<RiskOfChangeCard assessment={assessment} />);
 
     expect(screen.getByText("Risk of Change · Medium")).toBeInTheDocument();
-    expect(screen.getByTestId("callout-card").style.background).toBe("var(--surface)");
     expect(screen.getByText(/Score: 40\/100/)).toBeInTheDocument();
   });
 
-  it("should show high risk tongue label and diff counts when provided", () => {
+  it("should show high risk label and diff counts when provided", () => {
     const assessment: RiskAssessment = {
       ...baseAssessment,
       level: "high",
@@ -61,7 +59,6 @@ describe("RiskOfChangeCard", () => {
     );
 
     expect(screen.getByText("Risk of Change · High")).toBeInTheDocument();
-    expect(screen.getByTestId("callout-card").style.background).toBe("var(--surface)");
     expect(screen.getByText(/Score: 87\/100/)).toBeInTheDocument();
     expect(screen.getByText("Breaking changes detected.")).toBeInTheDocument();
     expect(screen.getByText("+3")).toBeInTheDocument();
@@ -77,7 +74,7 @@ describe("RiskOfChangeCard", () => {
     expect(screen.getByText("additions")).toBeInTheDocument();
   });
 
-  it("should not render licensing research inside the risk tongue card", () => {
+  it("should not render licensing research inside the risk card", () => {
     render(<RiskOfChangeCard assessment={baseAssessment} />);
 
     expect(screen.queryByText("LICENSING RESEARCH")).not.toBeInTheDocument();

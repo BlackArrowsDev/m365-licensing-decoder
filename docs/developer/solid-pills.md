@@ -1,7 +1,7 @@
 # Solid status pills
 
 Status chips (inclusion badges, savings promo, impact tags, soon) use the same
-**solid fill** as the CalloutCard risk tongues: a full-strength hue and dark
+**solid fill** as the CalloutCard severity label: a full-strength hue and dark
 foreground ink. Outline-plus-transparent-fill is gone.
 
 Tokens live in `lib/solidFill.ts`. Hue-to-meaning is unchanged (green included,

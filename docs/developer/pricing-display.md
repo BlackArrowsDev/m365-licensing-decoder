@@ -91,7 +91,7 @@ either compared SKU lacks an annual-upfront price, no chip renders on any option
 Styled as **status chips**: small radius (`rounded-md`, not a pill),
 JetBrains Mono 11px uppercase, `max-w-full` so the longer promo can wrap on a
 phone instead of overflowing the card, solid success fill with dark ink from
-`lib/solidFill.ts` (the same treatment as the risk-tab tongues).
+`lib/solidFill.ts` (the same treatment as the risk callout's severity label).
 
 ## Plan dropdown order and swap-on-conflict
 

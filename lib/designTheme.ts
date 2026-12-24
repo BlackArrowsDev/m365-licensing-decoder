@@ -1,4 +1,5 @@
 import { MIN_TEXT_CONTRAST, contrastRatio, isDarkColor } from "./colorContrast";
+import { THEMED_LINES } from "./designLineColors";
 import { BODY_FONT_VAR, DISPLAY_FONT_VAR, chooseFont, type FontChoice, type GoogleFontCatalog } from "./designFonts";
 import type { DesignMd } from "./designMd";
 import { DISPLAY_STYLES, buildSkin } from "./designSkin";
@@ -51,6 +52,7 @@ const DARK_MODE_FILLS: Record<string, string[]> = {
   "--module-compare": ["--module-compare-hover", "--module-compare-ink"],
   "--module-advise": ["--module-advise-hover", "--module-advise-ink"],
   "--module-visualize": ["--module-visualize-hover", "--module-visualize-ink"],
+  ...Object.fromEntries(THEMED_LINES.map((line) => [`--line-${line}`, [`--line-${line}-ink`]])),
 };
 
 /**

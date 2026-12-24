@@ -41,6 +41,14 @@ describe("pickModuleColors", () => {
     expect(result.compare).toEqual({ fill: "#111111", ink: "#ffffff" });
   });
 
+  it("should never borrow the design's status colors", () => {
+    const result = pickModuleColors(
+      { primary: "#2563eb", success: "#15803d", "error-strong": "#b91c1c", "warning-fg": "#a16207" },
+      PAGE,
+    );
+    expect(result.advise.fill).toBe("#2563eb");
+  });
+
   it("should skip neutrals and colors that vanish on the page", () => {
     const result = pickModuleColors(
       { primary: "#2563eb", ink: "#111111", hairline: "#e5e7eb", "accent-peach": "#ffb199" },

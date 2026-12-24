@@ -43,6 +43,8 @@ Component tokens come from the DESIGN.md `components:` block. References such as
 | Landing intro panel | `--hero-bg`, `--hero-fg`, `--hero-muted`, `--hero-padding` | `hero-band`, only when its background differs from the page |
 | Module colors (Compare, Advise, Visualize) | `--module-*`, `--module-*-ink`, `--module-*-hover` | `primary` for Compare. The next clearly different brand hues (`accent-*`, `secondary` and others first) go to Advise and Visualize. A single-hue brand uses its primary for all three. |
 | Identity marks (sidebar letters, route bullets) | `--mark-radius` | `rounded.md`; designs with pill buttons keep circles |
+| Category colors: the colored bar on each comparison-table row and its letter badge (Office, Email, Teams, Identity, Defender…) | `--line-blue`, `--line-yellow`, `--line-lime`, `--line-brown`, `--line-purple`, `--line-turquoise`, each with `-ink` | The design's own distinct brand hues first (primary, then `accent-*`, `secondary` and others), at least 30° apart. Missing colors are filled with hues spread around the wheel at the primary's saturation and lightness, so they still feel like the brand. Letters switch to black or white for 4.5:1. |
+| Risk and compliance callouts | `brand-card` plus the status colors | Card background, radius, padding and shadow follow the theme. The severity outline and label keep the status colors. |
 | Card grid spacing | `--grid-gap` | `spacing.lg` |
 
 The default value of every token is in `app/globals.css` (`:root`); components read them through the `brand-display`, `brand-button`, `brand-card` and `brand-mark` classes and `var()` utilities.
@@ -51,7 +53,7 @@ The default value of every token is in `app/globals.css` (`:root`); components r
 
 - **Light designs** restyle light mode. Dark mode keeps the default dark palette and header, but borrows the brand's fills (accent, buttons, module colors) where they stay visible on the dark page. Shapes and fonts apply in both modes.
 - **Dark designs** (dark `canvas`) apply to both modes.
-- **Kept on purpose:** route-bullet line colors for Microsoft workloads and add-ons (they encode data, see `DESIGN-subway.md`) and status colors.
+- **Kept on purpose:** status colors (success, warning, danger and the reserved red, green, orange, gray and slate lines), because they mean the same thing under every theme. Which category gets which line and letter still comes from `lib/lineIdentity.ts`; a theme changes the colors, not the mapping.
 
 The command prints contrast warnings (WCAG AA 4.5:1 for text). Text on brand fills switches to black or white when the design's own text color would fall below 4.5:1. A near-white `primary` that would vanish on the page is replaced by `ink`.
 
@@ -81,6 +83,8 @@ The brand's own family names stay first in the CSS stack, so a visitor who has t
 | `lib/designTheme.ts` | Maps the palette, checks contrast, decides what carries into dark mode |
 | `lib/designSkin.ts` | Maps components to header, card, button, mark and headline tokens |
 | `lib/designModuleColors.ts` | Picks a brand color for each module |
+| `lib/designLineColors.ts` | Picks the category line colors |
+| `lib/colorHue.ts` | Hue math shared by the two pickers |
 | `lib/designFonts.ts` | Chooses Google Fonts or lookalikes and renders `app/themeFonts.ts` |
 | `lib/designThemeCss.ts` | Renders `app/theme.css` |
 | `app/theme.css`, `app/themeFonts.ts` | The active theme; the committed defaults change nothing |
