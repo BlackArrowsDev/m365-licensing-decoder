@@ -13,7 +13,7 @@ export default function AdvisePage() {
   const data = loadLicenseAdvisorData();
 
   return (
-    <LicensingAppShell activeNav="advise" hidePagePathNav>
+    <LicensingAppShell activeNav="advise">
       <AdvisorFlow data={data} />
     </LicensingAppShell>
   );

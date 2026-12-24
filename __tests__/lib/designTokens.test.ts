@@ -238,40 +238,13 @@ describe("designTokens", () => {
     ).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("should use theme-aware sidebar nav hover backgrounds", () => {
-    const hoverRule =
-      ".sidebar-nav-item:hover:not(.sidebar-nav-item-disabled):not(.sidebar-nav-item-active)";
-    const lightHoverBlock = blockBetween(
-      globalsCss,
-      `${hoverRule} {`,
-      "\n}\n\n.dark .sidebar-nav-item:hover",
-    );
-    const darkHoverBlock = blockBetween(
-      globalsCss,
-      `.dark ${hoverRule} {`,
-      "\n}\n\n.sidebar-nav-item:hover:not(.sidebar-nav-item-disabled) [data-nav-icon]",
-    );
-
-    expect(lightHoverBlock).toContain(
-      "background-color: color-mix(in srgb, var(--foreground) 4%, var(--surface));",
-    );
-    expect(darkHoverBlock).toContain(
-      "background-color: rgba(255, 255, 255, 0.04);",
-    );
-    expect(lightHoverBlock).not.toContain("rgba(255, 255, 255, 0.04)");
-  });
-
-  it("should not paint a bracket on the active nav item", () => {
-    const activeBlock = blockBetween(
-      globalsCss,
-      ".sidebar-nav-item-active {",
-      "\n}\n\n.dark .sidebar-nav-item-active",
-    );
-    expect(activeBlock).not.toContain("box-shadow");
-    expect(activeBlock).not.toContain("var(--nav-line)");
-    expect(globalsCss).not.toMatch(
-      /\.sidebar-nav-item-active \[data-sidebar-module-icon\] \{/,
-    );
+  it("should give every module the ink fill by default, with no colored nav", () => {
+    for (const moduleKey of ["advise", "visualize"]) {
+      expect(cssVar(rootBlock, `--module-${moduleKey}`)).toBe("var(--module-compare)");
+      expect(cssVar(rootBlock, `--module-${moduleKey}-ink`)).toBe("var(--module-compare-ink)");
+    }
+    expect(cssVar(rootBlock, "--module-compare")).toBe(cssVar(rootBlock, "--button-primary-bg"));
+    expect(globalsCss).not.toMatch(/\.sidebar-|--sidebar|brand-mark|--mark-radius/);
   });
 
   it("should set the display font on headings from the base layer", () => {
@@ -281,57 +254,6 @@ describe("designTokens", () => {
     expect(baseBlock).toContain("h3");
     expect(baseBlock).toContain("font-family: var(--font-display)");
     expect(baseBlock).not.toMatch(/font-size:/);
-  });
-
-  it("should highlight the active sidebar nav row", () => {
-    const activeBlock = blockBetween(
-      globalsCss,
-      ".sidebar-nav-item-active {",
-      "\n}\n\n.dark .sidebar-nav-item-active",
-    );
-    const darkActiveBlock = blockBetween(
-      globalsCss,
-      ".dark .sidebar-nav-item-active {",
-      "\n}\n\n.sidebar-nav-item-active [data-nav-icon]",
-    );
-
-    expect(activeBlock).toContain(
-      "background-color: color-mix(in srgb, var(--foreground) 8%, var(--surface));",
-    );
-    expect(darkActiveBlock).toContain(
-      "background-color: rgba(255, 255, 255, 0.08);",
-    );
-    expect(activeBlock).not.toContain("box-shadow");
-    expect(activeBlock).not.toContain("var(--nav-line)");
-    expect(activeBlock).not.toContain("var(--brand-stripe)");
-    expect(darkActiveBlock).not.toContain("var(--line-");
-  });
-
-  it("should run every nav highlight to the sidebar edges without rounded corners", () => {
-    const item = blockBetween(globalsCss, ".sidebar-nav-item {", "\n}");
-    expect(item).toContain("border-radius: 0");
-
-    const expanded = blockBetween(
-      globalsCss,
-      ".sidebar-nav-item-expanded {",
-      "\n}",
-    );
-    expect(expanded).toContain("margin-inline: -0.75rem");
-    expect(expanded).toContain("padding-inline: 1.5rem");
-
-    const collapsed = blockBetween(
-      globalsCss,
-      ".sidebar-nav-item-collapsed {",
-      "\n}",
-    );
-    expect(collapsed).toContain("margin-inline: -0.5rem");
-    expect(collapsed).toContain("padding-inline: 1.25rem");
-    expect(globalsCss).not.toContain(
-      ".sidebar-nav-item-expanded.sidebar-nav-item-active {",
-    );
-    expect(globalsCss).not.toContain(
-      ".sidebar-nav-item-collapsed.sidebar-nav-item-active {",
-    );
   });
 
   it("should pad document scroll by the stacked sticky header CSS variables", () => {
@@ -377,12 +299,13 @@ describe("designTokens", () => {
     expect(cssVar(rootBlock, "--status-neutral-text")).toBe("#475569");
   });
 
-  it("should give each module a fill, hover and readable ink", () => {
-    for (const moduleKey of ["compare", "advise", "visualize"]) {
-      expect(
-        contrastRatio(cssVar(rootBlock, `--module-${moduleKey}-ink`), cssVar(rootBlock, `--module-${moduleKey}`)),
-      ).toBeGreaterThanOrEqual(4.5);
-      expect(cssVar(rootBlock, `--module-${moduleKey}-hover`)).toMatch(/^#/);
+  it("should give the shared module fill a hover and readable ink", () => {
+    expect(
+      contrastRatio(cssVar(rootBlock, "--module-compare-ink"), cssVar(rootBlock, "--module-compare")),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(cssVar(rootBlock, "--module-compare-hover")).toMatch(/^#/);
+    for (const moduleKey of ["advise", "visualize"]) {
+      expect(cssVar(rootBlock, `--module-${moduleKey}-hover`)).toBe("var(--module-compare-hover)");
     }
     expect(
       contrastRatio(cssVar(darkBlock, "--module-compare-ink"), cssVar(darkBlock, "--module-compare")),
@@ -450,7 +373,6 @@ describe("designTokens", () => {
     expect(cssVar(rootBlock, "--button-radius")).toBe("100px");
     expect(cssVar(rootBlock, "--button-min-height")).toBe("2.5rem");
     expect(cssVar(rootBlock, "--card-radius")).toBe("12px");
-    expect(cssVar(rootBlock, "--mark-radius")).toBe("9999px");
     expect(cssVar(rootBlock, "--card-band-bg")).toBe("var(--card-bg)");
     expect(cssVar(rootBlock, "--header-border")).toBe("var(--border)");
     expect(cssVar(rootBlock, "--brand-fill")).toBe("var(--button-primary-bg)");

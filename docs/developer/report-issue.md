@@ -1,6 +1,6 @@
 # Report an issue
 
-The sidebar's **Report an issue** button opens a short form (type, description, optional source link). On submit it opens a prefilled **GitHub new-issue page** in a new tab. The reporter reviews and posts it under their own GitHub account, so the app needs no email service, CAPTCHA or secrets.
+The top nav's **Report an issue** button opens a short form (type, description, optional source link). On submit it opens a prefilled **GitHub new-issue page** in a new tab. The reporter reviews and posts it under their own GitHub account, so the app needs no email service, CAPTCHA or secrets.
 
 ## What gets prefilled
 

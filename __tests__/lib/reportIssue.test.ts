@@ -5,6 +5,7 @@ import {
   buildIssueTitle,
   buildNewIssueUrl,
   formatReportIssueContextSummary,
+  repoNameFromUrl,
   resolveRepoUrl,
   type ReportIssueDraft,
 } from "@/lib/reportIssue";
@@ -121,5 +122,12 @@ describe("buildNewIssueUrl", () => {
     expect(url.searchParams.get("title")).toBe(buildIssueTitle(comparisonDraft));
     expect(url.searchParams.get("body")).toBe(buildIssueBody(comparisonDraft));
     expect(url.searchParams.get("labels")).toBe("incorrect-information");
+  });
+});
+
+describe("repoNameFromUrl", () => {
+  it("should return the repository name from a GitHub URL", () => {
+    expect(repoNameFromUrl("https://github.com/acme/decoder.git/")).toBe("decoder");
+    expect(repoNameFromUrl(DEFAULT_REPO_URL)).toBe("m365-licensing-decoder");
   });
 });

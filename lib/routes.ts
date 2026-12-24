@@ -5,7 +5,7 @@ export const DEFAULT_MIGRATION_TO_ID = "e3" as const;
 export const DEFAULT_MIGRATION_PATH =
   `/migrate/${DEFAULT_MIGRATION_FROM_ID}/${DEFAULT_MIGRATION_TO_ID}` as const;
 
-/** App navigation targets (sidebar + landing). */
+/** App navigation targets (top nav + landing). */
 export const HOME_HREF = "/" as const;
 export const COMPARE_HREF = "/compare" as const;
 export const ADVISE_HREF = "/advise" as const;

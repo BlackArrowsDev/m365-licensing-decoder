@@ -3,14 +3,10 @@ import {
   APP_DISPLAY_NAME,
   BRAND_ASSETS_VERSION,
   APP_LOGO_LABEL,
-  APP_LOGO_MARK,
   MODULE_CARD_ADVISE_SRC,
   MODULE_CARD_COMPARE_SRC,
   MODULE_CARD_VISUALIZE_LIVE_SRC,
   MODULE_CARD_VISUALIZE_SRC,
-  SIDEBAR_ADVISE_ICON_SRC,
-  SIDEBAR_COMPARE_ICON_SRC,
-  SIDEBAR_VISUALIZE_ICON_SRC,
 } from "@/lib/appBrand";
 
 describe("appBrand", () => {
@@ -18,16 +14,8 @@ describe("appBrand", () => {
     expect(APP_DISPLAY_NAME).toBe("Microsoft Licensing Decoder");
   });
 
-  it("should expose the short mark and full label for the sidebar logo", () => {
-    expect(APP_LOGO_MARK).toBe("LD");
+  it("should expose the short wordmark for the top nav", () => {
     expect(APP_LOGO_LABEL).toBe("Licensing Decoder");
-  });
-
-  it("should expose versioned sidebar module icon paths", () => {
-    const v = `?v=${BRAND_ASSETS_VERSION}`;
-    expect(SIDEBAR_COMPARE_ICON_SRC).toBe(`/brand/sidebar-compare.png${v}`);
-    expect(SIDEBAR_ADVISE_ICON_SRC).toBe(`/brand/sidebar-advise.png${v}`);
-    expect(SIDEBAR_VISUALIZE_ICON_SRC).toBe(`/brand/sidebar-visualize.png${v}`);
   });
 
   it("should expose versioned landing card artwork paths", () => {

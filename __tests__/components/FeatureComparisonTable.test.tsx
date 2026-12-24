@@ -1284,8 +1284,8 @@ describe("FeatureComparisonTable", () => {
     expect(restored.className).toMatch(/text-foreground/);
     expect(restored.className).not.toMatch(/text-line-/);
     expect(restored.className).not.toMatch(/text-emerald-300/);
-    expect(restored.previousElementSibling).toHaveTextContent("S");
-    expect(restored.previousElementSibling?.className).toMatch(/bg-line-purple/);
+    expect(restored.parentElement?.querySelector(".brand-mark")).toBeNull();
+    expect(restored.parentElement?.innerHTML).not.toMatch(/(bg|border|text)-line-/);
     expect(within(row as HTMLElement).getByText("Breaking")).toBeInTheDocument();
     expect(within(row as HTMLElement).queryByText("Upgrade")).not.toBeInTheDocument();
     expect(within(row as HTMLElement).queryByText("Plan 2")).not.toBeInTheDocument();
@@ -1297,7 +1297,7 @@ describe("FeatureComparisonTable", () => {
     expect(drawer).toHaveTextContent(/Restored at Plan 2\. You had Plan 1\./);
   });
 
-  it("should place add-on switches beside filter rows and accent security and compliance", () => {
+  it("should place add-on switches beside filter rows and fill them with the brand color when on", () => {
     const securityAddOn = {
       id: "f5-security",
       label: "Security",
@@ -1358,12 +1358,10 @@ describe("FeatureComparisonTable", () => {
     fireEvent.click(compliance);
     fireEvent.click(teams);
 
-    expect(security.className).toMatch(/--brand-fill/);
-    expect(security.className).toMatch(/border-line-purple/);
-    expect(compliance.className).toMatch(/--brand-fill/);
-    expect(compliance.className).toMatch(/border-line-turquoise/);
-    expect(teams.className).toMatch(/--brand-fill/);
-    expect(teams.className).toMatch(/border-line-brown/);
+    for (const toggled of [security, compliance, teams]) {
+      expect(toggled).toHaveClass("bg-[var(--brand-fill)]", "border-[var(--brand-fill)]");
+      expect(toggled.className).not.toMatch(/(bg|border|text)-line-/);
+    }
     expect(security.parentElement?.className).toMatch(/gap-3/);
 
     expect(screen.queryByRole("button", { name: "About Compliance add-on" })).not.toBeInTheDocument();
@@ -1462,13 +1460,12 @@ describe("FeatureComparisonTable", () => {
     expect(row.querySelector("[data-restoration-ring]")).toBeNull();
 
     const subtitle = within(row).getByText("Exchange Online email and calendar services");
-    const complianceMark = within(row).getByText("C");
-    expect(complianceMark.className).toMatch(/brand-mark/);
-    expect(complianceMark.className).toMatch(/bg-line-turquoise/);
-    expect(complianceMark.className).toMatch(/text-line-turquoise-ink/);
-    expect(subtitle.nextElementSibling).toContainElement(complianceMark);
-    expect(within(row).queryByText("S")).not.toBeInTheDocument();
-    expect(within(row).queryByText("T")).not.toBeInTheDocument();
+    const complianceTag = within(row).getByText("Compliance");
+    expect(complianceTag).toHaveClass("border-border", "text-muted-foreground");
+    expect(complianceTag.className).not.toMatch(/brand-mark|(bg|border|text)-line-/);
+    expect(subtitle.nextElementSibling).toContainElement(complianceTag);
+    expect(within(row).queryByText("Security")).not.toBeInTheDocument();
+    expect(within(row).queryByText("Teams Phone")).not.toBeInTheDocument();
 
     const breaking = openFilterGroup("Difference").getByRole("button", { name: /^Breaking$/i });
     fireEvent.click(breaking);
@@ -1542,13 +1539,13 @@ describe("FeatureComparisonTable", () => {
     fireEvent.click(screen.getByRole("button", { name: /filter rows/i }));
 
     const row = screen.getByRole("button", { name: /Email & Calendar/ });
-    expect(within(row).getByText("C")).toBeInTheDocument();
+    expect(within(row).getByText("Compliance")).toBeInTheDocument();
     expect(within(row).getByText("Breaking")).toBeInTheDocument();
     expect(row).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByText("No features match the selected filters.")).not.toBeInTheDocument();
   });
 
-  it("should mark Restored with Teams Phone with a brown V and foreground text", () => {
+  it("should mark Restored with Teams Phone in foreground text without a mark", () => {
     const teams = {
       id: "teams-phone-flw",
       label: "Teams Phone",
@@ -1590,8 +1587,8 @@ describe("FeatureComparisonTable", () => {
     expect(restored.className).toMatch(/text-foreground/);
     expect(restored.className).not.toMatch(/text-line-/);
     expect(restored.className).not.toMatch(/text-emerald-300/);
-    expect(restored.previousElementSibling).toHaveTextContent("V");
-    expect(restored.previousElementSibling?.className).toMatch(/bg-line-brown/);
+    expect(restored.parentElement?.querySelector(".brand-mark")).toBeNull();
+    expect(restored.parentElement?.innerHTML).not.toMatch(/(bg|border|text)-line-/);
   });
 
   it("should not toggle an add-on when its details popup is clicked", () => {
@@ -1627,23 +1624,14 @@ describe("FeatureComparisonTable", () => {
     expect(security).toHaveAttribute("aria-checked", "false");
   });
 
-  it("should render a category bullet and line strip from the category line", () => {
+  it("should render a category row without a letter mark or colored side bar", () => {
     renderCategoryRow("productivity", "Office Applications", "unchanged");
 
     const row = screen.getByRole("button", { name: /Office Applications/ });
-    const bullet = within(row).getByText("A");
-    expect(bullet).toHaveAttribute("aria-label", "Office Applications");
-    expect(bullet.className).toMatch(/bg-line-blue/);
-    expect(bullet.parentElement).toHaveAttribute("aria-hidden", "true");
-    expect(row.querySelector("span.w-1")).toHaveClass("bg-line-blue");
-  });
-
-  it("should render no bullet or bar when the category has no line", () => {
-    renderCategoryRow("voice", "Voice", "unchanged");
-
-    const row = screen.getByRole("button", { name: /Voice/ });
+    expect(within(row).queryByText("A")).not.toBeInTheDocument();
+    expect(row.querySelector(".brand-mark")).toBeNull();
     expect(row.querySelector("span.w-1")).toBeNull();
-    expect(within(row).queryByRole("img", { hidden: true })).not.toBeInTheDocument();
+    expect(row.innerHTML).not.toMatch(/(bg|border|text)-line-/);
   });
 
   it("should render a glyph for each status in the status text color", () => {
@@ -1698,7 +1686,7 @@ describe("FeatureComparisonTable", () => {
     }
   });
 
-  it("should render an add-on switch gray when off and in its line color when on", () => {
+  it("should render an add-on switch gray when off and in the brand fill when on", () => {
     render(
       <ComparisonAddOnProvider>
         <FeatureComparisonTable
@@ -1715,9 +1703,7 @@ describe("FeatureComparisonTable", () => {
     const security = screen.getByRole("switch", { name: "Security +$8.00" });
     expect(security).toHaveClass("rounded-[4px]", "bg-surface", "border-border", "text-muted-foreground");
     expect(security).not.toHaveClass("rounded-full");
-    const offBullet = within(security).getByText("S");
-    expect(offBullet.className).toMatch(/bg-line-gray/);
-    expect(offBullet.parentElement).toHaveAttribute("aria-hidden", "true");
+    expect(security.querySelector(".brand-mark")).toBeNull();
 
     fireEvent.click(security);
 
@@ -1725,9 +1711,9 @@ describe("FeatureComparisonTable", () => {
     expect(security).toHaveClass(
       "bg-[var(--brand-fill)]",
       "text-[color:var(--brand-fill-ink)]",
-      "border-line-purple",
+      "border-[var(--brand-fill)]",
     );
-    expect(within(security).getByText("S").className).toMatch(/bg-line-purple/);
+    expect(security.querySelector(".brand-mark")).toBeNull();
   });
 
   it("should render inclusion badges and the filter count as rectangular tiles", () => {

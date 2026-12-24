@@ -37,9 +37,3 @@ export function modulePrimaryFillClass(
   const classes = MODULE_CLASSES[tone];
   return `${classes.fill} ${classes.ink} ${options.groupHover ? classes.groupHover : classes.hover}`;
 }
-
-/** Fill and text classes for a module's identity mark. */
-export function moduleMarkClasses(tone: ModuleTone): { fill: string; ink: string } {
-  const { fill, ink } = MODULE_CLASSES[tone];
-  return { fill, ink };
-}

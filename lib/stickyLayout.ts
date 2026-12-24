@@ -10,9 +10,6 @@ export const SITE_HEADER_HEIGHT_VAR = "--site-header-height";
 export const COMPARISON_TABLE_HEADER_HEIGHT_VAR =
   "--comparison-table-header-height";
 
-/** Condense the site header well before a comparison table would pin. */
-export const SITE_HEADER_CONDENSE_SCROLL_Y = 8;
-
 export const COMPARISON_TABLE_MIN_WIDTH_CLASS =
   "min-w-[44rem] sm:min-w-[52rem]";
 

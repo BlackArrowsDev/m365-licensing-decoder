@@ -2,16 +2,9 @@
 
 import { useInfoTooltip } from "@/components/migration/AddOnInfoTrigger";
 import { useComparisonAddOns } from "@/components/migration/ComparisonAddOnContext";
-import { IdentityMark } from "@/components/IdentityMark";
 import type { FrontlineAddOn } from "@/lib/frontlineAddOns";
-import { ADD_ON_LINES, LINE_CLASSES } from "@/lib/lineIdentity";
 import { formatUsd } from "@/lib/migrationPresentation";
 import { pricePerUserForPurchaseOption } from "@/lib/pricingDisplay";
-
-function addOnIdentity(id: string) {
-  if (!Object.hasOwn(ADD_ON_LINES, id)) return undefined;
-  return ADD_ON_LINES[id as keyof typeof ADD_ON_LINES];
-}
 
 function AddOnDetails({ addOn }: { addOn: FrontlineAddOn }) {
   return (
@@ -73,9 +66,8 @@ function AddOnSwitch({
   addOn: FrontlineAddOn;
 }) {
   const { triggerRef, scheduleReveal, revealNow, scheduleHide, tooltip } = useInfoTooltip();
-  const identity = addOnIdentity(addOn.id);
   const tone = isEnabled
-    ? `bg-[var(--brand-fill)] text-[color:var(--brand-fill-ink)] ${identity ? LINE_CLASSES[identity.line].border : "border-border"}`
+    ? "border-[var(--brand-fill)] bg-[var(--brand-fill)] text-[color:var(--brand-fill-ink)]"
     : "border-border bg-surface text-muted-foreground";
 
   return (
@@ -92,17 +84,6 @@ function AddOnSwitch({
         onBlur={scheduleHide}
         className={`inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1 transition sm:px-3 ${tone}`}
       >
-        {identity ? (
-          <span aria-hidden>
-            <IdentityMark
-              line={identity.line}
-              letter={identity.letter}
-              size="sm"
-              label={`${addOn.label} add-on`}
-              unavailable={!isEnabled}
-            />
-          </span>
-        ) : null}
         {label}
       </button>
       {tooltip(<AddOnDetails addOn={addOn} />)}

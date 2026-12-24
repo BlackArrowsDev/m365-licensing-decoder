@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <LicensingAppShell activeNav="home" hidePagePathNav>
+    <LicensingAppShell activeNav="home">
       <LandingHub />
     </LicensingAppShell>
   );

@@ -28,7 +28,6 @@ import {
 import { AdvisorFlowHeader } from "@/components/license-advisor/AdvisorFlowHeader";
 import { ResultView } from "@/components/license-advisor/ResultView";
 import { StartOverConfirmDialog } from "@/components/license-advisor/StartOverConfirmDialog";
-import { ADVISE_TITLE } from "@/lib/pagePath";
 import { answersForEntry, multiSelectedFromAnswers } from "@/lib/advisorFlowState";
 import { SOLID_PILL } from "@/lib/solidFill";
 
@@ -980,11 +979,7 @@ export function AdvisorFlow({ data }: { data: LicenseAdvisorData }) {
 
   return (
     <>
-      {screen === "start" ? (
-        <nav className="mb-6 text-sm text-muted-foreground" aria-label="Current page">
-          <span className="font-medium text-foreground">{ADVISE_TITLE}</span>
-        </nav>
-      ) : (
+      {screen === "start" ? null : (
         <AdvisorFlowHeader
           path={path}
           showStartOver

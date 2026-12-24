@@ -107,8 +107,8 @@ describe("buildSkin", () => {
     expect(buildSkin(tight, palette).shape["--display-tracking"]).toBe("-0.04em");
   });
 
-  it("should give module marks the design's corners and brand colors", () => {
-    expect(skin.shape["--mark-radius"]).toBe("8px");
+  it("should give the modules the design's brand colors", () => {
+    expect(skin.shape["--mark-radius"]).toBeUndefined();
     expect(skin.colors["--module-compare"]).toBe("#c2410c");
     expect(skin.colors["--module-advise"]).toBe("#1d4ed8");
     expect(skin.colors["--module-advise-ink"]).toBe("#ffffff");
@@ -121,12 +121,6 @@ describe("buildSkin", () => {
     for (const line of ["red", "green", "orange", "gray", "slate"]) {
       expect(skin.colors[`--line-${line}`]).toBeUndefined();
     }
-  });
-
-  it("should keep circular marks for a design with pill buttons", () => {
-    const pill = { ...design, rounded: { ...design.rounded, pill: "100px" } };
-    pill.components = { ...design.components, "button-primary": { rounded: "{rounded.pill}" } };
-    expect(buildSkin(pill, palette).shape["--mark-radius"]).toBeUndefined();
   });
 
   it("should add a hero panel only when the hero differs from the page", () => {

@@ -21,12 +21,11 @@ import {
   enabledBuyBackRow,
   type FeatureBuyBack,
 } from "@/lib/frontlineBuyBack";
-import { ADD_ON_LINES, ADD_ON_ORDER, CATEGORY_LINES, LINE_CLASSES } from "@/lib/lineIdentity";
+import { ADD_ON_ORDER } from "@/lib/lineIdentity";
 import type { Category, DiffStatus, Feature, FeatureDiff, Plan, Tier } from "@/lib/types";
 import { getRowImpactPresentation } from "@/lib/migrationRowImpact";
 import type { RowCue } from "@/lib/transitionAdvisoryConfig";
 import { AddOnSwitches } from "@/components/migration/AddOnSwitches";
-import { IdentityMark } from "@/components/IdentityMark";
 import { ImpactTooltip } from "./ImpactTooltip";
 import { InclusionHoverTooltip } from "./InclusionHoverTooltip";
 import { ImpactDrawer, type DrawerState } from "./ImpactDrawer";
@@ -90,11 +89,6 @@ function DifferenceLabel({ status, label }: { status: DiffStatus; label: string 
       {label}
     </span>
   );
-}
-
-function categoryIdentity(categoryId: string) {
-  if (!Object.hasOwn(CATEGORY_LINES, categoryId)) return undefined;
-  return CATEGORY_LINES[categoryId as keyof typeof CATEGORY_LINES];
 }
 
 function subRowInclusionAriaLabel(kind: InclusionBadgeKind): string {
@@ -835,7 +829,6 @@ function CategoryBlock({
   const hasDetails = visibleDiffs.length > 0;
   const categoryDiffStatus = rollupCategoryDiffStatus(visibleDiffs);
   const diffPres = getDifferencePresentation(categoryDiffStatus);
-  const identity = categoryIdentity(category.id);
   const fromKind = summarizeCategoryInclusionForMigrationColumn(
     fromPlan, toPlan, category.id, fromPlan, toPlan, visibleDiffs, tiers,
   );
@@ -848,12 +841,11 @@ function CategoryBlock({
       return row?.addOn?.id === addOnId ? [diff.feature.name] : [];
     });
     if (restored.length === 0) return [];
-    const identity = ADD_ON_LINES[addOnId];
     const addOnName =
       visibleDiffs
         .map((diff) => enabledBuyBackRow(buyBackRows?.[diff.feature.id], enabledAddOnIds)?.addOn)
         .find((addOn) => addOn?.id === addOnId)?.label ?? addOnId;
-    return [{ ...identity, addOnName, restored }];
+    return [{ addOnId, addOnName, restored }];
   });
 
   return (
@@ -878,12 +870,6 @@ function CategoryBlock({
           hasDetails && "cursor-pointer hover:bg-page",
         )}
       >
-        {identity ? (
-          <span
-            className={cn("absolute inset-y-0 left-0 w-1", LINE_CLASSES[identity.line].fill)}
-            aria-hidden
-          />
-        ) : null}
         <div className="col-span-5 flex min-w-0 items-start gap-2">
           {hasDetails ? (
             <span
@@ -898,16 +884,6 @@ function CategoryBlock({
           ) : (
             <span className="mt-0.5 inline-flex h-5 w-5 shrink-0" aria-hidden />
           )}
-          {identity ? (
-            <span aria-hidden>
-              <IdentityMark
-                line={identity.line}
-                letter={identity.letter}
-                size="sm"
-                label={category.name}
-              />
-            </span>
-          ) : null}
           <span className="min-w-0">
             <span className="text-sm font-bold text-foreground">{category.name}</span>
             {category.subtitle ? (
@@ -917,15 +893,12 @@ function CategoryBlock({
               <div className="mt-1 flex items-center gap-1">
                 {restorationMarks.map((mark) => (
                   <InclusionHoverTooltip
-                    key={mark.letter}
+                    key={mark.addOnId}
                     label={`${mark.addOnName}: ${mark.restored.join(", ")}`}
                   >
-                    <IdentityMark
-                      line={mark.line}
-                      letter={mark.letter}
-                      size="xs"
-                      label={mark.addOnName}
-                    />
+                    <span className="inline-flex items-center rounded-[4px] border border-border px-1.5 py-px text-[11px] font-medium text-muted-foreground">
+                      {mark.addOnName}
+                    </span>
                   </InclusionHoverTooltip>
                 ))}
               </div>
@@ -1081,23 +1054,9 @@ function RestoredWithAddOnMarker({ buyBack }: { buyBack: FeatureBuyBack }) {
   ) {
     return null;
   }
-  const identity = Object.hasOwn(ADD_ON_LINES, addOn.id)
-    ? ADD_ON_LINES[addOn.id as keyof typeof ADD_ON_LINES]
-    : undefined;
-
   return (
-    <span className="inline-flex items-center gap-1">
-      {identity ? (
-        <IdentityMark
-          line={identity.line}
-          letter={identity.letter}
-          size="xs"
-          label={addOn.label}
-        />
-      ) : null}
-      <span className="text-[11px] font-medium text-foreground">
-        Restored with {addOn.label}
-      </span>
+    <span className="text-[11px] font-medium text-foreground">
+      Restored with {addOn.label}
     </span>
   );
 }

@@ -1,7 +1,5 @@
 "use client";
 
-import { Button } from "@/components/Button";
-
 function FlagIcon() {
   return (
     <svg
@@ -21,28 +19,27 @@ function FlagIcon() {
   );
 }
 
+/** Header action: the flag icon on small screens, the words from `sm` up. */
 export function ReportIssueTrigger({
-  collapsed,
+  className = "",
   onClick,
 }: {
-  collapsed: boolean;
+  className?: string;
   onClick: () => void;
 }) {
   return (
-    <Button
-      variant="text"
-      fullWidth={!collapsed}
+    <button
+      type="button"
       onClick={onClick}
       aria-label="Report an issue"
-      title="Report an issue"
-      className={
-        collapsed
-          ? "h-9 w-9 justify-center px-0"
-          : "justify-start gap-2 px-3 py-2"
-      }
+      className={`inline-flex items-center whitespace-nowrap text-sm font-medium text-header-muted transition-colors hover:text-header-fg ${className}`.trim()}
     >
-      <FlagIcon />
-      {collapsed ? null : <span>Report an issue</span>}
-    </Button>
+      <span className="sm:hidden">
+        <FlagIcon />
+      </span>
+      <span className="hidden sm:inline" aria-hidden>
+        Report an issue
+      </span>
+    </button>
   );
 }

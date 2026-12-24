@@ -1,36 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import {
-  SidebarLayoutProvider,
-  SkipToContentLink,
-} from "@/components/SkipToContentLink";
-import {
-  SIDEBAR_SKIP_LINK_TRANSITION_CLASS,
-  skipLinkLeftClass,
-} from "@/lib/sidebarExpand";
+import { SkipToContentLink } from "@/components/SkipToContentLink";
 
 describe("SkipToContentLink", () => {
-  it("should align with the collapsed sidebar by default", () => {
-    render(
-      <SidebarLayoutProvider collapsed>
-        <SkipToContentLink href="#comparison-start">Skip to plan comparison</SkipToContentLink>
-      </SidebarLayoutProvider>,
-    );
+  it("should sit at the top-left edge, hidden until focused", () => {
+    render(<SkipToContentLink href="#comparison-start">Skip to plan comparison</SkipToContentLink>);
 
     const link = screen.getByRole("link", { name: /skip to plan comparison/i });
-    expect(link).toHaveClass(skipLinkLeftClass(true));
-    expect(link).toHaveClass(SIDEBAR_SKIP_LINK_TRANSITION_CLASS);
-  });
-
-  it("should shift with expanded main padding when the sidebar is open", () => {
-    render(
-      <SidebarLayoutProvider collapsed={false}>
-        <SkipToContentLink href="#comparison-start">Skip to plan comparison</SkipToContentLink>
-      </SidebarLayoutProvider>,
-    );
-
-    expect(screen.getByRole("link", { name: /skip to plan comparison/i })).toHaveClass(
-      skipLinkLeftClass(false),
-    );
+    expect(link).toHaveAttribute("href", "#comparison-start");
+    expect(link).toHaveClass("fixed", "left-4", "top-4", "opacity-0", "focus:opacity-100");
   });
 });

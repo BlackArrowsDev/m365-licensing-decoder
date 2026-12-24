@@ -7,18 +7,8 @@ function brandAsset(path: string): string {
   return `${path}?v=${BRAND_ASSETS_VERSION}`;
 }
 
-/** Short mark shown in the collapsed sidebar logo plate. */
-export const APP_LOGO_MARK = "LD";
-
-/** Label shown in the expanded sidebar logo plate. */
+/** Wordmark at the left of the top nav. */
 export const APP_LOGO_LABEL = "Licensing Decoder";
-
-/** Sidebar nav icons (black-backed 16:10 art). */
-export const SIDEBAR_COMPARE_ICON_SRC = brandAsset("/brand/sidebar-compare.png");
-export const SIDEBAR_ADVISE_ICON_SRC = brandAsset("/brand/sidebar-advise.png");
-export const SIDEBAR_VISUALIZE_ICON_SRC = brandAsset(
-  "/brand/sidebar-visualize.png",
-);
 
 /** Landing module card artwork. */
 export const MODULE_CARD_COMPARE_SRC = brandAsset(

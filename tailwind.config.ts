@@ -21,8 +21,6 @@ const config: Config = {
         "muted-foreground": "var(--muted-foreground)",
         accent: "var(--accent)",
         "accent-text": "var(--accent-text)",
-        sidebar: "var(--sidebar)",
-        "sidebar-border": "var(--sidebar-border)",
         success: "var(--semantic-success)",
         warning: "var(--semantic-warning)",
         danger: "var(--semantic-danger)",

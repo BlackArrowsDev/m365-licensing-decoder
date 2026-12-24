@@ -40,7 +40,7 @@ graph TD
 
 Heights are measured with `ResizeObserver` and published on `:root`:
 
-- `--site-header-height` from `ComparisonSiteHeader`
+- `--site-header-height` from `SiteTopNav`
 - `--comparison-table-header-height` from `ComparisonTableStickyFrame`
 
 `html { scroll-padding-top: calc(var(--site-header-height, 0px) + var(--comparison-table-header-height, 0px)); }`

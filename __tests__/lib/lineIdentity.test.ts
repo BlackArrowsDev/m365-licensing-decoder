@@ -6,8 +6,6 @@ import {
   ADD_ON_ORDER,
   CATEGORY_LINES,
   LINE_CLASSES,
-  MODULE_LINES,
-  MODULE_MARKS,
   RESERVED_LINES,
 } from "@/lib/lineIdentity";
 import { loadCategories, loadFrontlineAddOnCatalog } from "@/lib/plans";
@@ -50,20 +48,6 @@ describe("lineIdentity", () => {
 
   it("should contain no hex literals", () => {
     expect(lineIdentitySource).not.toMatch(/#[0-9A-Fa-f]{3,8}/);
-  });
-
-  it("should map modules to green, purple, and orange", () => {
-    expect(MODULE_LINES).toEqual({
-      compare: "green",
-      advise: "purple",
-      visualize: "orange",
-    });
-  });
-
-  it("should give sidebar module marks the letters C, A, and V", () => {
-    expect(MODULE_MARKS.compare).toEqual({ line: "green", letter: "C" });
-    expect(MODULE_MARKS.advise).toEqual({ line: "purple", letter: "A" });
-    expect(MODULE_MARKS.visualize).toEqual({ line: "orange", letter: "V" });
   });
 
   it("should give every category and add-on a unique single letter", () => {

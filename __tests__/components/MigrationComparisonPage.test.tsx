@@ -3,7 +3,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MigrationComparisonPage } from "@/components/migration/MigrationComparisonPage";
 import { SAME_PLAN_PROMPT_EYEBROW } from "@/components/migration/SamePlanComparisonPrompt";
-import { SidebarCollapseProvider } from "@/components/SidebarCollapseProvider";
 
 vi.mock("next/navigation", () => ({
   notFound: vi.fn(),
@@ -30,7 +29,7 @@ vi.mock("next-themes", () => ({
 }));
 
 function renderPage(ui: ReactNode) {
-  return render(<SidebarCollapseProvider>{ui}</SidebarCollapseProvider>);
+  return render(<>{ui}</>);
 }
 
 describe("MigrationComparisonPage", () => {

@@ -74,3 +74,8 @@ export function buildNewIssueUrl(draft: ReportIssueDraft, repoUrl: string): stri
   });
   return `${repoUrl}/issues/new?${params.toString()}`;
 }
+
+/** Last path segment of a repository URL, e.g. `m365-licensing-decoder`. */
+export function repoNameFromUrl(repoUrl: string): string {
+  return resolveRepoUrl(repoUrl).split("/").pop() ?? repoUrl;
+}

@@ -27,8 +27,6 @@ const SAFE_LENGTHS = /^(\d+(\.\d+)?(px|rem|em)|0)( (\d+(\.\d+)?(px|rem|em)|0)){0
 const SAFE_SHADOW = /^[a-z0-9#.,()%\s-]+$/i;
 const MAX_CARD_PADDING_PX = 40;
 const MAX_HERO_TITLE_PX = 64;
-/** A radius this large on a button means pill-shaped. */
-const PILL_RADIUS_PX = 32;
 const DEFAULT_BUTTON_HEIGHT = "2.5rem";
 const MIN_TRACKING_EM = -0.04;
 const MAX_TRACKING_EM = 0.12;
@@ -48,7 +46,6 @@ export function buildSkin(design: DesignMd, palette: Record<string, string>): Sk
       ...heroTitleSize(display),
       ...buttonShape(design, button),
       ...cardShape(design, card),
-      ...markShape(design, button),
       ...length("--grid-gap", design.spacing.lg),
     },
     colors: {
@@ -125,12 +122,6 @@ function cardShape(design: DesignMd, card: ResolvedComponent | undefined): Recor
     ...(isTidyPadding ? length("--card-band-inset", padding) : {}),
     ...(card?.shadow && SAFE_SHADOW.test(card.shadow) ? { "--card-shadow": card.shadow } : {}),
   };
-}
-
-/** Identity marks follow the design's corner style; pill-shaped brands keep circles. */
-function markShape(design: DesignMd, button: ResolvedComponent | undefined): Record<string, string> {
-  if (parseFloat(button?.radius ?? "") >= PILL_RADIUS_PX) return {};
-  return length("--mark-radius", design.rounded.md ?? design.rounded.sm);
 }
 
 function headerColors(design: DesignMd, palette: Record<string, string>): Record<string, string> {

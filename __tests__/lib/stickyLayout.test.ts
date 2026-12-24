@@ -1,7 +1,6 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import {
   COMPARISON_TABLE_HEADER_HEIGHT_VAR,
-  SITE_HEADER_CONDENSE_SCROLL_Y,
   SITE_HEADER_HEIGHT_VAR,
   clearDocumentCssLength,
   publishElementHeightVar,
@@ -30,11 +29,6 @@ describe("stickyLayout", () => {
     expect(stackedScrollPaddingTop()).toBe(
       `calc(var(${SITE_HEADER_HEIGHT_VAR}, 0px) + var(${COMPARISON_TABLE_HEADER_HEIGHT_VAR}, 0px))`,
     );
-  });
-
-  it("should condense the site header after a small scroll, before the table pins", () => {
-    expect(SITE_HEADER_CONDENSE_SCROLL_Y).toBeGreaterThan(0);
-    expect(SITE_HEADER_CONDENSE_SCROLL_Y).toBeLessThan(48);
   });
 
   it("should publish rounded element height onto the document element", () => {

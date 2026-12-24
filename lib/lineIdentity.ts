@@ -1,5 +1,5 @@
 /**
- * Single map from a module, workload family, or add-on to its line and letter.
+ * Single map from a module, workload family, or add-on to its line (letters are internal ids).
  * Class strings are written in full so Tailwind can see them at build time.
  */
 
@@ -96,22 +96,6 @@ export const LINE_CLASSES: Record<LineName, LineClassSet> = {
     border: "border-line-slate",
   },
 };
-
-/**
- * Sidebar identity marks. The letter is the module's initial.
- * These marks never sit beside category bullets, so they do not join that letter set.
- */
-export const MODULE_MARKS = {
-  compare: { line: "green", letter: "C" },
-  advise: { line: "purple", letter: "A" },
-  visualize: { line: "orange", letter: "V" },
-} as const satisfies Record<string, ConceptLine>;
-
-export const MODULE_LINES = {
-  compare: MODULE_MARKS.compare.line,
-  advise: MODULE_MARKS.advise.line,
-  visualize: MODULE_MARKS.visualize.line,
-} as const satisfies Record<string, LineName>;
 
 export const CATEGORY_LINES = {
   productivity: { line: "blue", letter: "A" },
