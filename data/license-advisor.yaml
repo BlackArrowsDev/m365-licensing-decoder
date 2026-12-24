@@ -1,0 +1,339 @@
+# License Advisor configuration
+#
+# First-cut data for the advisor. Questions, options, copy, glossary, compliance
+# callouts, and the bundle composition snapshot live here; the branching/routing
+# logic lives in lib/licenseAdvisor.ts (see docs/superpowers/specs/2026-07-07-license-advisor-design.md).
+# Behavioral source of truth: docs/assets/license-advisor/prototype.html.
+#
+# The `composition` block is a snapshot that traces to the research spine
+# (research/bundles/*). Re-validate on the research cadence; never invent SKU contents.
+
+meta:
+  segment_scope: commercial
+  seat_cap_business_family: 300      # combined across Basic + Standard + Premium
+
+# --- bundles (base plans) ---
+bundles:
+  - { key: basic,    name: Business Basic,    family: business,   rank: 1 }
+  - { key: standard, name: Business Standard, family: business,   rank: 2 }
+  - { key: premium,  name: Business Premium,  family: business,   rank: 3 }
+  - { key: e3,       name: Microsoft 365 E3,  family: enterprise, rank: 4 }
+  - { key: e5,       name: Microsoft 365 E5,  family: enterprise, rank: 5 }
+
+# --- recommendation ranking (governs ordering and copy) ---
+ranking: [compliance, security, features, price]
+ranking_note: >-
+  Compliance first, then security, then features, then price. Microsoft sets
+  price by what you need. The right license follows the need.
+
+# --- shared copy ---
+advisories:
+  e3: >-
+    E3 includes Defender for Endpoint Plan 1 and Defender for Office 365 Plan 1,
+    so Safe Links, Safe Attachments, and anti-phishing are covered. Full endpoint
+    EDR (Defender for Endpoint Plan 2) and Defender for Office 365 Plan 2 (Threat
+    Explorer, automated investigation, attack simulation) are not on this plan.
+    To add them with Microsoft, move to E5 or add the E5 Security add-on.
+
+# whys for each component shown under "What you're buying"
+component_why:
+  "Teams Phone": "Cloud calling. Standalone add-on at any tier."
+  "Power BI Pro": "Org-wide self-service analytics. Standalone add-on."
+  "Defender Suite": "Advanced security spine: Defender P2, Defender for Identity, Entra ID P2."
+  "Purview Suite": "Advanced compliance: E5-class Purview."
+  "E5 Security add-on": "Advanced security spine on an E3 base."
+  "E5 Compliance add-on": "Advanced compliance on an E3 base."
+  "Entra ID P1 add-on": "Closes the Conditional Access compliance gap. No Intune or Defender."
+
+# --- glossary (term -> plain-language definition). Every product named in an
+#     option must appear in the owning question's `glossary` list. ---
+glossary:
+  conditional_access:
+    term: Conditional Access
+    def: "Rules that decide who can sign in and under what conditions. For example, require multi-factor authentication, block risky sign-ins, or only allow a managed device. Requires Entra ID P1, which starts at Business Premium."
+  intune:
+    term: Microsoft Intune (device management / MDM)
+    def: "Manages company phones and laptops. Enforce encryption and passcodes, push apps, check devices before they connect, and wipe lost or stolen devices."
+  defender_for_business:
+    term: Defender for Business
+    def: "Centrally managed antivirus with attack detection and response on your devices."
+  defender_for_office:
+    term: Defender for Office 365
+    def: "Scans email links and attachments for phishing and malware before anyone can click them (Safe Links / Safe Attachments)."
+  mde_p2:
+    term: Defender for Endpoint Plan 2
+    def: "Full endpoint security: detection and response (EDR), automated investigation, and vulnerability management. E3 includes Plan 1 only. Business Premium includes Defender for Business."
+  security_defaults:
+    term: Security defaults
+    def: "Microsoft's free on/off baseline. It turns on MFA for everyone but gives you no custom rules and no device management. If that's all you use today, answer No."
+  pim:
+    term: PIM (Privileged Identity Management)
+    def: "Grants admin rights only when needed and only for a set time."
+  identity_protection:
+    term: Identity Protection (risk-based)
+    def: "Blocks or challenges suspicious sign-ins, such as impossible travel or leaked passwords."
+  purview:
+    term: Advanced compliance (Purview)
+    def: "Premium eDiscovery, insider-risk detection, records management, information barriers, and data-loss prevention across devices and services."
+  teams_phone:
+    term: Teams Phone
+    def: "Turns Microsoft Teams into a business phone system with cloud PBX calling."
+  power_bi:
+    term: Power BI Pro
+    def: "Build and share interactive business dashboards and reports across the organization."
+  seat:
+    term: Seat
+    def: "One licensed user. The 300 limit counts every user across Business Basic, Standard, and Premium combined."
+  desktop:
+    term: Desktop vs. web Office
+    def: "Desktop means Outlook, Word, and Excel installed on the computer. Web means browser and mobile versions only."
+
+# --- portal help ("How do I find this?"). HTML snippets; contain links. ---
+portal_help:
+  segment: "Non-profit means a registered charity with Microsoft non-profit eligibility. Education means an accredited institution. Government means a US government entity (GCC / G-tier). Otherwise choose Commercial."
+  current: "Microsoft 365 admin center: admin.microsoft.com > Billing > Your products (or Billing > Licenses). Or Entra admin center: entra.microsoft.com > Billing > Licenses > All products."
+  scale: "Current user count: admin.microsoft.com > Users > Active users. Answer for where you are headed, not only today. The Business family caps at 300 seats total."
+  e5: "Advanced identity (PIM, access reviews): Identity Governance / Protection in entra.microsoft.com. Advanced compliance: purview.microsoft.com. Teams Phone: phone numbers / calling plans in the Teams admin center."
+
+# --- compliance callouts (front and center on hard-requirement questions) ---
+compliance_callouts:
+  ca:   # Conditional Access -> Entra ID P1
+    headline: "Compliance check. Verify before answering."
+    rule: >-
+      Already running Conditional Access or enforced MFA? Answer Yes.
+      Every user covered by a Conditional Access policy needs Entra ID P1.
+      Without it, that is a licensing violation, not a security gap.
+    verify:
+      - "entra.microsoft.com > Protection > Conditional Access. Any enabled policy means answer Yes."
+      - "entra.microsoft.com > Overview > Properties > Manage security defaults. If Security defaults is On, you are on the free baseline (answer No). If you can create Conditional Access policies, your tenant already has Entra ID P1."
+  p2:   # PIM / risk-based CA -> Entra ID P2
+    headline: "Compliance check. Verify before answering."
+    rule: >-
+      Already using PIM, access reviews, or risk-based Conditional Access?
+      Select the matching capability. These require Entra ID P2 for every user
+      in scope. Users without it are a licensing violation.
+    verify:
+      - "entra.microsoft.com > Identity Governance. Any PIM role assignment or access review means you need P2."
+      - "entra.microsoft.com > Protection > Conditional Access. Any policy using sign-in risk or user risk needs P2."
+
+# --- questions ---
+# flow: shared | net-new | transition. compliance_check: ca | p2 | null.
+# skip: whether the multi-select shows a "None — skip" button.
+# Branching (which question follows which answer) is implemented in lib per the design doc;
+# the `effect` notes below are hints, not the full resolver.
+questions:
+  - id: segment
+    flow: shared
+    type: single
+    gate: true
+    title: "What kind of organization is this license for?"
+    why:
+      intro: "Microsoft licenses businesses, government, schools, and non-profits under separate catalogs. This picks the right one. Most organizations are Commercial."
+      glossary: []
+    options:
+      - { value: commercial, label: "Commercial / business", desc: "Default. Any private-sector company.", crumb: Commercial }
+      - { value: gov,        label: "Government", desc: "US government entity (GCC / G-tier).", terminal: coming_soon }
+      - { value: edu,        label: "Education", desc: "Accredited academic institution (A-tier).", terminal: coming_soon }
+      - { value: nonprofit,  label: "Non-profit", desc: "Registered charity, Microsoft-eligible.", terminal: coming_soon }
+
+  - id: entry
+    flow: shared
+    type: single
+    gate: true
+    title: "Do you already have Microsoft 365 licensing, or is this a fresh start?"
+    why:
+      intro: "A fresh start and a transition from existing licensing follow different paths."
+      glossary: []
+    options:
+      - { value: new,        label: "Fresh start", desc: "No licensing today. We recommend from scratch.", crumb: Net-new, next: scale }
+      - { value: transition, label: "We already have licensing", desc: "We compare to what you hold.", crumb: Have licensing, next: current }
+
+  - id: scale
+    flow: net-new
+    type: single
+    gate: true
+    title: "Will this cover more than 300 people, now or in your planning horizon?"
+    help: scale
+    why:
+      intro: "Microsoft caps the Business family at 300 users total. Above 300, only Enterprise (E3 or E5) applies. We ask early because this removes whole options."
+      glossary: [seat]
+    options:
+      - { value: le300,  label: "No", desc: "Under 300 and staying there.", crumb: "<=300", effect: "business family eligible" }
+      - { value: unsure, label: "Not sure", desc: "We assume under 300 for now.", crumb: "<=300 (unsure)", effect: "treated as <=300" }
+      - { value: gt300,  label: "Yes, more than 300", desc: "Enterprise family only.", crumb: ">300", effect: "enterprise only; BP bridges unavailable" }
+
+  - id: security
+    flow: net-new
+    type: single
+    title: "Do you need to control how people sign in, or manage company devices?"
+    hint: "This is where the entry bundles stop and Business Premium starts. Definitions are below if you need them."
+    compliance_check: ca
+    help: null   # verification lives in the compliance callout
+    why:
+      intro: "Email, files, and Office are one path. Sign-in control and device management are another. Any of the latter requires Business Premium or higher."
+      glossary: [conditional_access, intune, defender_for_business, defender_for_office, security_defaults]
+    options:
+      - { value: "yes",    label: "Yes, sign-in rules or device management", desc: "Conditional Access, enforced MFA, Intune, managed Defender antivirus, or Safe Links/Attachments email protection.", crumb: "Security: Yes", effect: "floor = Business Premium; next: e5_needs" }
+      - { value: unsure,   label: "Not sure", desc: "We recommend Business Premium and show cheaper bundles as an alternative.", crumb: "Security: unsure", effect: "floor = Business Premium; ask desktop then e5_needs; name Standard/Basic alt" }
+      - { value: "no",     label: "No, security defaults are enough", desc: "Email, files, and Office only. No custom sign-in rules or managed devices.", crumb: "Security: No", effect: "next: desktop then addon" }
+
+  - id: desktop
+    flow: net-new
+    type: single
+    title: "Do people need the installed desktop Office apps, or is Office in the browser enough?"
+    hint: "Installed means Outlook, Word, Excel, and PowerPoint on the computer. Browser means web and mobile only."
+    why:
+      intro: "Installed Office apps mean Business Standard. Browser-only means Business Basic."
+      glossary: [desktop]
+    options:
+      - { value: installed, label: "Installed desktop apps", desc: "Full Outlook/Word/Excel on the device.", crumb: "Desktop apps", effect: "floor = Standard" }
+      - { value: web,       label: "Browser / mobile is enough", desc: "Web Office + mobile apps only.", crumb: "Web only", effect: "floor = Basic" }
+    note: "On the 'Not sure' security path this only records the answer to name the cheaper alternative; recommendation stays Business Premium. Next step: e5_needs if security unsure, otherwise addon."
+
+  - id: addon
+    flow: net-new            # no-security (Basic/Standard) path only
+    type: multi
+    skip: true               # "None — skip"
+    title: "Do you need either of these add-ons?"
+    hint: "Both work on any plan, including Basic and Standard."
+    why:
+      intro: "Teams Phone and Power BI Pro are per-user add-ons on any base license. They do not require Business Premium or E5."
+      glossary: [teams_phone, power_bi]
+    options:
+      - { value: phone, label: "Teams Phone", desc: "Cloud PBX / PSTN calling." }
+      - { value: bi,    label: "Power BI Pro", desc: "Org-wide self-service analytics." }
+    effect: "selected add-ons attach to the Basic/Standard result, e.g. 'Business Standard + Teams Phone'"
+
+  - id: e5_needs
+    flow: net-new            # reached from security = yes/unsure
+    type: multi
+    skip: true
+    title: "Do you need any of these advanced capabilities?"
+    hint: "Select any that apply. None is common."
+    compliance_check: p2
+    help: e5
+    why:
+      intro: "These capabilities come with E5 or paid add-ons. Any selection moves the recommendation above Business Premium. Under 300 seats, we check whether an add-on is cheaper than full E5. None keeps you at Business Premium."
+      glossary: [pim, identity_protection, purview, teams_phone, power_bi]
+    options:
+      - { value: identity,   label: "Advanced identity governance", desc: "PIM (just-in-time admin), risk-based Conditional Access, access reviews." }
+      - { value: threat,     label: "Advanced threat protection", desc: "Full EDR everywhere (Defender for Endpoint P2), Defender for Office 365 P2, Defender for Identity, full CASB." }
+      - { value: compliance, label: "Advanced compliance", desc: "Premium eDiscovery, insider risk, records management, Customer Key/Lockbox, information barriers, endpoint DLP." }
+      - { value: phone,      label: "Teams Phone", desc: "Cloud PBX / PSTN calling." }
+      - { value: bi,         label: "Org-wide Power BI Pro", desc: "Self-service BI for everyone." }
+    effect: "none -> Business Premium; one or more -> add-on bridge logic (design 3.5)"
+
+  - id: current
+    flow: transition
+    type: multi
+    skip: false              # no skip button; 'Not sure' is the escape hatch
+    title: "Which licenses are in use today?"
+    hint: "Check all that apply."
+    help: current
+    why:
+      intro: "Your current licenses set the baseline. Not sure what you hold? Check the admin center below, or pick your best guess."
+      glossary: []
+    options:
+      - { value: basic,    label: "Business Basic" }
+      - { value: standard, label: "Business Standard" }
+      - { value: premium,  label: "Business Premium" }
+      - { value: e3,       label: "Microsoft 365 E3" }
+      - { value: e5,       label: "Microsoft 365 E5" }
+      - { value: o365,     label: "Office 365 E1/E3/E5 (apps only, no security layer)" }
+      - { value: unsure,   label: "Not sure" }
+    effect: ">1 real license (excluding 'unsure') -> mixed estate (design 3.6)"
+
+  - id: intent
+    flow: transition
+    type: single
+    title: "What's the main thing you're trying to do?"
+    why:
+      intro: "Your goal sets which questions come next. Save money, add capability, validate your plan, or consolidate a mixed estate each follow a different path."
+      glossary: []
+    options:
+      - { value: save,        label: "Save money", desc: "Reduce spend on current licensing." }
+      - { value: gain,        label: "Gain capabilities", desc: "Add features you do not have today." }
+      - { value: validate,    label: "Validate", desc: "Confirm you are on the right plan." }
+      - { value: consolidate, label: "Consolidate", desc: "Standardize inherited or mixed licensing." }
+
+# --- composition snapshot (per service, per bundle) ---
+# status: included | partial | none. rank overrides status ordering where two cells
+# share a status but differ in strength (endpoint, entra, information protection).
+# SNAPSHOT — traces to research/bundles/*; re-validate on the research cadence.
+composition:
+  - category: Office applications
+    service: Office desktop apps
+    cells: { basic: {s: none, label: "—"}, standard: {s: included, label: "Apps for business"}, premium: {s: included, label: "Apps for business"}, e3: {s: included, label: "Apps for enterprise"}, e5: {s: included, label: "Apps for enterprise"} }
+  - category: Office applications
+    service: Office for the web
+    cells: { basic: {s: partial, label: "Web + mobile only"}, standard: {s: included, label: "Office for the web"}, premium: {s: included, label: "Office for the web"}, e3: {s: included, label: "Office for the web"}, e5: {s: included, label: "Office for the web"} }
+  - category: Email & calendar
+    service: Exchange Online mailbox
+    cells: { basic: {s: partial, label: "Plan 1 (50 GB)"}, standard: {s: partial, label: "Plan 1 (50 GB)"}, premium: {s: partial, label: "Plan 1 (50 GB)"}, e3: {s: included, label: "Plan 2 (100 GB)"}, e5: {s: included, label: "Plan 2 (100 GB)"} }
+  - category: Email & calendar
+    service: Exchange Online Archiving
+    cells: { basic: {s: none, label: "Add-on"}, standard: {s: none, label: "Add-on"}, premium: {s: included, label: "Included"}, e3: {s: included, label: "Rides on Plan 2"}, e5: {s: included, label: "Rides on Plan 2"} }
+  - category: Storage & files
+    service: OneDrive
+    cells: { basic: {s: included, label: "1 TB/user"}, standard: {s: included, label: "1 TB/user"}, premium: {s: included, label: "1 TB/user"}, e3: {s: included, label: "5 TB headroom"}, e5: {s: included, label: "5 TB headroom"} }
+  - category: Storage & files
+    service: SharePoint
+    cells: { basic: {s: partial, label: "Plan 1"}, standard: {s: partial, label: "Plan 1"}, premium: {s: partial, label: "Plan 1"}, e3: {s: included, label: "Plan 2"}, e5: {s: included, label: "Plan 2"} }
+  - category: Meetings & Teams
+    service: Microsoft Teams
+    cells: { basic: {s: included, label: "Teams"}, standard: {s: included, label: "Teams"}, premium: {s: included, label: "Teams"}, e3: {s: included, label: "Teams"}, e5: {s: included, label: "Teams"} }
+  - category: Meetings & Teams
+    service: Audio Conferencing
+    cells: { basic: {s: none, label: "—"}, standard: {s: none, label: "—"}, premium: {s: none, label: "—"}, e3: {s: none, label: "—"}, e5: {s: included, label: "Included"} }
+  - category: Meetings & Teams
+    service: Teams Phone
+    cells: { basic: {s: none, label: "—"}, standard: {s: none, label: "—"}, premium: {s: none, label: "—"}, e3: {s: none, label: "—"}, e5: {s: included, label: "Included"} }
+  - category: Identity & access
+    service: Entra ID tier
+    cells: { basic: {s: partial, label: "Entra ID Free"}, standard: {s: partial, label: "Entra ID Free"}, premium: {s: included, label: "Entra ID P1"}, e3: {s: included, label: "Entra ID P1"}, e5: {s: included, label: "Entra ID P2", rank: 3} }
+  - category: Device management
+    service: Device management
+    cells: { basic: {s: partial, label: "Basic Mobility & Security"}, standard: {s: partial, label: "Basic Mobility & Security"}, premium: {s: included, label: "Intune Plan 1"}, e3: {s: included, label: "Intune Plan 2", rank: 3}, e5: {s: included, label: "Intune Plan 2", rank: 3} }
+  - category: Threat protection
+    service: Endpoint protection
+    cells: { basic: {s: none, label: "—"}, standard: {s: none, label: "—"}, premium: {s: partial, label: "Defender for Business", rank: 1.6}, e3: {s: partial, label: "Defender for Endpoint P1", rank: 1.0}, e5: {s: included, label: "Defender for Endpoint P2"} }
+  - category: Threat protection
+    service: Email/collab protection
+    cells: { basic: {s: none, label: "—"}, standard: {s: none, label: "—"}, premium: {s: partial, label: "Defender for Office 365 P1"}, e3: {s: partial, label: "Defender for Office 365 P1"}, e5: {s: included, label: "Defender for Office 365 P2"} }
+  - category: Threat protection
+    service: Defender for Identity
+    cells: { basic: {s: none, label: "—"}, standard: {s: none, label: "—"}, premium: {s: none, label: "—"}, e3: {s: none, label: "—"}, e5: {s: included, label: "Included"} }
+  - category: Threat protection
+    service: Defender for Cloud Apps
+    cells: { basic: {s: none, label: "—"}, standard: {s: none, label: "—"}, premium: {s: partial, label: "Cloud App Discovery"}, e3: {s: partial, label: "Cloud App Discovery"}, e5: {s: included, label: "Full CASB"} }
+  - category: Information protection & compliance
+    service: Information protection
+    cells: { basic: {s: partial, label: "Azure RMS basic"}, standard: {s: partial, label: "Azure RMS basic"}, premium: {s: included, label: "AIP P1"}, e3: {s: included, label: "AIP P1"}, e5: {s: included, label: "AIP P2", rank: 3} }
+  - category: Information protection & compliance
+    service: Compliance / eDiscovery
+    cells: { basic: {s: none, label: "—"}, standard: {s: none, label: "—"}, premium: {s: partial, label: "Purview Discovery"}, e3: {s: partial, label: "IP Standard only"}, e5: {s: included, label: "E5 Compliance suite"} }
+  - category: Analytics
+    service: Power BI Pro
+    cells: { basic: {s: none, label: "—"}, standard: {s: none, label: "—"}, premium: {s: none, label: "—"}, e3: {s: none, label: "Free only"}, e5: {s: included, label: "Power BI Pro"} }
+  - category: Windows
+    service: Windows OS entitlement
+    cells: { basic: {s: none, label: "—"}, standard: {s: none, label: "—"}, premium: {s: partial, label: "Windows 10/11 Business"}, e3: {s: included, label: "Windows 10/11 Enterprise"}, e5: {s: included, label: "Windows 10/11 Enterprise"} }
+
+# Only these services drive the upgrade/downgrade decision and the "Why this" factors.
+# Others (OneDrive, SharePoint, Office for the web, Teams, Exchange Archiving) are
+# excluded from the rationale as always-present or cosmetic.
+decision_drivers:
+  - Office desktop apps
+  - Endpoint protection
+  - Email/collab protection
+  - Defender for Identity
+  - Defender for Cloud Apps
+  - Entra ID tier
+  - Device management
+  - Compliance / eDiscovery
+  - Information protection
+  - Teams Phone
+  - Power BI Pro
+  - Audio Conferencing
+  - Windows OS entitlement
+  - Exchange Online mailbox

@@ -1,0 +1,78 @@
+---
+description: Copy & voice — Apple-style marketing prose over an anti-AI quality bar. Enforced on any user-facing string change.
+globs: ["app/**/*.{tsx,ts}", "components/**/*.{tsx,ts}", "lib/landingModules.ts", "lib/licenseAdvisor.ts", "lib/migrationPresentation.ts", "lib/migrationRowImpact.ts", "lib/appBrand.ts", "data/**/*.{yml,yaml}"]
+alwaysApply: false
+---
+
+# Copy & Voice
+
+The authoritative spec is **`COPY-voice.md`** at the repo root. Read it before writing or
+editing any user-facing string: headings, body, buttons, empty states, errors, metadata,
+tooltips. This rule is the short-form guardrail; the doc is the source of truth.
+
+## The blend
+
+This project's copy is **marketing prose in Apple's voice**: confident, benefit-first,
+short declarative lines, deliberate fragments for rhythm. It is **not** the
+business-casual `snc-anti-ai-writing` house style. That skill sanctions the divergence:
+marketing material keeps a marketing tone and defers.
+
+- **Apple marketing voice is primary.** Fragments and short declarative lines are craft.
+- **The anti-AI skill contributes its quality filter.**
+- **Hard bans below outrank Apple habits.**
+
+**Use (Apple):** benefit before mechanism; short declarative lines and deliberate
+fragments for rhythm ("So strong. So light. So Pro."); plain words over jargon; quiet
+confidence.
+
+**Never (anti-AI filter):** inflated vocabulary (unlock, leverage, seamless, robust,
+synergy, delve, elevate, supercharge, transformative, best-in-class); hollow intensifiers
+(actually, truly, certainly, really); filler transitions (moreover, furthermore, it's
+worth noting); self-conscious writing that defends its own framing; padding.
+
+## Hard bans (non-negotiable)
+
+- **No em dashes (`—`). Ever.** Use a period, comma, colon, or new sentence. Hyphens in
+  compounds are fine. Plan pairs use ` > `, never an em dash or Unicode arrow.
+- **No "it's X, not Y" antithesis slop.** Banned: "It's not X, it's Y"; "not just X";
+  "looks like X, but Y"; rhetorical "X, not Y" punchlines. State the true thing. Do not
+  set up a fake foil.
+
+## The rule above all others
+
+**Never trade accuracy for a better line.** A sentence that misstates a seat cap, plan
+name, or prerequisite is a defect. When voice and precision collide, precision wins, then
+make it as plain and confident as the facts allow.
+
+## Gold standard
+
+Match the Advise start screen (`AdvisorFlow.tsx`, `start`): "The right license. Every
+time. A few questions about how your organization works. One clear recommendation. No
+guesswork." Confident headline, benefit before mechanic, fragments carrying the rhythm,
+no hedging.
+
+## Non-negotiables
+
+- **Lead with the benefit**, then the mechanism.
+- **Short lines; deliberate fragments** for rhythm and payoff. Use them because they land.
+- **Write to "you," active voice, sentence case.** Keep exact Microsoft casing in-sentence
+  (Business Premium, Entra ID P1, Conditional Access).
+- **Cut inflated words, hollow intensifiers, filler, and padding.**
+- **Numbers exact and human**: "Caps at 300 seats," "50 GB mailbox."
+- **Buttons imperative, naming the result**: "Start," "Open Compare," "See full
+  comparison." Never "Submit," "Click here," "Go."
+- **Prerequisites stated as blockers, not asides.**
+- **Keep the terminal/dev accents** (`./TOOLKIT`, `./COMPARE`).
+- **Confidence over volume**: no superlatives, no exclamation points.
+
+## Ship checklist
+
+1. Benefit or plainest-true statement first?
+2. Every plan name, number, prerequisite exact?
+3. Zero em dashes (`—`)?
+4. Zero "it's X, not Y" / "not just X" antithesis frames?
+5. Zero inflated vocabulary, hollow intensifiers, filler, or self-conscious lines?
+6. Every deletable word removed?
+7. "You," active, sentence case, confident, no superlatives?
+
+Keep this rule and `COPY-voice.md` in sync. Update both together.

@@ -1,0 +1,19 @@
+// Cloudflare Worker: serves the static Next.js export from `out/` and answers
+// /api/* (JSON) and /mcp (Model Context Protocol) from the YAML under data/.
+// Local: `make worker-dev`  Deploy: `make deploy`  Docs: docs/developer/deploy-workers.md
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "microsoft-licensing-decoder",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api", "/api/*", "/mcp"]
+  },
+  // Bundle data/*.yaml into the Worker as text; lib/catalog.ts parses it.
+  "rules": [{ "type": "Text", "globs": ["**/*.yaml"], "fallthrough": true }],
+  "observability": { "enabled": true }
+}

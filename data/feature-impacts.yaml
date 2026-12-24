@@ -1,0 +1,1894 @@
+# Feature Impact Library
+# ──────────────────────────────────────────────────────────────────────────────
+# Impact text is written ONCE per feature, keyed to the underlying SKU component
+# transition (e.g. Exchange Plan 2 → Plan 1, Entra ID P1 → Free, Intune P1 →
+# Basic MDM). The loader merges these base entries with any transition-specific
+# overrides in transition-advisories.yaml (regression flags, rowNote copy).
+#
+# Source: validated research corpus — docs/research/research/plans/ and
+#         docs/research/research/deltas/ (maintainer-signed-off, cited to Microsoft).
+#
+# Structure:
+#   features:
+#     <featureId>:
+#       when-lost:        # feature absent in destination plan
+#         severity: critical | high | medium | low
+#         impactType: user | admin | compliance | mixed
+#         userFacingNote: "..."       # optional
+#         adminFacingNote: "..."      # optional
+#         complianceFacingNote: "..."  # optional
+#       when-downgraded:  # feature present in both plans but reduced in scope
+#         ...
+#
+# Feature IDs must match values in data/plans/*.yaml.
+# ──────────────────────────────────────────────────────────────────────────────
+
+version: 1
+
+features:
+
+  # ── Exchange / Mailbox ──────────────────────────────────────────────────────
+
+  exchange-plan:
+    # Plan-level Exchange Online indicator row. Downgrade occurs when moving
+    # from Plan 2 (E3/E5, 100 GB) to Plan 1 (Business tiers, 50 GB) or from
+    # Plan 1 to Kiosk (F1, no full mailbox). Specific mailbox and feature impacts
+    # are documented on the individual feature rows (mailbox-size, archive-mailbox,
+    # litigation-hold, etc.); this entry provides a high-level signal.
+    when-downgraded:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        The Exchange Online plan tier is being reduced. Depending on the source
+        and destination plans, this may reduce the primary mailbox quota, remove
+        litigation hold capability, reduce archiving capacity, or drop shared,
+        resource, and public folder mailboxes from 100 GB to 50 GB. Review each
+        affected email feature row below for the specific capability changes and
+        required remediation steps before proceeding.
+
+  mailbox-size:
+    # Exchange Online Plan 2 (E3/E5) → Plan 1 (Business tiers): 100 GB → 50 GB.
+    # Exchange Plan 1 (Business) → Kiosk (F3): 50 GB → 2 GB.
+    # F1 has no mailbox — mailbox-size feature is effectively lost.
+    when-lost:
+      severity: critical
+      impactType: user
+      userFacingNote: >-
+        The email mailbox is completely removed — this plan (F1) has no Exchange
+        mailbox. Users cannot send or receive email of any kind. Only the Teams
+        calendar tab remains. This is a fundamental capability loss for any
+        information worker workflow.
+      adminFacingNote: >-
+        All email-dependent features fail: email DLP, litigation hold, archiving,
+        voicemail, inactive mailbox preservation, and any connector or automation
+        that uses these users' mailboxes. Export all mailbox data and resolve
+        dependencies before the license change.
+    when-downgraded:
+      severity: high
+      impactType: user
+      userFacingNote: >-
+        Mailbox quota drops significantly (Exchange Online Plan 2 provides 100 GB;
+        Plan 1 provides 50 GB; Kiosk provides 2 GB). Users whose mailboxes exceed
+        the new limit will be immediately over-quota and unable to send or receive
+        email until they reduce their mailbox size. Users should be notified before
+        cutover and guided to archive or delete older items.
+      adminFacingNote: >-
+        Run a mailbox size report before migration and identify all users that will
+        exceed the new quota. For Exchange Plan 2 → Plan 1 migrations, target users
+        above 50 GB. Consider enabling Online Archive (if available at the destination
+        plan) or exporting PST files. Users over quota will receive NDRs immediately
+        after the license change takes effect — do not wait until post-migration to
+        address this.
+
+    # Exchange Online Plan 2 (E3/E5) → Plan 1 (Business tiers): 100 GB → 50 GB.
+    # Exchange Plan 1 (Business) → Kiosk (F3): 50 GB → 2 GB.
+    # F1 has no mailbox — mailbox-size feature is effectively lost.
+
+  archive-mailbox:
+    # Exchange Plan 2 auto-expanding archive has an explicit 1.5 TB ceiling.
+    # Exchange Plan 1 auto-expanding archive has no stated hard ceiling but
+    # the effective tier and feature availability differ.
+    # F1 has no mailbox at all — archive is completely absent.
+    when-lost:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        The archive mailbox is completely unavailable — this plan has no Exchange
+        mailbox at all (F1 uses Exchange Kiosk for Teams calendar only). Any content
+        in the archive mailbox must be exported before the license change. There is
+        no auto-expansion or archive functionality at the Exchange Kiosk tier.
+    when-downgraded:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        The archive drops from an auto-expanding archive (initial 100 GB, growing
+        to 1.5 TB — Exchange Online Plan 2, or Plan 1 with the Exchange Online
+        Archiving entitlement included in Business Premium) to Plan 1's fixed
+        50 GB archive with no auto-expansion. Audit archive sizes before
+        migration; content beyond 50 GB must be exported, or the Exchange Online
+        Archiving add-on purchased, before cutover.
+
+  litigation-hold:
+    # Requires Exchange Online Plan 2, or Plan 1 + Exchange Online Archiving
+    # (included in Business Premium). Lost when moving to plain Plan 1
+    # (Business Basic/Standard) or Exchange Kiosk (F-series).
+    when-lost:
+      severity: high
+      impactType: compliance
+      complianceFacingNote: >-
+        Litigation Hold requires Exchange Online Plan 2, or Plan 1 with the
+        Exchange Online Archiving entitlement (as included in Business Premium).
+        Active holds will be released when the qualifying license is removed.
+        Items held exclusively by litigation hold become eligible for deletion.
+        If any mailboxes are subject to legal or regulatory hold obligations,
+        consult legal counsel before proceeding. Export all held mailbox data
+        from the Microsoft Purview compliance portal before the license change.
+        Verify whether Purview-layer holds (if any) provide a replacement control.
+
+  inactive-mailboxes:
+    # Requires Exchange Online Plan 2, or Plan 1 + Exchange Online Archiving
+    # (Business Premium). Not available on Business Basic/Standard or Kiosk.
+    when-lost:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Inactive mailbox preservation requires Exchange Online Plan 2, or Plan 1
+        with the Exchange Online Archiving entitlement (as in Business Premium).
+        It is not available on Business Basic/Standard or at the Exchange Kiosk
+        tier. Offboarded users whose mailboxes are currently preserved as
+        inactive mailboxes will lose that protection. Audit all inactive
+        mailboxes and ensure content is exported or placed under a qualifying
+        hold before cutover if retention is required.
+
+  purview-message-encryption-basic:
+    # Exchange Online service description ("Features available to some plans"):
+    # Microsoft Purview Message Encryption (Basic) is Yes on Business Basic,
+    # Business Standard, Business Premium, E3/E5, F3, and Exchange Online
+    # Plan 1/2/Kiosk, and No on Office 365 E1. The OME FAQ lists AIP Plan 1 as
+    # an add-on path for E1; it does not override the service-description table.
+    # F1 omits this row (no mailbox), so mailbox-plan → F1 is also a lost via
+    # computeDiff. Library text must stay accurate for every pair that loses it.
+    when-lost:
+      severity: high
+      impactType: mixed
+      userFacingNote: >-
+        Users lose Encrypt, Encrypt-Only, and Do Not Forward in Outlook and
+        Outlook on the web. Where the destination still has a mailbox,
+        ordinary mail still sends, but new messages and supported attachments
+        cannot be rights-protected. Where the destination has no mailbox
+        (F1), users cannot send or receive mail of any kind. External
+        recipients who opened protected mail in the encrypted message portal
+        will not receive new protected messages from these users. Existing
+        encrypted messages stay encrypted and remain readable by people who
+        already have access.
+      adminFacingNote: >-
+        Microsoft Purview Message Encryption (Basic) is not included on the
+        destination plan. Office 365 E1 is the Exchange Online SKU that does
+        not include it. F1 has no mailbox, so encryption cannot apply.
+        Exchange mail flow rules that encrypt outbound mail (Apply Office 365
+        Message Encryption or RMS protect) fail for these mailboxes. Azure
+        Rights Management remains a tenant setting, but unlicensed senders
+        cannot encrypt. Inventory encryption transport rules and users who
+        send protected mail before cutover. Keep a qualifying SKU (Business
+        Basic, Business Standard, Business Premium, E3/E5, or F3) or assign
+        Azure Information Protection Plan 1 to each Office 365 E1 user who
+        must keep sending encrypted mail.
+      complianceFacingNote: >-
+        If outbound encryption is a control for PII, PHI, or contractual
+        confidentiality, this license change opens a gap. Identify mail that
+        currently depends on Encrypt, Do Not Forward, or encryption transport
+        rules, document the change, and replace the control before cutover.
+
+  public-folder-mailboxes:
+    # Available at Exchange Plan 1+. Not at Exchange Kiosk (F-series).
+    when-lost:
+      severity: medium
+      impactType: user
+      userFacingNote: >-
+        Public folder mailboxes are not available at the Exchange Kiosk tier. Teams
+        or groups that use public folders for shared content will lose access.
+        Migrate content to SharePoint, Teams channels, or shared mailboxes before
+        cutover.
+      adminFacingNote: >-
+        Enumerate all active public folders before migration. Any content stored only
+        in public folders must be migrated to an alternative before the Kiosk plan
+        takes effect.
+
+    # Available at Exchange Plan 1+. Not at Exchange Kiosk (F-series).
+
+  email-calendar:
+    # Full mailbox lost entirely — F3 → F1 (Exchange Kiosk → no mailbox).
+    when-lost:
+      severity: critical
+      impactType: user
+      userFacingNote: >-
+        Email access is completely removed. F1 has no Exchange mailbox — users cannot
+        send or receive email of any kind. Only the Teams calendar tab (powered by
+        Exchange Kiosk) remains. Any email-dependent workflow, notification, or
+        integration will break immediately. Communicate this clearly to affected users
+        before the license change.
+      adminFacingNote: >-
+        All email-dependent features fail without a mailbox: voicemail, email DLP,
+        archiving, inactive mailbox preservation, and any connector or flow that sends
+        email. Audit all integrations and automations that use these users' mailboxes
+        before cutover.
+
+  # ── Identity / Entra ID ────────────────────────────────────────────────────
+
+    # Full mailbox lost entirely — F3 → F1 (Exchange Kiosk → no mailbox).
+
+  # ── Identity / Entra ID ────────────────────────────────────────────────────
+
+  identity-conditional-access:
+    # Requires Entra ID Plan 1. Lost when downgrading from Plan 1 to Entra ID Free
+    # (Business Premium → Business Standard/Basic).
+    when-lost:
+      severity: critical
+      impactType: admin
+      adminFacingNote: >-
+        Losing Entra ID Plan 1 does NOT auto-disable Conditional Access: existing
+        policies keep enforcing and enter a grace state where they can be viewed
+        and deleted but not updated. Plan an explicit CA wind-down before the
+        licenses lapse — export policies and sign-in logs first, then migrate MFA
+        enforcement to Security Defaults or per-user MFA. Do not assume policies
+        self-disable, and do not rely on enforcement over unlicensed users. Any
+        zero-trust access posture built on CA must be rebuilt with the reduced
+        tool set.
+
+  identity-sspr:
+    # Requires Entra ID Plan 1. Lost at Entra ID Free.
+    when-lost:
+      severity: high
+      impactType: user
+      userFacingNote: >-
+        Self-service password reset (SSPR) is removed. Users can no longer reset
+        their own passwords via the web portal or mobile app — all password resets
+        must go through IT helpdesk. For organisations with a large number of
+        remote or shift workers, helpdesk volume for password resets will increase
+        significantly.
+      adminFacingNote: >-
+        SSPR requires Entra ID Plan 1. After downgrade, configure an alternative
+        password reset process and communicate it to users before the license changes.
+        Account for increased helpdesk load in capacity planning.
+
+    # Requires Entra ID Plan 1. Lost at Entra ID Free.
+
+  identity-hybrid-password-writeback:
+    # Requires Entra ID Plan 1 + hybrid AD. Lost at Entra ID Free.
+    when-lost:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        Hybrid SSPR with on-premises writeback requires Entra ID Plan 1. After
+        downgrade, password changes and resets made in Entra ID will not synchronise
+        back to on-premises Active Directory. Hybrid users must change passwords
+        directly on the domain or via on-premises tools. This creates a divergent
+        identity state and breaks seamless SSO for on-prem resources. Plan a
+        communication to helpdesk staff before the change takes effect.
+
+    # Requires Entra ID Plan 1 + hybrid AD. Lost at Entra ID Free.
+
+  identity-dynamic-groups:
+    # Requires Entra ID Plan 1. Lost at Entra ID Free.
+    when-lost:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Dynamic groups (automatically maintained group membership based on user
+        attribute rules) require Entra ID Plan 1. After downgrade, all dynamic groups
+        will convert to static membership groups. Group membership will no longer
+        update automatically when users change department, job title, or other
+        attributes. IT must manage group membership manually or via HR system
+        provisioning scripts.
+
+    # Requires Entra ID Plan 1. Lost at Entra ID Free.
+
+  identity-group-based-licensing:
+    # Requires Entra ID Plan 1.
+    when-lost:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Group-based license assignment requires Entra ID Plan 1. After downgrade,
+        license assignment must be done per-user manually or via scripted tooling.
+        Existing group-based assignments may be removed. Review license assignments
+        for all users before cutover to avoid unintentional license removal.
+
+    # Requires Entra ID Plan 1.
+
+  identity-named-locations:
+    # Requires Entra ID Plan 1. Named locations are conditions in CA policies.
+    when-lost:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Named locations (trusted and untrusted IP ranges used as Conditional Access
+        conditions) require Entra ID Plan 1. When CA is lost, named locations become
+        irrelevant — this entry is a companion to the loss of Conditional Access.
+        Any network-perimeter-based access policy will stop functioning.
+
+    # Requires Entra ID Plan 1. Named locations are conditions in CA policies.
+
+  identity-terms-of-use:
+    # Requires Entra ID Plan 1.
+    when-lost:
+      severity: low
+      impactType: compliance
+      complianceFacingNote: >-
+        Terms of Use (requiring users to accept legal terms before accessing resources
+        via Conditional Access) requires Entra ID Plan 1. After downgrade, any
+        regulatory or contractual requirement to obtain user acceptance of terms will
+        need an alternative mechanism (e.g. email acknowledgement, separate system).
+
+    # Requires Entra ID Plan 1.
+
+  identity-windows-hello-business:
+    # Requires Entra ID Plan 1 + Windows license.
+    when-lost:
+      severity: low
+      impactType: user
+      userFacingNote: >-
+        Windows Hello for Business (passwordless sign-in via fingerprint, face
+        recognition, or PIN backed by device-bound credentials) requires both a
+        Windows license and Entra ID Plan 1. After downgrade, users revert to
+        password-based authentication on Windows devices.
+
+    # Requires Entra ID Plan 1 + Windows license.
+
+  identity-advanced-security-reports:
+    # Requires Entra ID Plan 1. Basic reports available at Free.
+    when-lost:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Advanced security reports (sign-in logs with device, location, application,
+        and risk detail; full audit logs; filterable and exportable) require Entra ID
+        Plan 1. After downgrade, only basic sign-in and audit data is available.
+        Security investigations and compliance audits will have reduced fidelity and
+        shorter data retention.
+
+    # Requires Entra ID Plan 1. Basic reports available at Free.
+
+  identity-pim:
+    # Requires Entra ID Plan 2. Lost when downgrading from E5 to E3 or Business Premium.
+    when-lost:
+      severity: critical
+      impactType: admin
+      adminFacingNote: >-
+        Privileged Identity Management (PIM) requires Entra ID Plan 2. On license
+        expiry, permanent role assignments survive (active time-bound assignments
+        become permanent), but eligible (just-in-time) role assignments are
+        REMOVED, ongoing access reviews of Entra roles end, and PIM configuration
+        is removed. Privileged users who rely on JIT activation lose that access
+        path — convert required eligible assignments to explicit assignments
+        before downgrade, and re-establish least-privilege controls with the
+        reduced tool set.
+      complianceFacingNote: >-
+        Loss of PIM may create compliance gaps for frameworks requiring just-in-time
+        privileged access controls (SOC 2 Type II, ISO 27001, FedRAMP Moderate/High,
+        NIST 800-53 AC-6). Document the change and implement compensating controls
+        before proceeding.
+
+    # Requires Entra ID Plan 2. Lost when downgrading from E5 to E3 or Business Premium.
+
+  identity-access-reviews:
+    # Requires Entra ID Plan 2.
+    when-lost:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        Access Reviews (periodic, automated recertification of group memberships,
+        application assignments, and privileged role assignments) require Entra ID
+        Plan 2. After downgrade, privilege accumulation and orphaned access will
+        go undetected unless manually audited. Delegated reviews to business owners
+        and automated removal of unreviewed access both stop functioning.
+      complianceFacingNote: >-
+        Periodic access reviews are a control requirement for many regulatory frameworks
+        (SOC 2 Type II, ISO 27001, FedRAMP). Without automated Access Reviews, manual
+        review processes must be documented and operationalised as a compensating control.
+
+    # Requires Entra ID Plan 2.
+
+  identity-entitlement-management:
+    # Requires Entra ID Plan 2.
+    when-lost:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        Entitlement Management (self-service access request portal, access packages
+        bundling group memberships and app assignments, automatic assignment and
+        removal based on lifecycle events) requires Entra ID Plan 2. After downgrade,
+        access to resources must be provisioned manually by IT. Business-owner-delegated
+        access approval workflows are removed.
+
+    # Requires Entra ID Plan 2.
+
+  identity-entra-id-protection:
+    # Requires Entra ID Plan 2. Provides risk detection for sign-in and user risk.
+    when-lost:
+      severity: critical
+      impactType: admin
+      adminFacingNote: >-
+        Entra ID Protection (real-time sign-in risk scoring: anonymous IP, atypical
+        travel, malware-linked IP; user risk: leaked credentials, suspicious activity)
+        requires Entra ID Plan 2. After downgrade, risk-based Conditional Access
+        policies stop working and the Risky Users and Risky Sign-ins dashboards
+        are removed. The tenant loses real-time adaptive security — policies can no
+        longer respond to live threat signals. High-risk sign-ins that would have been
+        blocked automatically will pass through without challenge.
+
+  # ── Intune / Device Management ────────────────────────────────────────────
+
+    # Requires Entra ID Plan 2. Provides risk detection for sign-in and user risk.
+
+  # ── Intune / Device Management ────────────────────────────────────────────
+
+  intune-mdm:
+    # Intune Plan 1 → Basic Mobility and Security (Business Standard/Basic or F1).
+    when-lost:
+      severity: critical
+      impactType: admin
+      adminFacingNote: >-
+        Microsoft Intune Plan 1 (full MDM) is removed. All enrolled devices lose their
+        management connection after the license change takes effect. Device compliance
+        policies, configuration profiles, and software update management stop applying.
+        Remote actions (lock, wipe, retire) will no longer be available for managed
+        devices. Autopilot provisioning workflows will fail for new device deployments.
+        Plan to unenroll or migrate devices before removing Intune Plan 1 licenses to
+        avoid losing remote wipe capability on currently enrolled devices.
+    when-downgraded:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        The Intune entitlement is reduced between plans. Device compliance policies,
+        configuration profiles, and Autopilot workflows that depend on Intune Plan 1
+        capabilities must be reviewed — some may stop applying or require reassignment.
+        Test all active Intune policies in a pilot group before full migration.
+
+    # Intune Plan 1 → Basic Mobility and Security (Business Standard/Basic or F1).
+
+  intune-compliance:
+    # Requires Intune Plan 1. Device compliance policies gate CA access.
+    when-lost:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        Device compliance policies (defining health requirements and gating access to
+        corporate resources via Conditional Access) require Intune Plan 1. After
+        downgrade, devices are no longer assessed for compliance. Conditional Access
+        policies that use device compliance as a grant condition will fail open or
+        block all access depending on CA configuration. Review CA policies that
+        reference device compliance before removing Intune Plan 1 licenses.
+    when-downgraded:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        Compliance policy scope may be reduced under the destination plan's Intune
+        entitlement. Policies using advanced compliance signals (custom compliance
+        scripts, firmware-level attestation) should be audited. Policies that cannot
+        be enforced under the reduced entitlement will silently stop applying to devices.
+
+    # Requires Intune Plan 1. Device compliance policies gate CA access.
+
+  intune-config-profiles:
+    # Requires Intune Plan 1.
+    when-lost:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        Device configuration profiles (Wi-Fi, VPN, email, certificate, and custom
+        settings profiles deployed to managed devices) require Intune Plan 1. After
+        downgrade, no new profiles can be pushed and existing profiles will eventually
+        fall out of sync as devices lose their management connection. Users may lose
+        automatic Wi-Fi, VPN, and corporate email configuration on their devices.
+    when-downgraded:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Review all active configuration profiles — particularly those using settings
+        catalog entries or templates specific to Intune Plan 1. Profiles referencing
+        out-of-scope settings will either fail to apply or apply silently with reduced
+        scope after the license change.
+
+    # Requires Intune Plan 1.
+
+  intune-mam:
+    # Full MAM (app protection policies, selective wipe) requires Intune Plan 1
+    # for the full feature set. Basic MAM is available without Plan 1.
+    when-lost:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        Full Mobile Application Management (app protection policies with selective
+        wipe, app configuration, and BYOD data separation) requires Intune Plan 1.
+        After downgrade, corporate data in managed apps (Outlook, Teams, OneDrive,
+        Edge) on personal devices will no longer be subject to app protection policies.
+        Selective wipe capability is removed — the only option for data removal is
+        full device wipe.
+    when-downgraded:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        App protection policies for BYOD scenarios should be re-validated. Policies
+        using Intune Plan 1-specific MAM conditions may not apply correctly under
+        the reduced entitlement. Test on representative iOS and Android devices
+        before migration.
+
+    # Full MAM (app protection policies, selective wipe) requires Intune Plan 1
+    # for the full feature set. Basic MAM is available without Plan 1.
+
+  intune-app-deployment:
+    # Requires Intune Plan 1.
+    when-lost:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        Application deployment via Intune (push, update, and remove apps across
+        managed platforms) requires Intune Plan 1. After downgrade, the ability to
+        centrally deploy required or available applications to devices is removed.
+        Existing deployed apps will remain on devices but cannot be updated or
+        removed centrally. New device deployments will require manual app installation.
+
+    # Requires Intune Plan 1.
+
+  intune-autopilot:
+    # Requires Intune Plan 1. Zero-touch Windows provisioning.
+    when-lost:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        Windows Autopilot (zero-touch device provisioning — ship from OEM directly
+        to user, device self-configures on first boot using cloud policies) requires
+        Intune Plan 1. After downgrade, new Windows device deployments revert to
+        manual imaging or manual setup processes. Existing Autopilot-registered
+        devices will continue to function but future deployments cannot use Autopilot.
+    when-downgraded:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        Autopilot profiles and deployment scenarios that depend on Intune Plan 1
+        features (pre-provisioning mode, advanced enrollment restrictions) must be
+        re-tested under the reduced entitlement. New device deployments should be
+        validated in a pilot group before the full migration cutover.
+
+    # Requires Intune Plan 1. Zero-touch Windows provisioning.
+
+  intune-update-management:
+    # Requires Intune Plan 1. Windows Update for Business policies and Autopatch.
+    when-lost:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Windows Update for Business ring policies, iOS/macOS update policies, and
+        feature update management require Intune Plan 1. After downgrade, devices
+        will no longer receive centrally managed update deferrals or ring assignments.
+        Windows devices will revert to default Windows Update behaviour. Plan
+        alternative update governance before removing Intune Plan 1 licenses.
+    when-downgraded:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Update rings and Autopatch groups configured under Intune Plan 1 should be
+        verified under the destination entitlement. Feature update deferrals and
+        quality update rings will continue but advanced Autopatch features may require
+        additional licensing.
+
+    # Requires Intune Plan 1. Windows Update for Business policies and Autopatch.
+
+  intune-remote-actions:
+    # Requires Intune Plan 1. Remote lock, wipe, retire, locate, reset passcode.
+    when-lost:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Remote device actions (remote lock, wipe, retire, restart, reset passcode,
+        locate device) require Intune Plan 1. After downgrade, IT cannot remotely
+        secure or wipe lost or stolen devices managed by Intune. Review which devices
+        are enrolled and assess the risk of losing remote wipe capability before
+        removing Intune Plan 1 licenses.
+    when-downgraded:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Core remote actions (remote lock, wipe, retire) remain available. Verify that
+        advanced remote actions specific to Intune Plan 1 are still available under
+        the destination entitlement before migration.
+
+    # Requires Intune Plan 1. Remote lock, wipe, retire, locate, reset passcode.
+
+  intune-endpoint-analytics:
+    # Requires Intune Plan 1.
+    when-lost:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        Endpoint Analytics (device health dashboards, startup performance scores,
+        proactive remediation scripts, application reliability scoring) requires
+        Intune Plan 1. After downgrade, these insights are no longer available and
+        existing proactive remediation scripts will stop running.
+    when-downgraded:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        Basic Endpoint Analytics dashboards and startup performance scores are the
+        Intune Plan 1 baseline and continue to populate. Advanced Analytics (device
+        query, resource performance, anomaly detection, battery health) is a separate
+        Intune Plan 2 capability, tracked on the intune-advanced-analytics row.
+        Review active reports and baselines after migration.
+
+  # ── Intune Plan 2 (additive over Plan 1) — validated 2026-07-16 ─────────────
+  # Loss direction is Plan 2 → Plan 1 (or Plan 2 leaving entirely). Conditional
+  # Access on device compliance still requires Entra ID P1/P2 per affected user;
+  # Plan 2 does not change that prerequisite.
+
+  intune-remote-help:
+    # Blockers: enrolled devices must be Entra-registered; not available on
+    # GCC High or DoD.
+    when-lost:
+      severity: high
+      impactType: mixed
+      userFacingNote: >-
+        Attended remote assistance through Remote Help stops. Users who relied on a
+        helpdesk technician taking secure control of their screen will fall back to a
+        third-party remote tool or in-person support.
+      adminFacingNote: >-
+        Remote Help (secure cloud-based attended remote control with role-based
+        permissions and session audit) is an Intune Plan 2 capability. After the
+        change, helper and sharer sessions are no longer licensed. While licensed,
+        enrolled devices must be Entra-registered and the feature is unavailable on
+        GCC High and DoD. Confirm an alternative support path before dropping Plan 2.
+
+  intune-advanced-analytics:
+    when-lost:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        Advanced Analytics (device query, resource performance, anomaly detection,
+        battery health) is an Intune Plan 2 capability. After the change these
+        advanced surfaces are unavailable; basic Endpoint Analytics dashboards stay
+        under Plan 1. While licensed it requires endpoint analytics configured and
+        devices Intune-managed or co-managed and Entra-joined or hybrid-joined.
+        Device query and resource performance are unavailable in DoD.
+
+  intune-tunnel-mam:
+    when-lost:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        Microsoft Tunnel for MAM (MAM-only VPN giving unenrolled Android and iOS
+        devices access to on-premises resources) is an Intune Plan 2 capability.
+        After the change this BYOD access path is removed and unenrolled personal
+        devices can no longer reach on-premises apps through the MAM tunnel.
+        Provision an alternative access route before dropping Plan 2.
+
+  intune-fota:
+    when-lost:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        Firmware over-the-air (FOTA) update management for supported Android devices
+        is an Intune Plan 2 capability. After the change, centrally managed firmware
+        updates for those devices are no longer available and revert to the device
+        default update behaviour.
+
+  intune-specialty-devices:
+    when-lost:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        Specialty device management (AR/VR headsets, large smart-screen, and
+        conference-room devices) is an Intune Plan 2 capability. After the change,
+        these specialty device types can no longer be managed through Plan 2
+        workflows. Inventory affected devices before dropping Plan 2.
+
+  # ── E5-only endpoint capabilities (Intune Suite level) — validated 2026-07-16 ─
+  # Wholly absent in E3; loss direction is E5 → E3 (each leaves entirely).
+
+  endpoint-privilege-management:
+    when-lost:
+      severity: high
+      impactType: mixed
+      userFacingNote: >-
+        Standard users lose the on-demand and support-approved elevation path. Tasks
+        that needed a temporary privilege boost (installing an approved app, running
+        an admin tool) will fail unless the user is granted local admin or another route.
+      adminFacingNote: >-
+        Endpoint Privilege Management (standard users running without local admin,
+        with elevation rules and elevation settings policies, on-demand and
+        support-approved elevation, child-process control, and reporting) is an
+        E5-only capability on Windows devices enrolled in Intune. After the change,
+        both policy types stop applying and the managed elevation path is removed.
+        Plan an alternative privilege model before removing E5.
+
+  cloud-pki:
+    # Tenant CA-count limits are flagged unconfirmed in research — none stated.
+    when-lost:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        Microsoft Cloud PKI (Microsoft-hosted root and issuing CAs issuing SCEP and
+        PKCS certificates through Intune certificate profiles) is an E5-only
+        capability. After the change, tenants that relied on it must stand up or
+        return to on-premises PKI and NDES to keep certificate-based scenarios
+        working. There is no end-user surface change.
+
+  enterprise-app-management:
+    # Requires a subscription in addition to Intune Plan 1 or Plan 2.
+    when-lost:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        Enterprise App Management (the Microsoft-curated Enterprise App Catalog of
+        prebuilt Win32 packages with auto-update) is an E5-only capability. After the
+        change, catalog auto-update stops (while licensed it covered Required
+        assignments on Windows 10/11 at an 80–90% within-24h SLO, with no rollout
+        rings and no rollback or auto-uninstall) and admins return to manual
+        packaging and update authoring. There is no end-user entitlement change.
+
+  # ── Defender / Security ───────────────────────────────────────────────────
+
+  defender-endpoint-plan:
+    when-lost:
+      severity: critical
+      impactType: admin
+      adminFacingNote: >-
+        All endpoint protection from Microsoft Defender is removed. The destination
+        plan includes no Defender for Endpoint coverage — no antivirus cloud
+        protection, no attack surface reduction rules, no device control, no EDR,
+        and no automated investigation. Endpoints revert to Windows Security baseline
+        only. Procure a standalone Defender for Endpoint Plan 1 or Plan 2 add-on
+        before the license change to avoid a protection gap.
+    when-downgraded:
+      severity: critical
+      impactType: admin
+      adminFacingNote: >-
+        Defender for Endpoint is reduced to a lower plan tier. Moving from Plan 2
+        (E5) to Plan 1 or Defender for Business removes EDR, Advanced Hunting,
+        sandbox detonation, and Microsoft Threat Experts. Moving from Defender
+        for Business (Business Premium) to Plan 1 (base E3) removes EDR,
+        Automated Investigation and Response, automatic attack disruption, core
+        vulnerability management, and the monthly security summary — the tenant
+        loses automated threat response for endpoint events even though E3 is
+        nominally the "higher" plan. Keep parity by moving to E5 (Plan 2) or by
+        staying on Business Premium and adding the Microsoft Defender Suite for
+        Business Premium add-on.
+
+  defender-office-plan:
+    when-lost:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        Defender for Office 365 is completely removed at the destination plan level.
+        Email and collaboration threat protection reverts to Exchange Online Protection
+        (EOP) baseline only — no Safe Attachments, no Safe Links, and no advanced
+        anti-phishing. Zero-day malware in email attachments and malicious URLs will
+        no longer be caught by behavioural analysis. Add a standalone Defender for
+        Office 365 Plan 1 license or the Defender Suite before the migration.
+    when-downgraded:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Defender for Office 365 is reduced from Plan 2 to Plan 1. Core protections
+        (Safe Attachments, Safe Links, advanced anti-phishing) are preserved at Plan 1.
+        The downgrade removes Threat Explorer, Attack Simulation Training, Automated
+        Investigation and Response for email, Priority Account Protection, and campaign
+        views. Plan 2 add-ons or the full Defender Suite are required to restore these
+        capabilities.
+
+  # (The former `defender-business`, `defender-endpoint`, and
+  # `defender-for-office-p1` entries were keyed to feature ids that exist in no
+  # plan YAML and could never fire; their copy is folded into
+  # `defender-endpoint-plan` / `defender-office-plan` above.)
+
+  defender-safe-links:
+    # Component of MDO Plan 1. Real-time URL scanning at click time.
+    when-lost:
+      severity: high
+      impactType: user
+      userFacingNote: >-
+        Safe Links (real-time URL scanning at click time in email, Teams, and Office
+        documents) is removed. Users who click links in email or documents will no
+        longer have URLs verified against Microsoft's threat intelligence at the moment
+        of click. Malicious links that evade initial email filtering will not be caught
+        at click time.
+      adminFacingNote: >-
+        Safe Links requires Defender for Office 365 Plan 1. Add the MDO Plan 1 add-on
+        to restore click-time URL scanning. Until restored, all inbound email links are
+        subject only to EOP anti-spam filtering with no detonation or click-time check.
+    when-downgraded:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Core Safe Links (real-time URL scanning at click time in email, Teams, and
+        Office docs) remains at Plan 1. The downgrade from Plan 2 removes Threat
+        Explorer URL-based investigation, time-of-delivery URL detonation reporting,
+        and correlation with the Threat Explorer campaign view. URL protection itself
+        is preserved.
+
+    # Component of MDO Plan 1. Real-time URL scanning at click time.
+
+  defender-safe-attachments:
+    # Component of MDO Plan 1. Sandbox detonation of email attachments.
+    when-lost:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        Safe Attachments (sandbox detonation of email attachments to detect zero-day
+        malware before delivery) is removed. Only EOP-based signature scanning remains.
+        Zero-day malware delivered via email attachments will no longer be caught by
+        behavioural analysis. Add Defender for Office 365 Plan 1 to restore this
+        protection before or immediately after the plan change.
+    when-downgraded:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Core Safe Attachments (sandbox detonation of email attachments) remains
+        at Plan 1. The downgrade from Plan 2 removes MDO-P2-exclusive attachment
+        analysis features (Automated Investigation and Response for email, campaign
+        views, and Attack Simulation Training). Attachment detonation coverage
+        itself is preserved.
+
+    # Component of MDO Plan 1. Sandbox detonation of email attachments.
+
+  defender-anti-phishing:
+    # MDO Plan 1 anti-phishing adds impersonation protection (user, domain,
+    # mailbox intelligence). EOP baseline keeps anti-spoofing and email
+    # authentication even after MDO is lost.
+    when-lost:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        Defender for Office 365 Plan 1 advanced anti-phishing — impersonation
+        protection for users and domains, backed by mailbox intelligence — is
+        removed. EOP's baseline anti-phishing (including anti-spoofing and email
+        authentication checks) remains. Sophisticated spear-phishing and
+        executive impersonation attacks that MDO Plan 1 would block may reach
+        user inboxes.
+    when-downgraded:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Advanced anti-phishing capabilities are reduced between Defender for Office
+        365 Plan 2 and Plan 1. Plan 2 adds campaign views (coordinated phishing
+        campaign attribution) and enhanced impersonation signals. Spoof intelligence,
+        mailbox intelligence, and per-user/domain impersonation protection remain
+        at Plan 1.
+
+    # MDO Plan 1 anti-phishing: spoof intelligence, mailbox intelligence,
+    # impersonation protection. EOP has basic anti-phishing but no MDO-level protection.
+
+  defender-xdr-portal:
+    # Full cross-domain Defender XDR (all 4 pillars correlated) available at E5.
+    # E3 has partial correlation only. Business Premium has it via Defender for Business.
+    when-lost:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        The Microsoft Defender XDR unified incident portal is not available at this
+        plan level. Security operations must use individual product dashboards (if
+        any Defender components remain active). Unified incident correlation, cross-
+        workload Advanced Hunting, and automatic attack disruption are all removed.
+    when-downgraded:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        The full Defender XDR cross-domain incident correlation (endpoint, identity,
+        email, and cloud app signals correlated into unified incidents) is reduced
+        when moving from E5 to E3. At E3 without Defender Suite add-ons, only partial
+        signal correlation is available. Unified incident management across all four
+        Defender pillars, automatic attack disruption, and cross-workload Advanced
+        Hunting require the full E5 stack or equivalent add-ons.
+
+    # Full cross-domain Defender XDR (all 4 pillars correlated) available at E5.
+    # E3 has partial correlation only. Business Premium has it via Defender for Business.
+
+  defender-security-exposure-mgmt:
+    # Microsoft Security Exposure Management — attack surface management.
+    # Included in Business Premium and E5. Not in standalone E3.
+    when-lost:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Microsoft Security Exposure Management (attack surface visibility, exposure
+        score, security initiative tracking, and attack path analysis across the
+        Defender stack) is not included in standalone E3. After downgrade from E5
+        or Business Premium, the unified attack surface management dashboard and
+        exposure insights are removed. Security posture must be tracked via individual
+        product dashboards rather than a unified view.
+
+  # ── Data Loss Prevention / Compliance ─────────────────────────────────────
+    when-downgraded:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        Microsoft Security Exposure Management signal coverage is reduced at the
+        destination plan — fewer Defender pillars are active, so the exposure score
+        and attack path analysis will reflect a narrower data set. Review the
+        exposure dashboard after migration to recalibrate baseline scores.
+
+  security-copilot:
+    # Included with M365 E5 — validated 2026-07-16. Admin/SecOps-facing only,
+    # no end-user surface. Distinct from Microsoft 365 Copilot and Copilot Chat.
+    when-lost:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Security Copilot (AI assistance for SecOps investigation and response,
+        included with M365 E5) is removed. Its included capacity was 400 SCU per
+        month per 1,000 paid user licenses, capped at 10,000 SCU per month at no
+        additional cost, with a monthly reset and no rollover. After the change,
+        SecOps teams lose that included capacity; continued use requires
+        pay-as-you-go at $6 USD/SCU. There is no end-user surface.
+
+  # ── Teams: additional states ──────────────────────────────────────────────
+
+    # Microsoft Security Exposure Management — attack surface management.
+    # Included in Business Premium and E5. Not in standalone E3.
+
+  # ── Data Loss Prevention / Compliance ─────────────────────────────────────
+
+  dlp:
+    # DLP scope by plan (research: microsoft-365-e5-compliance.md).
+    # Business Premium / E3: Exchange, SharePoint, OneDrive. No Teams-chat DLP,
+    # no Endpoint DLP.
+    # E5 (or Purview Suite / IP&G add-on): adds DLP for Teams chat/channel
+    # messages and Endpoint DLP (Windows 10/11, macOS).
+    # Business Standard/Basic: No DLP.
+    when-lost:
+      severity: high
+      impactType: mixed
+      adminFacingNote: >-
+        Microsoft Purview Data Loss Prevention policies are not included at this plan
+        level. All active DLP policies for Exchange, SharePoint, and OneDrive
+        will stop applying. Sensitive data (PII, financial records, health information)
+        that was protected by DLP rules will be unprotected. Review regulatory
+        obligations before proceeding and implement alternative data protection controls.
+      complianceFacingNote: >-
+        Loss of DLP may constitute a compliance gap depending on regulatory obligations
+        (HIPAA, GDPR, PCI-DSS, SOC 2). Document the loss and ensure an alternative
+        data protection control is in place and auditable before cutover.
+    when-downgraded:
+      severity: medium
+      impactType: mixed
+      adminFacingNote: >-
+        DLP coverage scope changes between these plans. Review all active policies
+        for workload applicability at the destination plan: Endpoint DLP and DLP
+        for Teams chat/channel messages require E5-tier licensing (or a Purview
+        Suite add-on); DLP for Exchange, SharePoint, and OneDrive is available
+        from E3/Business Premium. Policies targeting workloads not covered by
+        the destination plan will stop enforcing silently.
+      complianceFacingNote: >-
+        Any reduction in DLP workload coverage must be reviewed against active
+        regulatory requirements. Re-test all DLP policies after migration to confirm
+        coverage is equivalent or that gaps are accepted and documented.
+
+  ediscovery:
+    # eDiscovery Premium requires E5/Purview Suite.
+    # eDiscovery Standard (Hold and Export) available at E3+.
+    # Not available at Business Standard/Basic.
+    when-lost:
+      severity: high
+      impactType: compliance
+      complianceFacingNote: >-
+        Microsoft Purview eDiscovery (content search, case management, and legal hold)
+        is not available at this plan level. If active eDiscovery cases or legal hold
+        obligations exist, they must be resolved or migrated before downgrading. Export
+        all case data from the Microsoft Purview compliance portal before cutover.
+        Consult legal counsel before proceeding if any cases are under active legal hold.
+    when-downgraded:
+      severity: medium
+      impactType: compliance
+      complianceFacingNote: >-
+        eDiscovery is downgraded from Premium to Standard (or from Standard to no
+        eDiscovery). Premium capabilities lost may include: custodian management,
+        legal hold notices, near-duplicate detection, email threading, predictive
+        coding, and advanced review set analytics. Active Premium cases should be
+        exported before the license change. Standard eDiscovery (Hold and Export)
+        remains available if the destination plan includes E3-level Purview.
+
+    # eDiscovery Premium requires E5/Purview Suite.
+    # eDiscovery Standard (Hold and Export) available at E3+.
+    # Not available at Business Standard/Basic.
+
+  azure-info-protection:
+    # AIP Plan 2 (E5): auto-labeling, advanced classifiers, BYOK, Advanced Message Encryption.
+    # AIP Plan 1 (E3, Business Premium): manual labeling, RMS encryption, Basic Message Encryption.
+    # No AIP: Business Standard/Basic.
+    when-lost:
+      severity: high
+      impactType: mixed
+      userFacingNote: >-
+        Sensitivity labels in Office apps (Word, Excel, PowerPoint, Outlook) are
+        removed. Users can no longer classify documents and emails. Any label-based
+        encryption will be removed from newly created content. Existing labeled content
+        retains labels but new content will be unclassified.
+      adminFacingNote: >-
+        Azure Information Protection Plan 1 is removed. Manual sensitivity labeling,
+        RMS-based label encryption, visual markings, Basic Message Encryption, and
+        Windows Information Protection for corporate/personal data separation are all
+        lost. Review which content was protected by label-based encryption — those
+        protections will no longer apply to new documents created after the license change.
+      complianceFacingNote: >-
+        Loss of sensitivity labeling may create gaps in data classification and
+        protection obligations under GDPR, HIPAA, or industry-specific regulations.
+        Document the change and implement alternative data classification controls.
+    when-downgraded:
+      severity: medium
+      impactType: mixed
+      adminFacingNote: >-
+        AIP Plan 2 (automatic labeling, trainable classifiers, EDM, Named Entities,
+        Advanced Message Encryption, Customer Key/BYOK, Personal Data Encryption)
+        is downgraded to Plan 1 (manual labeling only). Service-side auto-labeling
+        policies in Exchange, SharePoint, and OneDrive will stop processing. Sensitive
+        content will no longer be automatically classified at scale — all classification
+        reverts to user-initiated action. Existing auto-labeled content retains its
+        labels.
+
+  # ── Office Apps ────────────────────────────────────────────────────────────
+
+    # AIP Plan 2 (E5): auto-labeling, advanced classifiers, BYOK, Advanced Message Encryption.
+    # AIP Plan 1 (E3, Business Premium): manual labeling, RMS encryption, Basic Message Encryption.
+    # No AIP: Business Standard/Basic.
+
+  # ── Office Apps ────────────────────────────────────────────────────────────
+
+  office-desktop:
+    # Full desktop installs lost when moving to Business Basic or F-series.
+    when-lost:
+      severity: high
+      impactType: user
+      userFacingNote: >-
+        Locally installed Microsoft 365 Apps (Word, Excel, PowerPoint, Outlook,
+        OneNote, Access, Publisher) are removed. Users retain access to Microsoft 365
+        for the web (browser-based) but lose full desktop functionality including
+        offline access, advanced formatting and editing features, macro support,
+        VBA, and COM add-in compatibility. Users should be notified in advance and
+        given time to save any locally-held files to OneDrive or SharePoint before
+        desktop apps become unlicensed.
+      adminFacingNote: >-
+        Any business process that depends on Office COM add-ins, VBA macros,
+        full-fidelity desktop rendering, or offline document access will break after
+        the license change. Audit these dependencies before cutover and plan
+        workarounds (web app compatibility, Power Automate replacements, etc.).
+
+    # Full desktop installs lost when moving to Business Basic or F-series.
+
+  office-access:
+    # Access (PC desktop database app) — part of M365 Apps for desktop.
+    when-lost:
+      severity: low
+      impactType: user
+      userFacingNote: >-
+        Microsoft Access (desktop database application) is not included at this plan
+        level. Users who rely on Access databases for data entry, reporting, or line-
+        of-business applications must migrate those workloads to an alternative before
+        the license change (SharePoint Lists, Dataverse, or a dedicated database
+        solution).
+
+    # Access (PC desktop database app) — part of M365 Apps for desktop.
+
+  office-publisher:
+    # Publisher (PC desktop publishing) — part of M365 Apps for desktop.
+    when-lost:
+      severity: low
+      impactType: user
+      userFacingNote: >-
+        Microsoft Publisher (desktop publishing application) is not included at this
+        plan level. Users who create publications, newsletters, or marketing materials
+        in Publisher should export their work and identify an alternative tool before
+        the license change.
+
+  # ── Microsoft Teams ────────────────────────────────────────────────────────
+
+    # Publisher (PC desktop publishing) — part of M365 Apps for desktop.
+
+  # ── Microsoft Teams ────────────────────────────────────────────────────────
+
+  teams-online-meetings:
+    # Full meeting capability (host, join, audio/video) — lost at F1 (chat only).
+    when-lost:
+      severity: high
+      impactType: user
+      userFacingNote: >-
+        Teams online meeting capability (host and join audio/video meetings, screen
+        sharing, meeting recording) is completely removed. Users can only use Teams
+        chat. Any scheduled meetings, recurring meeting links, and video-conference
+        workflows will stop working. Communicate this to affected users well before
+        cutover and identify alternative meeting options for scenarios that require
+        them.
+      adminFacingNote: >-
+        F1 is chat-only — meeting capability is architecturally unavailable. Any
+        integration or automation that creates or manages Teams meetings for these
+        users will fail after the license change.
+
+    # Full meeting capability (host, join, audio/video) — lost at F1 (chat only).
+
+  teams-meeting-recording:
+    # Meeting recording (to OneDrive/SharePoint) — available at most plans.
+    # Lost at Business Basic and F1.
+    when-lost:
+      severity: medium
+      impactType: user
+      userFacingNote: >-
+        Teams meeting recording is not available at this plan level. New recordings
+        cannot be created. Existing recordings stored in OneDrive for Business or
+        SharePoint remain accessible (until their retention policy expires) but no
+        new recordings can be made. Notify users who regularly record meetings,
+        training sessions, or customer calls before cutover.
+
+    # Meeting recording (to OneDrive/SharePoint) — available at most plans.
+    # Lost at Business Basic and F1.
+
+  teams-webinars:
+    # Webinars are included with Teams on both Business (capacity 300) and
+    # Enterprise (capacity 1,000) plans; Teams Premium covers advanced webinars.
+    when-lost:
+      severity: medium
+      impactType: user
+      userFacingNote: >-
+        Teams Webinars (event registration, presenter management, attendee
+        reporting) is not available at this plan level. Any scheduled webinars or
+        webinar-based workflows will need to be rescheduled or migrated to an
+        alternative registration platform before or immediately after the plan
+        change.
+    when-downgraded:
+      severity: low
+      impactType: user
+      userFacingNote: >-
+        Teams Webinar capacity drops from up to 1,000 attendees (Enterprise
+        plans) to up to 300 (Business plans). Webinars that regularly exceed 300
+        attendees will need Teams Premium advanced webinar capabilities or a
+        different event format after the change.
+
+  teams-town-hall:
+    # Town hall (up to 10,000 attendees) is available with Teams on both
+    # Business and Enterprise plans; larger capacity needs Teams Premium +
+    # Attendee Capacity Pack.
+    when-lost:
+      severity: low
+      impactType: user
+      userFacingNote: >-
+        Teams Town Hall (large-scale broadcast event hosting for org-wide
+        announcements) is not available at this plan level. Any scheduled town
+        halls must be rescheduled or migrated to a plan that includes Teams.
+
+  teams-phone:
+    # Teams Phone Standard bundled in E5. Add-on at all other plans.
+    # Teams Phone alone includes no PSTN minutes or numbers — a PSTN solution
+    # (Calling Plan / Operator Connect / Direct Routing) is licensed separately.
+    when-lost:
+      severity: high
+      impactType: user
+      userFacingNote: >-
+        Teams Phone Standard (PBX functionality: call control, call queues, auto
+        attendants) is no longer bundled. A separate Teams Phone Standard add-on
+        license is required for each user who needs PSTN calling via Teams.
+        Budget and procure the add-on before the E5 license is removed, or users
+        will lose calling capability immediately. (Cloud Voicemail is part of
+        base Teams and is not affected.)
+      adminFacingNote: >-
+        Teams Phone Standard is bundled in E5 but requires a paid add-on at all
+        other plans. Identify all users with active PSTN calling via Teams and
+        procure add-on licenses before cutover. The PSTN solution itself —
+        Calling Plan, Operator Connect, Teams Phone Mobile, or Direct Routing —
+        is licensed separately from Teams Phone Standard and must also be
+        maintained.
+    when-downgraded:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Teams Phone Standard is transitioning from a bundled entitlement to a
+        reduced scope or is available at both plans but at different tiers. Verify
+        call queue configuration, auto attendant policies, and PSTN calling plans
+        are compatible with the destination plan's Teams Phone entitlement. Users
+        with active call queues or direct routing configurations should be piloted
+        before full migration.
+
+  # ── OneDrive sub-features ─────────────────────────────────────────────────
+  # These are individual feature flags for OneDrive capabilities.
+  # When OneDrive itself is removed (F1), all sub-features are implicitly lost.
+  # Entries here allow the diff engine to surface callouts per sub-feature.
+
+    # Teams Phone Standard bundled in E5. Add-on at all other plans.
+
+  teams-screen-sharing-backgrounds:
+    # Basic feature — available at most plans except F1.
+    when-lost:
+      severity: low
+      impactType: user
+      userFacingNote: >-
+        Screen sharing and custom backgrounds in Teams meetings are not available
+        at this plan level (F1 is chat-only with no meeting capability). This is
+        a companion impact to the loss of Teams online meetings.
+
+  # ── OneDrive ───────────────────────────────────────────────────────────────
+
+    # Basic feature — available at most plans except F1.
+
+  # ── OneDrive ───────────────────────────────────────────────────────────────
+
+  onedrive-storage-quota:
+    # E3/E5: up to 5 TB. Business tiers: 1 TB. F3: 2 GB. F1: none.
+    when-lost:
+      severity: high
+      impactType: user
+      userFacingNote: >-
+        Personal OneDrive storage is completely removed — this plan (F1) has no
+        OneDrive allocation. All files currently in OneDrive must be migrated to
+        SharePoint team sites or another storage solution before the license change.
+
+  # ── SharePoint sub-features ───────────────────────────────────────────────
+  # Individual feature flags for SharePoint capabilities.
+  # When moving to F1 (SharePoint Kiosk), most Plan 1/2 sub-features are lost.
+    when-downgraded:
+      severity: medium
+      impactType: user
+      userFacingNote: >-
+        Personal OneDrive storage quota is reduced (E3/E5 provide up to 5 TB;
+        Business plans provide 1 TB; F3 provides 2 GB; F1 has no OneDrive storage).
+        Users whose OneDrive exceeds the new limit will be immediately over-quota
+        and unable to sync new files. Meeting recordings stored in OneDrive will
+        also be affected by the reduced quota. Notify affected users and help them
+        reduce their OneDrive usage before the license change.
+      adminFacingNote: >-
+        Run a OneDrive storage usage report before migration and identify users that
+        will exceed the new quota. For E3 → Business migrations, target users above
+        1 TB. For any migration to F3, users with more than 2 GB in OneDrive will
+        be over-quota. Archiving or migration to SharePoint is required for
+        over-quota users.
+
+    # E3/E5: up to 5 TB. Business tiers: 1 TB. F3: 2 GB. F1: none.
+
+  onedrive:
+    # OneDrive for Business — lost entirely at F1.
+    # Downgraded when moving from E3/E5 (up to 5 TB) to Business (1 TB) or F3 (2 GB).
+    when-downgraded:
+      severity: medium
+      impactType: user
+      userFacingNote: >-
+        Personal OneDrive storage quota is reduced. E3 and E5 provide up to 5 TB
+        per user; Business plans provide 1 TB; F3 provides 2 GB. Users whose
+        OneDrive exceeds the new limit will be over-quota and unable to sync new
+        files. Meeting recordings and large file libraries stored in OneDrive are
+        most at risk. Notify affected users before the license change.
+      adminFacingNote: >-
+        Run a OneDrive storage usage report before migration to identify users
+        that will exceed the new quota. For E3/E5 → Business migrations, flag
+        users above 1 TB. For any migration to F3, users with more than 2 GB
+        must reduce their OneDrive usage or migrate content to SharePoint before
+        the license change.
+    when-lost:
+      severity: high
+      impactType: user
+      userFacingNote: >-
+        Personal OneDrive storage is completely removed (F1 has no OneDrive
+        allocation). Files currently in OneDrive must be migrated to SharePoint
+        team sites or another storage solution before the license change. Known
+        Folder Move (Desktop, Documents, Pictures redirection to OneDrive) will
+        stop syncing and the local folders will no longer be backed up to the cloud.
+      adminFacingNote: >-
+        Teams meeting recordings stored in the personal OneDrive of affected users
+        will also become inaccessible after the OneDrive allocation is removed.
+        Identify all OneDrive content that needs to be preserved and migrate it
+        before cutover.
+
+  # ── SharePoint ─────────────────────────────────────────────────────────────
+
+    # OneDrive for Business — lost entirely at F1.
+
+  # ── SharePoint ─────────────────────────────────────────────────────────────
+
+  sharepoint-service-plan:
+    # SharePoint Plan 2 (E3/E5) vs Plan 1 (Business) vs Kiosk (F-series).
+    when-lost:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        Full SharePoint Plan 1 or Plan 2 is removed and replaced by SharePoint
+        Kiosk only. Features lost include: personal sites, site mailboxes, full
+        10 GB/license storage contribution, advanced enterprise site collection
+        features (Document ID, Document Sets, Content Organizer, Records Center),
+        and SharePoint plan-level DLP and eDiscovery. Review all SharePoint-
+        dependent workflows before the license change.
+
+  # ── Identity: Entra Internet Access ──────────────────────────────────────
+    when-downgraded:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        SharePoint Online is downgraded from Plan 2 to Plan 1 (or to Kiosk). Plan 2
+        features lost include: Records Center site template, advanced search (custom
+        result sources, query rules, content analytics), enterprise site collection
+        features (Document ID service, Document Sets, Content Organizer, managed
+        metadata term store administration), and SharePoint plan-level eDiscovery and
+        DLP. Content management workflows that depend on these Plan 2 capabilities
+        must be reviewed before migration.
+
+    # SharePoint Plan 2 (E3/E5) vs Plan 1 (Business) vs Kiosk (F-series).
+
+  sharepoint-per-license-storage:
+    # Plan 2: 10 GB per license. Kiosk: 2 GB per license.
+    when-lost:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        Full SharePoint per-license storage contribution (10 GB/license) is removed.
+        Kiosk licenses contribute only 2 GB per license. For large user counts this
+        substantially reduces total tenant storage. Monitor the tenant storage pool
+        and procure additional storage as needed.
+    when-downgraded:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        SharePoint per-license storage contribution drops from 10 GB per license
+        (Plan 1/2) to 2 GB per license (Kiosk tier). For organisations with large
+        user counts, this significantly reduces the total SharePoint tenant storage
+        pool. Monitor tenant storage consumption and purchase additional storage
+        if the pool is at capacity.
+
+  # ── Power BI ───────────────────────────────────────────────────────────────
+
+    # Plan 2: 10 GB per license. Kiosk: 2 GB per license.
+
+  # ── Power BI ───────────────────────────────────────────────────────────────
+
+  power-bi:
+    # Power BI Pro bundled in E5. Add-on at all other plans.
+    when-lost:
+      severity: medium
+      impactType: user
+      userFacingNote: >-
+        Power BI Pro (full report authoring, shared workspaces, dashboard sharing,
+        scheduled data refresh, and Power BI apps) is no longer bundled. A separate
+        Power BI Pro add-on license is required for each user who needs to author
+        or share Power BI reports. Users with only a free Power BI license can view
+        reports shared via Power BI Premium capacity, but cannot share their own
+        reports.
+      adminFacingNote: >-
+        Power BI Pro is bundled in E5 but is a paid add-on at all other plans.
+        Identify all users who author or share Power BI reports and procure add-on
+        licenses before the E5 license is removed. Shared workspaces may become
+        inaccessible to users without Pro licenses after the change.
+
+  # ── Windows ────────────────────────────────────────────────────────────────
+
+    # Power BI Pro bundled in E5. Add-on at all other plans.
+
+  # ── Windows ────────────────────────────────────────────────────────────────
+
+  windows-edition:
+    # Windows 11 Enterprise (E3/E5) vs Windows 11 Business (Business Premium)
+    # vs no Windows license (Business Standard/Basic, F1-limited).
+    when-lost:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        The Windows per-user license is completely removed at this plan level
+        (Business Standard, Business Basic, E1). Windows devices must be licensed
+        via an alternative mechanism (e.g. standalone Windows 11 Business or
+        Enterprise, OEM license) or devices will be operating out of license
+        compliance. Features that require a Microsoft-provided Windows license
+        (BitLocker via Intune, Credential Guard, AppLocker, Universal Print,
+        Windows Autopatch, AVD access rights) will also be impacted.
+    when-downgraded:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Windows 11 edition is downgraded from Enterprise to Business (or the Windows
+        license is removed entirely). Windows Enterprise-only features lost at the
+        Business edition include: Windows 365 Enterprise access, Virtual Desktop
+        Access (VDA) for VM-based desktops, Windows Enterprise LTSC (Long-Term
+        Servicing Channel), MDOP (App-V, UE-V, MBAM), DirectAccess (always-on VPN
+        for domain-joined devices), and Credential Guard (if it requires Enterprise
+        edition features). Verify which enterprise Windows features are actively
+        in use before downgrading.
+
+    # Windows 11 Enterprise (E3/E5) vs Windows 11 Business (Business Premium)
+    # vs no Windows license (Business Standard/Basic, F1-limited).
+
+  windows-bitlocker:
+    # BitLocker and BitLocker To Go require a Windows license.
+    # Lost when the Windows license is removed (Business Standard/Basic).
+    when-lost:
+      severity: high
+      impactType: admin
+      adminFacingNote: >-
+        BitLocker (full-volume encryption for Windows system drives and removable
+        media via BitLocker To Go) requires a Windows license (Business Premium,
+        E3, or E5). After downgrade to a plan with no Windows license, new devices
+        cannot be BitLocker-encrypted using Microsoft licence entitlement. Existing
+        encrypted devices retain their encryption but cannot be newly enrolled or
+        managed for encryption via Intune. For regulated industries with data
+        encryption-at-rest requirements, this may create a compliance gap.
+    when-downgraded:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        BitLocker entitlement is reduced — the Windows license tier changes at the
+        destination plan. Verify that existing BitLocker-encrypted devices retain
+        their encryption and that new device encryption can still be managed via
+        Intune under the destination plan's Windows entitlement.
+
+    # BitLocker and BitLocker To Go require a Windows license.
+    # Lost when the Windows license is removed (Business Standard/Basic).
+
+  windows-credential-guard:
+    # Credential Guard — virtualization-based domain credential isolation.
+    # Requires Windows Enterprise or Business + Intune.
+    when-lost:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Windows Credential Guard (virtualization-based security that isolates
+        domain credential secrets from the OS, preventing credential theft via LSASS
+        compromise) requires a Windows license. After downgrade to a plan with no
+        Windows license, Credential Guard cannot be enforced via Intune policy.
+        This increases risk of credential theft on Windows devices in environments
+        targeted by credential-based attacks.
+
+    # Credential Guard — virtualization-based domain credential isolation.
+    # Requires Windows Enterprise or Business + Intune.
+
+  windows-applocker:
+    # AppLocker — application whitelisting for Windows Enterprise.
+    when-lost:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        AppLocker (application allow-listing that controls which executables, scripts,
+        Windows Installer files, and DLLs can run on Windows devices) requires
+        Windows Enterprise. After downgrade from E3 to Business edition or loss of
+        the Windows license, AppLocker policies cannot be applied. This removes
+        a key application control layer for regulated environments and those following
+        CIS benchmarks.
+
+    # AppLocker — application whitelisting for Windows Enterprise.
+
+  windows-app-guard:
+    # Defender Application Guard for Office — hardware-isolated Office for untrusted files.
+    # Requires Windows Enterprise + relevant Defender plan.
+    when-lost:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Defender Application Guard for Office (opening untrusted Word, Excel, and
+        PowerPoint files in a hardware-isolated Hyper-V container to prevent malicious
+        document exploits from reaching the host) requires Windows Enterprise and
+        Defender for Office Plan 1 or higher. After downgrade, untrusted Office
+        documents open in Protected View only — without the hardware isolation boundary.
+
+    # Defender Application Guard for Office — hardware-isolated Office for untrusted files.
+    # Requires Windows Enterprise + relevant Defender plan.
+
+  windows-avd:
+    # Azure Virtual Desktop — requires Windows Enterprise.
+    when-lost:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Azure Virtual Desktop (AVD) access rights require a Windows license. After
+        downgrade to a plan with no Windows Enterprise license, users lose the
+        per-user AVD access entitlement. Existing AVD sessions are unaffected
+        for users who retain qualifying licenses, but affected users will lose
+        access. Procure standalone VDA licenses if AVD access must be maintained
+        for these users.
+    when-downgraded:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        Azure Virtual Desktop access rights are present at both plan levels but
+        the Windows edition changes (Enterprise → Business). Verify that AVD
+        host pool licensing and user access entitlements are maintained under
+        the destination plan's Windows edition.
+
+    # Azure Virtual Desktop — requires Windows Enterprise.
+
+  windows-autopatch:
+    # Windows Autopatch — automated update ring management.
+    # Requires Windows license (Business Premium, E3, E5).
+    when-lost:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Windows Autopatch (Microsoft-managed automated update ring management —
+        automatic ring assignment, deployment, and monitoring for Windows updates)
+        requires a Windows license. After downgrade, devices enrolled in Autopatch
+        will need to be migrated to manually managed Windows Update for Business
+        rings via Intune (if Intune is retained) or will revert to default Windows
+        Update behaviour.
+    when-downgraded:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        Windows Autopatch is available at both plan levels but with different
+        feature scopes. Verify Autopatch ring configurations and managed device
+        enrollment are compatible with the destination plan's Windows entitlement.
+
+    # Windows Autopatch — automated update ring management.
+    # Requires Windows license (Business Premium, E3, E5).
+
+  windows-ltsc:
+    # Windows Enterprise LTSC — long-term servicing channel.
+    # Requires Windows 11 Enterprise (E3/E5).
+    when-lost:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Windows Enterprise LTSC (Long-Term Servicing Channel — a locked feature
+        set for stability-critical devices such as ATMs, medical devices, and
+        industrial control systems) requires Windows 11 Enterprise (E3 or E5).
+        After downgrade to Business Premium or loss of Windows license, LTSC
+        deployments lose their license entitlement. Evaluate whether affected
+        LTSC devices can be licensed via standalone Windows Enterprise E3 or VDA.
+
+    # Windows Enterprise LTSC — long-term servicing channel.
+    # Requires Windows 11 Enterprise (E3/E5).
+
+  windows-vda:
+    # Virtual Desktop Access — rights for VM-based desktops.
+    # Requires Windows Enterprise.
+    when-lost:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Virtual Desktop Access (VDA) rights for VM-based desktops (Citrix, VMware,
+        RDS, non-Microsoft VDI) require Windows 11 Enterprise. After downgrade to
+        Business Premium (Business edition) or loss of the Windows license, VDA
+        rights are removed. Users accessing virtualised Windows desktops via third-
+        party VDI infrastructure will lose their license entitlement.
+
+    # Virtual Desktop Access — rights for VM-based desktops.
+    # Requires Windows Enterprise.
+
+  windows-universal-print:
+    # Universal Print — cloud-based print infrastructure.
+    # Requires Windows license. Included in Business Premium (full), E3/E5.
+    when-lost:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        Universal Print (cloud-based print management — eliminates print servers,
+        manages printers and user access via the cloud) requires a Windows license.
+        After downgrade to a plan without a Windows license (Business Standard/Basic),
+        Universal Print cannot be used. Organisations relying on Universal Print
+        for printer management must revert to traditional print server infrastructure
+        or procure a standalone Windows license for those users.
+    when-downgraded:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        Universal Print print job quota differs between plans (E3/E5: 100 print
+        jobs/month/license pooled at tenant; F3: 5 print jobs/month/license). For
+        high-volume printing environments, the reduced quota may result in print
+        jobs being throttled. Monitor tenant print job consumption after migration.
+
+  # ── Microsoft 365 Copilot ─────────────────────────────────────────────────
+
+    # Universal Print — cloud-based print infrastructure.
+    # Requires Windows license. Included in Business Premium (full), E3/E5.
+
+  windows-365:
+    # Windows 365 Cloud PC — requires E3 + Intune Plan 1 + Entra ID P1 or P2.
+    when-lost:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Windows 365 Cloud PC (personalised, cloud-hosted Windows desktop, streamed
+        to any device) requires Windows 11 Enterprise (E3 or E5), Intune Plan 1,
+        and Entra ID Plan 1 or P2. After downgrade, Cloud PC access requires
+        retaining all three prerequisite entitlements via add-ons, or Cloud PC
+        sessions for affected users will terminate.
+
+  # ── Bookings / Shifts (Regression: Business → Enterprise) ─────────────────
+
+    # Windows 365 Cloud PC — requires E3 + Intune Plan 1 + Entra ID P1 or P2.
+
+  # ── Bookings / Shifts (Regression: Business → Enterprise) ─────────────────
+
+  bookings:
+    # Microsoft Bookings is included in the Business plans AND in E3/E5
+    # (SPE_E3/SPE_E5 carry MICROSOFTBOOKINGS) — no Business → Enterprise loss.
+    when-lost:
+      severity: medium
+      impactType: user
+      userFacingNote: >-
+        Microsoft Bookings (customer-facing appointment scheduling, shared calendar,
+        staff booking pages) is not available at this plan level. Any
+        customer-facing Bookings pages will stop working. Communicate this to
+        staff and customers before cutover.
+
+  microsoft-shifts:
+    # Microsoft Shifts is included in the Business, F-series, AND E3/E5 plans
+    # (SPE_E3/SPE_E5 carry the Deskless/StaffHub substrate) — no Business →
+    # Enterprise loss.
+    when-lost:
+      severity: medium
+      impactType: user
+      userFacingNote: >-
+        Microsoft Shifts (shift scheduling, shift management, and swap/offer
+        workflows in Teams) is not available at this plan level. Frontline and
+        shift-based workers using Shifts for their schedule will lose access.
+        Communicate to managers and workers before cutover.
+
+  # ── Misc / Power Platform ──────────────────────────────────────────────────
+
+  # ── Misc / Power Platform ──────────────────────────────────────────────────
+
+  power-platform:
+    # Power Apps / Power Automate M365 entitlements — available at most plans.
+    # F1 Power Automate is restricted to desktop flows only (no cloud flows).
+    when-lost:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        Power Apps for Microsoft 365 and Power Automate cloud flows are not available
+        at this plan level. Any canvas apps built on M365 connectors and any
+        cloud-triggered automations owned by these users will stop running. Review
+        and migrate critical automations before the license change.
+    when-downgraded:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        Power Platform M365 entitlements are reduced at this plan level. Specifically,
+        F1 Power Automate is restricted to desktop flows (RPA) only — cloud-triggered
+        automations and M365 connector-based cloud flows are not available. Any
+        existing cloud flows owned by users moving to F1 will stop running. Review
+        and migrate critical automations before the license change.
+
+  # ── Outlook desktop ───────────────────────────────────────────────────────
+
+    # Power Apps / Power Automate M365 entitlements — available at most plans.
+    # F1 Power Automate is restricted to desktop flows only (no cloud flows).
+
+  # ── Outlook desktop ───────────────────────────────────────────────────────
+
+  outlook-desktop:
+    # Outlook desktop is part of the M365 Apps desktop install.
+    # Lost when moving to plans without desktop apps (Business Basic, F1, F3, E1).
+    when-lost:
+      severity: high
+      impactType: user
+      userFacingNote: >-
+        Outlook desktop (the full installed Outlook application) is removed. Users
+        retain access to Outlook on the web (OWA) for email and calendar, but lose
+        the desktop client's advanced features: offline access, COM add-ins, full
+        S/MIME certificate support, PST file management, and rich mail formatting
+        capabilities. Users heavily dependent on Outlook desktop rules, add-ins,
+        or offline access should be communicated to in advance.
+
+  # ── Defender: additional states ───────────────────────────────────────────
+
+    # when-lost defined above. when-downgraded = reduced signal coverage.
+
+  # ── Teams: additional states ──────────────────────────────────────────────
+
+  teams-audio-conferencing:
+    # Included only at E5 tier; a separate per-organizer add-on for all
+    # Business plans, E1, and E3. Attendees dialing in never need a license.
+    when-lost:
+      severity: medium
+      impactType: user
+      userFacingNote: >-
+        Audio Conferencing is included only at E5. On the destination plan it
+        requires a per-organizer Audio Conferencing add-on license — dial-in
+        numbers on meetings scheduled by unlicensed organizers stop working.
+        Only meeting organizers need the license; attendees dialing in never do.
+        Toll-free numbers and international dial-out additionally require
+        Communications Credits.
+      adminFacingNote: >-
+        Identify users who schedule meetings with PSTN dial-in and procure
+        per-organizer Audio Conferencing add-on licenses before cutover. Budget
+        Communications Credits if toll-free dial-in or dial-out beyond the
+        included allowance is used.
+
+  # ── OneDrive sub-features ─────────────────────────────────────────────────
+  # These are individual feature flags for OneDrive capabilities.
+  # When OneDrive itself is removed (F1), all sub-features are implicitly lost.
+  # Entries here allow the diff engine to surface callouts per sub-feature.
+
+  onedrive-coauthoring:
+    when-lost:
+      severity: medium
+      impactType: user
+      userFacingNote: >-
+        Real-time co-authoring on OneDrive files is removed — OneDrive personal
+        storage is not available at this plan level (F1 has no OneDrive allocation).
+        Collaborative document editing must move to SharePoint team sites.
+    when-downgraded:
+      severity: low
+      impactType: user
+      userFacingNote: >-
+        OneDrive co-authoring capability is reduced. At the Kiosk tier (F3), only
+        2 GB of personal OneDrive storage is available — co-authoring on personal
+        OneDrive files is severely constrained by the storage limit.
+
+  onedrive-external-sharing:
+    when-lost:
+      severity: medium
+      impactType: user
+      userFacingNote: >-
+        OneDrive personal file sharing with external users is not available —
+        OneDrive personal storage does not exist at this plan level. External
+        collaboration must use SharePoint sites with appropriate sharing policies.
+    when-downgraded:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        OneDrive external sharing capability is reduced at the destination plan
+        tier. Verify admin-configured sharing policies are appropriate for the
+        reduced storage tier.
+
+  onedrive-known-folder-move:
+    when-lost:
+      severity: medium
+      impactType: user
+      userFacingNote: >-
+        OneDrive Known Folder Move (Desktop, Documents, and Pictures folder
+        redirection to OneDrive for automatic cloud backup) is not available —
+        OneDrive personal storage does not exist at this plan level. Local files
+        in these folders will no longer be backed up to the cloud after the license
+        change. Users should manually save important files to SharePoint.
+    when-downgraded:
+      severity: low
+      impactType: user
+      userFacingNote: >-
+        Known Folder Move remains available but is constrained by the reduced
+        OneDrive storage quota at the destination plan. Users close to the new
+        quota limit may find that sync fails for new files added to known folders.
+
+  onedrive-sync:
+    when-lost:
+      severity: high
+      impactType: user
+      userFacingNote: >-
+        OneDrive file sync is completely removed — OneDrive personal storage does
+        not exist at this plan level (F1 has no OneDrive). The OneDrive sync client
+        will stop syncing for these users. Any files synced locally from OneDrive
+        will remain on the local device but will not be backed up to or accessible
+        from the cloud.
+    when-downgraded:
+      severity: low
+      impactType: user
+      userFacingNote: >-
+        OneDrive sync capacity is reduced at the destination plan tier. Users
+        with more files than the new quota allows will experience sync errors
+        until they reduce their OneDrive usage.
+
+  onedrive-version-history:
+    when-lost:
+      severity: medium
+      impactType: user
+      userFacingNote: >-
+        OneDrive version history is not available — OneDrive personal storage
+        does not exist at this plan level. Previous versions of files stored
+        in OneDrive cannot be recovered after the license change. Users should
+        manually back up important files before cutover.
+    when-downgraded:
+      severity: low
+      impactType: user
+      userFacingNote: >-
+        OneDrive version history retention is reduced at the destination plan
+        tier. Older versions of files may be pruned more aggressively under
+        the reduced storage entitlement.
+
+    # when-downgraded defined above. when-lost = OneDrive entirely removed (F1).
+
+  # ── SharePoint sub-features ───────────────────────────────────────────────
+  # Individual feature flags for SharePoint capabilities.
+  # When moving to F1 (SharePoint Kiosk), most Plan 1/2 sub-features are lost.
+
+  sharepoint:
+    # Full SharePoint Plan 1 or Plan 2 → SharePoint Kiosk (F-series) or removed.
+    when-lost:
+      severity: high
+      impactType: user
+      userFacingNote: >-
+        Full SharePoint access is removed. This plan has no personal SharePoint
+        site or site mailbox. Content access is limited to browsing shared team
+        and communication sites in a read/contribute role only (Kiosk access).
+        Any SharePoint-dependent workflows, site ownership responsibilities, or
+        content management functions will be unavailable.
+      adminFacingNote: >-
+        SharePoint Plan 1 or Plan 2 features (personal sites, site mailboxes, per-
+        license storage contribution at 10 GB/license, advanced search, enterprise
+        site collection features) are removed. Storage pool contributions drop to
+        2 GB per Kiosk license. Review tenant storage consumption before migration.
+    when-downgraded:
+      severity: medium
+      impactType: admin
+      adminFacingNote: >-
+        SharePoint tier is reduced. Moving from Plan 2 to Plan 1 loses: Records
+        Center, advanced search, enterprise site collection features (Document ID,
+        Document Sets, Content Organizer). Moving from Plan 1 to Kiosk also loses
+        personal sites, site mailboxes, and reduces per-license storage from 10 GB
+        to 2 GB. Review which Plan 2 features are actively in use before migration.
+
+    # Full SharePoint Plan 1 or Plan 2 → SharePoint Kiosk (F-series) or removed.
+
+  sharepoint-sites:
+    when-lost:
+      severity: medium
+      impactType: user
+      userFacingNote: >-
+        Personal SharePoint site creation is not available at the Kiosk tier.
+        Affected users can contribute to existing team and communication sites
+        but cannot create or own SharePoint sites.
+    when-downgraded:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        SharePoint site capabilities are reduced at the destination plan tier.
+        Verify that enterprise site collection features required by site owners
+        (Document ID, Document Sets, Content Organizer) are available.
+
+  sharepoint-lists:
+    when-lost:
+      severity: low
+      impactType: user
+      userFacingNote: >-
+        Microsoft Lists access via SharePoint is not available at this plan level.
+        Lists created in personal SharePoint sites will be inaccessible. Lists
+        in shared team sites remain accessible in a Kiosk-limited capacity.
+    when-downgraded:
+      severity: low
+      impactType: user
+      userFacingNote: >-
+        Microsoft Lists functionality may be reduced at the destination plan tier.
+        Advanced list features that require SharePoint Plan 2 (enterprise metadata,
+        Content Organizer integration) will no longer be available.
+
+  sharepoint-base-tenant-storage:
+    when-lost:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        This plan's licenses contribute 2 GB per license to the tenant SharePoint
+        storage pool (Kiosk tier), versus 10 GB per license at Plan 1/2. For
+        large user counts, this reduces total tenant storage significantly. Monitor
+        tenant storage consumption and purchase additional storage if needed.
+    when-downgraded:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        Per-license SharePoint storage contribution is reduced at the destination
+        plan tier (Kiosk: 2 GB vs Plan 1/2: 10 GB per license). Monitor tenant
+        storage consumption for organisations with large user counts.
+
+    # when-downgraded already defined above. when-lost = full plan removed.
+
+  # ── Identity: Entra Internet Access ──────────────────────────────────────
+
+  identity-entra-internet-access-ms:
+    # Entra Internet Access for Microsoft Services — Global Secure Access.
+    # Available at Entra ID Plan 1+. Not at Entra ID Free.
+    when-lost:
+      severity: low
+      impactType: admin
+      adminFacingNote: >-
+        Microsoft Entra Internet Access for Microsoft Services (Global Secure Access
+        — secure, identity-aware routing of M365 traffic) is not available without
+        Entra ID Plan 1. After downgrade to Entra ID Free, M365 service traffic
+        is no longer routed through the Global Secure Access proxy. For organisations
+        that rely on Global Secure Access for network-based conditional access to
+        M365, this represents a loss of that traffic inspection layer.
+
+  # ── Windows: additional downgrade states ─────────────────────────────────
+
+    # when-lost defined above. when-downgraded = print job quota differs.
+
+  # ── Microsoft 365 Copilot ─────────────────────────────────────────────────
+
+  microsoft-365-copilot:
+    # Copilot is always an add-on. If it appears as "lost" in a plan diff,
+    # it means the add-on was explicitly flagged in the source plan's YAML.
+    when-lost:
+      severity: medium
+      impactType: user
+      userFacingNote: >-
+        Microsoft 365 Copilot (AI-assisted drafting in Word, Excel, PowerPoint,
+        Outlook, and Teams) is not available at this plan level. Copilot requires
+        both a qualifying Microsoft 365 base plan and a separate Microsoft 365
+        Copilot add-on license. Verify whether the destination plan qualifies for
+        the Copilot add-on and procure it separately if needed.
+
+  # ── Bookings / Shifts: additional downgrade state ─────────────────────────

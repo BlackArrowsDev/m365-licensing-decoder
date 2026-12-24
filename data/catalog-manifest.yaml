@@ -1,0 +1,14 @@
+version: 1
+# ISO calendar date (YYYY-MM-DD). Update when plan YAML or licensing research baseline changes.
+lastUpdated: "2026-09-09"
+# Commercial with-Teams list pricing metadata (July 2026 pricelist).
+pricing:
+  sourceUrl: "https://www.microsoft.com/en-us/licensing/news/2026-m365-packaging-pricing-updates"
+  effectiveDate: "2026-07-01"
+  verifiedDate: "2026-09-01"
+  billingPlanPremiumSourceUrl: "https://learn.microsoft.com/partner-center/announcements/2025-march#republished-march-2025-nce-license-based-price-list-preview-for-expected-price-changes-in-april-2025"
+  billingPlanPremiumEffectiveDate: "2025-04-01"
+addOnPricing:
+  source: "Pax8 CSP catalog, suggested retail price"
+  verifiedDate: "2026-09-22"
+  corroboratingSourceUrl: "https://www.microsoft.com/en-us/licensing/news/new_f5_security_and_compliance_offer_for_frontline_workers"

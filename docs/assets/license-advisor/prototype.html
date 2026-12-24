@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>M365 Licensing Advisor — Prototype</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#1c2530; --muted:#5c6b7a;
+    --line:#e2e8f0; --accent:#3651d4; --accent-soft:#eef1fd;
+    --up:#0f7b52; --up-soft:#e6f4ee; --down:#b4451f; --down-soft:#fbeee7;
+    --same:#5c6b7a; --same-soft:#eef1f5; --warn:#8a5b00; --warn-soft:#fdf3df;
+    --new:#3651d4; --new-soft:#eef1fd;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 20px 80px;}
+  header.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px;}
+  header.top h1{font-size:18px;margin:0;letter-spacing:-.01em;}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 18px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:26px 26px 22px;box-shadow:0 1px 2px rgba(20,30,45,.04);}
+  .q{font-size:20px;font-weight:600;letter-spacing:-.01em;margin:2px 0 4px;}
+  .qhint{color:var(--muted);font-size:13.5px;margin:0 0 18px;}
+  .opts{display:flex;flex-direction:column;gap:10px;margin-top:6px;}
+  button.opt{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:11px;
+    padding:14px 16px;background:#fff;transition:.12s;display:flex;flex-direction:column;gap:3px;}
+  button.opt:hover{border-color:var(--accent);background:var(--accent-soft);}
+  button.opt .ol{font-weight:600;font-size:15px;}
+  button.opt .od{color:var(--muted);font-size:13px;}
+  button.opt.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent);}
+  button.opt.sel .ol::before{content:"✓ ";color:var(--accent);}
+  .cont{all:unset;cursor:pointer;margin-top:16px;background:var(--accent);color:#fff;
+    padding:11px 20px;border-radius:10px;font-weight:600;font-size:14px;display:inline-block;}
+  .controw{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap;}
+  .controw .cont{margin-top:0;}
+  .cont.ghost{background:transparent;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
+  .cont.ghost:hover{background:var(--accent-soft);}
+  .cont:hover{filter:brightness(1.06);}
+  .cont[disabled]{opacity:.4;cursor:not-allowed;}
+  .nav{display:flex;gap:10px;align-items:center;margin-top:18px;}
+  .link{all:unset;cursor:pointer;color:var(--muted);font-size:13px;text-decoration:underline;}
+  .link:hover{color:var(--ink);}
+  details.help{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;}
+  details.help summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:600;list-style:none;}
+  details.help summary::-webkit-details-marker{display:none;}
+  details.help summary::before{content:"ⓘ ";}
+  details.help .hb{margin-top:8px;color:var(--muted);font-size:13px;}
+  details.help a{color:var(--accent);}
+  details.why{margin:2px 0 18px;border:1px solid #d7ddf7;background:var(--accent-soft);border-radius:11px;padding:12px 14px;}
+  details.why summary{cursor:pointer;color:var(--accent);font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;list-style:none;}
+  details.why summary::-webkit-details-marker{display:none;}
+  details.why summary::before{content:"▾ ";}
+  details.why:not([open]) summary::before{content:"▸ ";}
+  details.why[open] summary{margin-bottom:9px;}
+  details.why p{margin:0 0 6px;font-size:13.5px;color:var(--ink);}
+  details.why dl{margin:8px 0 0;padding-top:8px;border-top:1px dashed #cdd5f2;}
+  details.why dt{font-weight:600;font-size:13px;margin-top:8px;color:var(--ink);}
+  details.why dt:first-child{margin-top:0;}
+  details.why dd{margin:1px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45;}
+  .crumbs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;}
+  .crumb{background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:3px 10px;font-size:11.5px;color:var(--muted);}
+  .crumb b{color:var(--ink);font-weight:600;}
+  /* result */
+  .badge{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.04em;
+    text-transform:uppercase;padding:4px 10px;border-radius:999px;margin-bottom:10px;}
+  .b-up{background:var(--up-soft);color:var(--up);}
+  .b-down{background:var(--down-soft);color:var(--down);}
+  .b-same{background:var(--same-soft);color:var(--same);}
+  .b-new{background:var(--new-soft);color:var(--new);}
+  .rec{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:2px 0 4px;}
+  .recsub{color:var(--muted);font-size:14px;margin:0 0 16px;}
+  .sec{margin-top:16px;}
+  .sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 8px;}
+  .rl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;}
+  .rl li{padding-left:20px;position:relative;font-size:14px;}
+  .rl li::before{content:"–";position:absolute;left:4px;color:var(--muted);}
+  .warnbox{background:var(--warn-soft);border:1px solid #f0dca6;border-radius:11px;padding:14px 16px;margin-top:16px;}
+  .warnbox h3{color:var(--warn);margin-top:0;}
+  .warnbox .rl li::before{content:"!";color:var(--warn);font-weight:700;}
+  .altbox{background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:14px 16px;margin-top:16px;}
+  .lcrow{border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:8px;}
+  .lctop{font-size:14px;margin-bottom:3px;}
+  .lcbody{font-size:13px;color:var(--muted);}
+  .ba{display:flex;align-items:stretch;gap:10px;}
+  .ba-today{flex:1;background:#eef1f5;border-radius:8px;padding:10px 12px;}
+  .ba-rec{flex:1.5;border-radius:8px;padding:10px 12px;}
+  .ba-lab{font-size:10px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px;color:var(--muted);}
+  .ba-cur{font-size:14px;color:var(--muted);}
+  .ba-tgt{font-size:15px;font-weight:700;line-height:1.3;}
+  .ba-arrow{display:flex;align-items:center;color:var(--muted);font-size:18px;flex:0 0 auto;}
+  .ba-why{font-size:13px;color:var(--ink);margin-top:10px;}
+  .tag{font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:middle;white-space:nowrap;}
+  .tag.t-down{background:var(--down-soft);color:var(--down);}
+  .tag.t-same{background:var(--up-soft);color:var(--up);}
+  .tag.t-warn{background:var(--warn-soft);color:var(--warn);}
+  .tag.t-up{background:#fbe8d3;color:#b5651d;}
+  .tag.t-addon{background:#e2ebfb;color:#2f5fd0;}
+  .warnbox.hi{background:#fbeae4;border-color:#f0b9a4;}
+  .warnbox.hi h3{color:var(--down);}
+  .warnbox.hi .rl li::before{content:"⚠";color:var(--down);}
+  .path{margin-top:20px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:12.5px;}
+  .path b{color:var(--ink);}
+  /* --- visual rationale + composition accordion --- */
+  .rat{margin-top:16px;border:1px solid var(--line);border-radius:11px;padding:14px 16px;}
+  .rat h3{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 10px;}
+  .rat-cols{display:flex;gap:14px;}
+  .rat-col{flex:1;min-width:0;}
+  .rat-col .cl{font-size:12px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:5px;}
+  .rat-col.g .cl{color:var(--up);} .rat-col.l .cl{color:var(--down);}
+  .chips{display:flex;flex-direction:column;gap:6px;}
+  .chip{display:flex;align-items:baseline;gap:7px;font-size:13px;padding:6px 10px;border-radius:8px;line-height:1.3;}
+  .chip .ci{font-weight:800;flex:0 0 auto;}
+  .chip-add{background:var(--up-soft);color:#0c5c3c;} .chip-add .ci{color:var(--up);}
+  .chip-rm{background:var(--down-soft);color:#8a3218;} .chip-rm .ci{color:var(--down);}
+  .chip-chg{background:var(--accent-soft);color:#26307a;} .chip-chg .ci{color:var(--accent);}
+  .chip small{opacity:.75;font-size:11.5px;}
+  .chip .cn{font-weight:600;}
+  .chip-keep{background:#eef1f5;color:#3a4453;} .chip-keep .cn{color:var(--ink);}
+  .cl-today{color:var(--muted);} .cl-rec{color:var(--ink);}
+  .rr-h{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 7px;}
+  .rr{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;}
+  .rr li{font-size:14px;line-height:1.45;padding-left:16px;position:relative;}
+  .rr li::before{content:"";position:absolute;left:2px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--muted);}
+  .rr li b{font-weight:600;color:var(--ink);}
+  .rr li span{color:var(--muted);}
+  .rr-comp li::before{background:var(--accent);}
+  details.cmp{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;}
+  details.cmp summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:600;list-style:none;}
+  details.cmp summary::-webkit-details-marker{display:none;}
+  details.cmp summary::before{content:"▸ ";}
+  details.cmp[open] summary::before{content:"▾ ";}
+  .cc-box{border:1px solid var(--warn);border-left:4px solid var(--warn);background:var(--warn-soft);border-radius:11px;padding:12px 14px;margin:2px 0 16px;}
+  .cc-hd{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--warn);margin-bottom:6px;}
+  .cc-hd::before{content:"⚠ ";}
+  .cc-rule{font-size:14px;line-height:1.45;color:var(--ink);}
+  .cc-rule b{font-weight:700;}
+  .cc-verify{margin-top:10px;border-top:1px dashed #e6cf95;padding-top:8px;}
+  .cc-verify summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:700;list-style:none;}
+  .cc-verify summary::-webkit-details-marker{display:none;}
+  .cc-verify summary::before{content:"▸ ";}
+  .cc-verify[open] summary::before{content:"▾ ";}
+  .cc-verify ul{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--muted);}
+  .cc-verify li{margin-bottom:7px;line-height:1.4;}
+  .cc-verify b{color:var(--ink);}
+  .cc-verify a{color:var(--accent);}
+  .rat-chg{margin-top:12px;}
+  .rat-chg .cl{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:8px;}
+  .rat-none{font-size:13px;color:var(--muted);}
+  .acc{margin-top:8px;border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+  .acc-hd{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;background:#f8fafc;width:100%;box-sizing:border-box;}
+  .acc-hd:hover{background:var(--accent-soft);}
+  .acc-hd .an{font-size:14px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:7px;}
+  .acc-hd .ac{color:var(--muted);font-size:12px;display:inline-block;transition:transform .15s;}
+  .acc.open .ac{transform:rotate(90deg);}
+  .acc-body{display:none;}
+  .acc.open .acc-body{display:block;}
+  .crow{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:8px;padding:9px 13px;border-top:1px solid var(--line);font-size:13px;align-items:center;}
+  .crow.h{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);background:#fcfdfe;}
+  .crow .cv{display:flex;align-items:center;gap:6px;}
+  .cc{font-weight:800;flex:0 0 auto;width:15px;text-align:center;}
+  .cc-yes{color:var(--up);} .cc-no{color:var(--muted);} .cc-part{color:var(--warn);}
+  .cc-l{font-size:12px;color:var(--muted);}
+  .crow.up .cc-l,.crow.chg .cc-l{color:var(--ink);}
+  .accsum{font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 8px;border-radius:999px;white-space:nowrap;}
+  .as-up{background:#fbe8d3;color:#b5651d;} .as-down{background:var(--down-soft);color:var(--down);}
+  .as-mix{background:var(--accent-soft);color:var(--accent);} .as-same{background:var(--same-soft);color:var(--same);}
+  /* scenarios */
+  .scwrap{margin-top:22px;border-top:1px solid var(--line);padding-top:16px;}
+  .scwrap h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 10px;}
+  .scgrid{display:grid;grid-template-columns:1fr;gap:8px;}
+  button.sc{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+    font-size:13px;background:#fff;transition:.12s;}
+  button.sc:hover{border-color:var(--accent);background:var(--accent-soft);}
+  button.sc b{color:var(--ink);}
+  button.sc span{color:var(--muted);}
+  .disclaim{color:var(--muted);font-size:12px;margin-top:22px;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Microsoft 365 Licensing Advisor</h1>
+    <button class="link" id="restart">↺ Restart</button>
+  </header>
+  <p class="sub">Prototype — routing logic per <code>2026-07-03-licensing-advisor-decision-logic.md</code>. Commercial segment only.</p>
+  <div class="card" id="card"></div>
+  <div class="disclaim">Prototype for review. Recommendations are directional; add-on bridge compositions (Purview Suite, E-tier E5 add-ons) are flagged, not fully enumerated.</div>
+</div>
+
+<script>
+/* ---------------- state ---------------- */
+let S, hist;
+function reset(){ S={ segment:null, entry:null, current:[], intent:null, scale:null,
+  needsSecurity:null, needsDesktop:null, e5:{identity:false,threat:false,compliance:false,phone:false,bi:false},
+  usesTop:null, gain:null, mixed:false, path:[] }; hist=[]; }
+const card=document.getElementById('card');
+document.getElementById('restart').onclick=()=>{reset();go(scrStart);};
+
+/* navigation: render fns are pure; go() pushes+renders; back() pops */
+function go(fn){ hist.push(fn); fn(); window.scrollTo(0,0); }
+function back(){ if(hist.length>1){ hist.pop(); S.path.pop(); hist[hist.length-1](); window.scrollTo(0,0);} }
+function crumb(q,a){ S.path.push({q,a}); }
+
+/* ---------------- UI builders ---------------- */
+function crumbsHTML(){
+  if(!S.path.length) return '';
+  return '<div class="crumbs">'+S.path.map(p=>`<span class="crumb"><b>${p.q}:</b> ${p.a}</span>`).join('')+'</div>';
+}
+function navHTML(showBack=true){
+  return `<div class="nav">${showBack&&hist.length>1?'<button class="link" id="bk">← Back</button>':''}</div>`;
+}
+function wireBack(){ const b=document.getElementById('bk'); if(b) b.onclick=back; }
+
+// single-choice question
+function ask(q,hint,options,helpHTML,whyHTML){
+  card.innerHTML = crumbsHTML()+
+    `<div class="q">${q}</div>${hint?`<p class="qhint">${hint}</p>`:''}`+
+    (whyHTML||'')+
+    `<div class="opts">${options.map((o,i)=>
+      `<button class="opt" data-i="${i}"><span class="ol">${o.label}</span>${o.desc?`<span class="od">${o.desc}</span>`:''}</button>`).join('')}</div>`+
+    (helpHTML?`<details class="help"><summary>How do I find this?</summary><div class="hb">${helpHTML}</div></details>`:'')+
+    navHTML();
+  card.querySelectorAll('button.opt').forEach(b=>b.onclick=()=>{
+    const o=options[+b.dataset.i]; crumb(o.crumbQ||q.replace(/\?$/,''), o.crumb||o.label); o.go();
+  });
+  wireBack();
+}
+
+// multi-choice question with Continue
+function askMulti(q,hint,options,onContinue,helpHTML,crumbLabel,whyHTML,hideSkip){
+  function draw(){
+    card.innerHTML = crumbsHTML()+
+      `<div class="q">${q}</div>${hint?`<p class="qhint">${hint}</p>`:''}`+
+      (whyHTML||'')+
+      `<div class="opts">${options.map((o,i)=>
+        `<button class="opt ${o.get()?'sel':''}" data-i="${i}"><span class="ol">${o.label}</span>${o.desc?`<span class="od">${o.desc}</span>`:''}</button>`).join('')}</div>`+
+      (hideSkip?`<button class="cont" id="cont">Continue</button>`:`<div class="controw"><button class="cont" id="cont">Continue</button><button class="cont ghost" id="noneb">None of these — skip</button></div>`)+
+      (helpHTML?`<details class="help"><summary>How do I find this?</summary><div class="hb">${helpHTML}</div></details>`:'')+
+      navHTML();
+    card.querySelectorAll('button.opt').forEach(b=>b.onclick=()=>{ options[+b.dataset.i].toggle(); draw(); });
+    document.getElementById('cont').onclick=()=>{
+      const chosen=options.filter(o=>o.get()).map(o=>o.label);
+      crumb(crumbLabel||q.replace(/\?$/,''), chosen.length?chosen.join(', '):'None');
+      onContinue();
+    };
+    if(!hideSkip){ const nb=document.getElementById('noneb'); if(nb) nb.onclick=()=>{
+      options.forEach(o=>{ if(o.get()) o.toggle(); });
+      crumb(crumbLabel||q.replace(/\?$/,''), 'None');
+      onContinue();
+    }; }
+    wireBack();
+  }
+  draw();
+}
+
+/* ---------------- portal help snippets ---------------- */
+const H_SEG = `Non-profit = a registered charity that has completed Microsoft non-profit eligibility. Education = an accredited institution. Government = a US government entity (GCC / G-tier). Otherwise choose Commercial.`;
+const H_CURRENT = `Microsoft 365 admin center → <a href="https://admin.microsoft.com" target="_blank">admin.microsoft.com</a> → <b>Billing → Your products</b> (or <b>Billing → Licenses</b>). Or Entra admin center → <a href="https://entra.microsoft.com" target="_blank">entra.microsoft.com</a> → <b>Billing → Licenses → All products</b>.`;
+const H_SCALE = `Current user count: <a href="https://admin.microsoft.com" target="_blank">admin.microsoft.com</a> → <b>Users → Active users</b>. Answer for where you're heading, not just today — the Business family is capped at 300 seats total.`;
+const H_SEC = `Entra admin center → <a href="https://entra.microsoft.com" target="_blank">entra.microsoft.com</a> → <b>Identity → Overview → Properties → Manage security defaults</b>. If <b>Security defaults = Enabled</b>, you're on the free baseline — lean <b>No</b>. Conditional Access lives at <b>Identity → Protection → Conditional Access</b>; if you can create/enable policies there (not just a purchase prompt), your tenant already has Entra ID P1.`;
+const H_E5 = `Advanced identity (PIM, access reviews): Identity Governance / Protection blades in entra.microsoft.com. Advanced compliance: <a href="https://purview.microsoft.com" target="_blank">purview.microsoft.com</a>. Teams Phone: phone numbers / calling plans in the Teams admin center.`;
+
+/* ---------------- "why we're asking" + plain-language glossary ---------------- */
+function whyBlock(intro, terms){
+  const dl = (terms&&terms.length)
+    ? '<dl>'+terms.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')+'</dl>' : '';
+  return `<details class="why"><summary>Why we're asking</summary><p>${intro}</p>${dl}</details>`;
+}
+// Front-and-center compliance callout for questions gated by a tenant-wide hard requirement.
+// kind 'ca' = Conditional Access requires Entra ID P1 per user; 'p2' = PIM / risk-based CA require Entra ID P2.
+function complianceCheck(kind){
+  if(kind==='p2') return `<div class="cc-box">`+
+    `<div class="cc-hd">Compliance check — verify before answering</div>`+
+    `<div class="cc-rule">Already using PIM, access reviews, or <b>risk-based</b> Conditional Access? Select the matching capability. These require <b>Entra ID P2</b> for every user in scope. Users without it are a licensing violation.</div>`+
+    `<details class="cc-verify"><summary>Verify in your tenant</summary><ul>`+
+      `<li><b><a href="https://entra.microsoft.com" target="_blank">entra.microsoft.com</a> → Identity Governance</b>. Any PIM role assignment or access review means you need P2.</li>`+
+      `<li><b>entra.microsoft.com → Protection → Conditional Access</b>. Any policy using sign-in risk or user risk needs P2.</li>`+
+    `</ul></details></div>`;
+  return `<div class="cc-box">`+
+    `<div class="cc-hd">Compliance check — verify before answering</div>`+
+    `<div class="cc-rule">Already running Conditional Access or enforced MFA policies? You <b>must</b> answer Yes. Every user covered by a Conditional Access policy must hold <b>Entra ID P1</b>. Users without it are a licensing compliance violation, not just less protected.</div>`+
+    `<details class="cc-verify"><summary>Verify in your tenant</summary><ul>`+
+      `<li><b><a href="https://entra.microsoft.com" target="_blank">entra.microsoft.com</a> → Protection → Conditional Access</b>. Any enabled policy means answer Yes.</li>`+
+      `<li><b>entra.microsoft.com → Overview → Properties → Manage security defaults</b>. If Security defaults is On, you are on the free baseline (answer No). If you can create Conditional Access policies, your tenant already has Entra ID P1.</li>`+
+    `</ul></details></div>`;
+}
+const T_CA=['Conditional Access','Rules that decide who can sign in and under what conditions — for example, require multi-factor authentication, block risky sign-ins, or only allow a managed device. Requires the Entra ID P1 licensing that starts at Business Premium.'];
+const T_INTUNE=['Microsoft Intune (device management / MDM)','Manages company phones and laptops: enforce encryption and passcodes, push apps, confirm a device meets your security bar before it connects, and remotely wipe it if it\'s lost or stolen.'];
+const T_DFB=['Defender for Business','Centrally managed antivirus that also detects and responds to attacks on your devices, not just blocks known viruses.'];
+const T_MDO=['Defender for Office 365','Scans email links and attachments for phishing and malware before anyone can click them (Safe Links / Safe Attachments).'];
+const T_MDEP2=['Defender for Endpoint Plan 2','The full endpoint security tier — detection & response (EDR), automated investigation, and vulnerability management across devices. E3 includes only the lighter Plan 1; Business Premium includes Defender for Business (roughly Plan 1 plus several Plan 2 features).'];
+const T_SECDEF=['Security defaults','Microsoft\'s free on/off baseline. It turns on MFA for everyone but gives you no custom rules and no device management. If that\'s all you use today, answer No.'];
+const T_PIM=['PIM (Privileged Identity Management)','Hands out admin rights only when needed and only for a set time, instead of leaving them switched on permanently.'];
+const T_IDPROT=['Identity Protection (risk-based)','Automatically reacts to suspicious sign-ins — impossible travel, leaked passwords — by blocking or challenging them.'];
+const T_PURVIEW=['Advanced compliance (Purview)','Premium eDiscovery, insider-risk detection, records management, information barriers, and data-loss prevention across devices and services.'];
+const T_TEAMSPHONE=['Teams Phone','Turns Microsoft Teams into a business phone system (cloud PBX) that makes and receives normal phone calls.'];
+const T_PBI=['Power BI Pro','Build and share interactive business dashboards and reports across the organization.'];
+const T_SEAT=['Seat','One licensed user. The 300 limit counts every user across Business Basic + Standard + Premium combined — not per plan.'];
+const T_DESKTOP=['Desktop vs. web Office','Desktop = Outlook, Word, Excel installed on the computer (full features, works offline). Web = the browser and mobile versions only.'];
+
+/* ---------------- screens ---------------- */
+function scrStart(){
+  card.innerHTML = `
+    <div class="q">Find the right Microsoft 365 license</div>
+    <p class="qhint">A few questions — usually three to five. Answer for your organization as a whole; you can restart anytime.</p>
+    <div class="opts">
+      <button class="opt" id="begin"><span class="ol">Start →</span><span class="od">Walk the full flow one question at a time.</span></button>
+    </div>
+    <div class="scwrap">
+      <h2>Test scenarios (jump straight to result)</h2>
+      <div class="scgrid" id="scgrid"></div>
+    </div>`;
+  document.getElementById('begin').onclick=()=>go(scrSegment);
+  const g=document.getElementById('scgrid');
+  SCENARIOS.forEach((sc,i)=>{
+    const b=document.createElement('button'); b.className='sc';
+    b.innerHTML=`<b>${sc.name}</b> · <span>${sc.blurb}</span>`;
+    b.onclick=()=>{ reset(); S=Object.assign(S,sc.state); S.path=sc.path.slice(); hist=[scrStart];
+      const real=(S.current||[]).filter(v=>v!=='unsure');
+      if(S.entry==='transition' && (S.intent==='validate'||S.intent==='consolidate') && real.length>1) renderMixedValidate();
+      else renderResult(resolve(S));
+      window.scrollTo(0,0); };
+    g.appendChild(b);
+  });
+}
+
+function scrSegment(){
+  ask("What kind of organization is this license for?", "",
+    [
+      {label:"Commercial / business", desc:"Default. Any private-sector company.", crumb:"Commercial", go:()=>go(scrEntry)},
+      {label:"Government", desc:"US government entity (GCC / G-tier).", crumb:"Government", go:()=>go(scrComingSoon)},
+      {label:"Education", desc:"Accredited academic institution (A-tier).", crumb:"Education", go:()=>go(scrComingSoon)},
+      {label:"Non-profit", desc:"Registered charity, Microsoft-eligible.", crumb:"Non-profit", go:()=>go(scrComingSoon)},
+    ], H_SEG,
+    whyBlock("Microsoft packages and prices licensing differently for businesses, government, schools, and non-profits — they use separate catalogs. This tells us which one applies. Most organizations are Commercial."));
+}
+
+function scrComingSoon(){
+  card.innerHTML = crumbsHTML()+
+    `<span class="badge b-same">Coming soon</span>
+     <div class="rec">Not supported yet</div>
+     <p class="recsub">Government, Education, and Non-profit licensing use different SKU families (G/A-tier and non-profit grants). Support for these is coming soon. For now this advisor covers commercial licensing.</p>`+
+    navHTML();
+  wireBack();
+}
+
+function scrEntry(){
+  ask("Do you already have Microsoft 365 licensing, or is this a fresh start?", "",
+    [
+      {label:"Fresh start — no licensing today", desc:"Net-new. We'll recommend from scratch.",
+        crumb:"Net-new", go:()=>{S.entry='new'; go(scrScale);}},
+      {label:"We already have licensing", desc:"A transition. We'll compare to what you hold.",
+        crumb:"Have licensing", go:()=>{S.entry='transition'; go(scrCurrent);}},
+    ], null,
+    whyBlock("If you already own licensing, we compare our recommendation against it and label the move an upgrade, downgrade, or no change. Starting fresh, we simply recommend the best fit and skip straight to the questions that matter."));
+}
+
+/* ---- transition: current state ---- */
+const CUR_OPTS=[
+  ['basic','Business Basic'],['standard','Business Standard'],['premium','Business Premium'],
+  ['e3','Microsoft 365 E3'],['e5','Microsoft 365 E5'],
+  ['o365','Office 365 E1/E3/E5 (apps only, no security layer)'],['unsure','Not sure']
+];
+function scrCurrent(){
+  const opts=CUR_OPTS.map(([v,l])=>({label:l, get:()=>S.current.includes(v),
+    toggle:()=>{ S.current.includes(v)?S.current=S.current.filter(x=>x!==v):S.current.push(v); }}));
+  askMulti("Which licenses are in use today?", "Check all that apply.", opts, ()=>{
+    S.mixed = S.current.filter(v=>v!=='unsure').length>1;
+    go(scrIntent);
+  }, H_CURRENT, "Current",
+  whyBlock("Your current licenses are the baseline for everything that follows — we measure the recommendation against them. Inherited a mix and not sure? That's common: check the admin center below, or pick your best guess and keep going."), true);
+}
+
+function scrIntent(){
+  ask("What's the main thing you're trying to do?", "",
+    [
+      {label:"Save money", desc:"Reduce spend on current licensing.", crumb:"Save money",
+        go:()=>{S.intent='save'; routeSave();}},
+      {label:"Gain capabilities", desc:"Add features you don't have today.", crumb:"Gain features",
+        go:()=>{S.intent='gain'; go(scrGain);}},
+      {label:"Validate", desc:"Confirm you're on the right plan — not over- or under-licensed.", crumb:"Validate",
+        go:()=>{S.intent='validate'; routeValidate();}},
+      {label:"Consolidate", desc:"Clean up inherited / mixed licensing into a standard.", crumb:"Consolidate",
+        go:()=>{S.intent='consolidate'; const real=S.current.filter(v=>v!=='unsure'); real.length>1?renderMixedValidate():go(scrConsolidate);}},
+    ], null,
+    whyBlock("The same starting point leads to different answers depending on your goal. Saving money, adding a capability, checking you're right-sized, and cleaning up a mixed estate each change which questions we ask next and how we frame the result."));
+}
+
+/* ---- net-new capability core ---- */
+function scrScale(){
+  ask("Will this cover more than 300 people — now or within your planning horizon?",
+    "The Business family (Basic / Standard / Premium) is capped at 300 seats total. Above that, only Enterprise (E3 / E5).",
+    [
+      {label:"No", desc:"Under 300 and staying there.", crumb:"≤300", go:()=>{S.scale='le300'; go(scrSecurity);}},
+      {label:"Not sure", desc:"We'll assume under 300 for now.", crumb:"≤300 (unsure)", go:()=>{S.scale='unsure'; go(scrSecurity);}},
+      {label:"Yes — more than 300", desc:"Enterprise family only.", crumb:">300", go:()=>{S.scale='gt300'; go(scrE5Needs);}},
+    ], H_SCALE,
+    whyBlock("Microsoft caps the Business family (Basic, Standard, Premium) at 300 users total. Above 300, you must use the Enterprise family (E3 or E5). Because this single fact removes whole options at once, we ask it early.", [T_SEAT]));
+}
+
+function scrSecurity(){
+  ask("Do you need to control how people sign in, or manage company devices?",
+    "This is the line between the entry bundles and Business Premium. Check the definitions below if any term is unfamiliar.",
+    [
+      {label:"Yes — sign-in rules or device management", desc:"You use (or want) Conditional Access, enforced MFA, Intune device management, managed Defender antivirus, or Safe Links/Attachments email protection.", crumb:"Security: Yes", go:()=>{S.needsSecurity=true; go(scrE5Needs);}},
+      {label:"Not sure", desc:"We'll recommend the standard secure baseline (Business Premium) and show the cheaper bundles as an alternative.", crumb:"Security: unsure", go:()=>{S.needsSecurity=true; S.securityUnsure=true; go(scrDesktop);}},
+      {label:"No — free security defaults are enough", desc:"Just email, files, and Office. No custom sign-in rules, no managed devices.", crumb:"Security: No", go:()=>{S.needsSecurity=false; go(scrDesktop);}},
+    ], '',
+    complianceCheck('ca')+whyBlock("We're finding out whether you only need email, files, and Office — or whether you also need to control how people sign in and manage the laptops and phones they use. Any one of these capabilities requires Business Premium (or higher), because that's the first bundle with the identity, device-management, and Defender layer.",
+      [T_CA,T_INTUNE,T_DFB,T_MDO,T_SECDEF]));
+}
+
+function scrDesktop(){
+  const next=()=> S.securityUnsure? go(scrE5Needs) : go(scrAddon);
+  ask("Do people need the installed desktop Office apps, or is Office in the browser enough?",
+    "Installed = Outlook, Word, Excel, PowerPoint on the computer. Browser = web and mobile versions only.",
+    [
+      {label:"Installed desktop apps", desc:"Full Outlook/Word/Excel on the device.", crumb:"Desktop apps", go:()=>{S.needsDesktop=true; next();}},
+      {label:"Browser / mobile is enough", desc:"Web Office + mobile apps only.", crumb:"Web only", go:()=>{S.needsDesktop=false; next();}},
+    ], null,
+    whyBlock("Whether people need Office installed on their computer, or just the browser versions, is the difference between Business Basic and Business Standard.", [T_DESKTOP]));
+}
+function scrAddon(){
+  const opts=[
+    {label:"Teams Phone", desc:"Cloud PBX / PSTN calling.", get:()=>S.e5.phone, toggle:()=>{S.e5.phone=!S.e5.phone;}},
+    {label:"Power BI Pro", desc:"Org-wide self-service analytics.", get:()=>S.e5.bi, toggle:()=>{S.e5.bi=!S.e5.bi;}},
+  ];
+  askMulti("Do you need either of these add-ons?",
+    "Both are standalone add-ons that work on any plan, including Basic and Standard.",
+    opts, ()=>renderResult(resolve(S)), null, "Add-ons",
+    whyBlock("Teams Phone (cloud calling) and Power BI Pro (organization-wide analytics) are sold as per-user add-ons on top of any base license. They don't require Business Premium or E5, so we check them even on the entry bundles.",
+      [T_TEAMSPHONE,T_PBI]));
+}
+
+function e5Opts(){
+  return [
+    {k:'identity', label:"Advanced identity governance", desc:"PIM (just-in-time admin), risk-based Conditional Access, access reviews."},
+    {k:'threat',   label:"Advanced threat protection", desc:"Full EDR everywhere (Defender for Endpoint P2), Defender for Office 365 P2, Defender for Identity, full CASB."},
+    {k:'compliance',label:"Advanced compliance", desc:"Premium eDiscovery, insider risk, records management, Customer Key/Lockbox, information barriers, endpoint DLP."},
+    {k:'phone',    label:"Teams Phone", desc:"Cloud PBX / PSTN calling."},
+    {k:'bi',       label:"Org-wide Power BI Pro", desc:"Self-service BI for everyone."},
+  ].map(o=>({label:o.label,desc:o.desc,get:()=>S.e5[o.k],toggle:()=>{S.e5[o.k]=!S.e5[o.k];}}));
+}
+function scrE5Needs(){
+  askMulti("Do you need any of these advanced capabilities?",
+    "Select any that apply. None is a perfectly common answer.", e5Opts(),
+    ()=>renderResult(resolve(S)), H_E5, "Advanced needs",
+    complianceCheck('p2')+whyBlock("These capabilities only come with the top tier (E5) or paid add-ons. Selecting any of them lifts the recommendation above Business Premium — and if you're under 300 seats, we'll check whether a cheaper add-on gets you there instead of a full E5 jump. Selecting none is common and keeps you at Business Premium.",
+      [T_PIM,T_IDPROT,T_PURVIEW,T_TEAMSPHONE,T_PBI]));
+}
+
+/* ---- transition: gain ---- */
+function scrGain(){
+  ask("What do you want to add?", "Pick the main thing driving the change.",
+    [
+      {label:"Installed desktop Office apps", crumb:"Add: desktop apps", go:()=>{S.gain='desktop'; renderResult(resolve(S));}},
+      {label:"Security enforcement", desc:"Conditional Access, device management, managed endpoint + email protection.", crumb:"Add: security", go:()=>{S.gain='security'; renderResult(resolve(S));}},
+      {label:"Advanced security & identity", desc:"MDE P2, MDO P2, Defender for Identity, PIM, Identity Protection.", crumb:"Add: adv security", go:()=>{S.gain='advsec'; renderResult(resolve(S));}},
+      {label:"Advanced compliance", desc:"Premium eDiscovery, insider risk, records, DLP, information barriers.", crumb:"Add: compliance", go:()=>{S.gain='compliance'; renderResult(resolve(S));}},
+      {label:"Teams Phone or Power BI Pro", crumb:"Add: phone/BI", go:()=>{S.gain='addon'; renderResult(resolve(S));}},
+      {label:"Room to grow past 300 seats", crumb:"Add: >300 seats", go:()=>{S.gain='seats'; renderResult(resolve(S));}},
+    ], H_E5,
+    whyBlock("We map the specific thing you want to the smallest step up that delivers it — and steer you around the Business Premium → E3 trap, where the pricier bundle actually has less security (E3 drops Defender for Business and Defender for Office 365 that Premium includes).",
+      [T_CA,T_DFB,T_MDO,T_PIM,T_PURVIEW]));
+}
+
+/* ---- transition: save probe ---- */
+function routeSave(){
+  const top=currentTop(S);
+  if(top==='e5'){
+    ask("Are you actually using any E5-only capabilities?",
+      "PIM / Identity Protection, advanced Purview compliance, Teams Phone calling, or Defender for Endpoint P2 / Defender for Office 365 P2.",
+      [
+        {label:"Yes — we use them", crumb:"Uses E5: Yes", go:()=>{S.usesTop=true; renderResult(resolve(S));}},
+        {label:"No — not really", crumb:"Uses E5: No", go:()=>{S.usesTop=false; go(scrSaveScale);}},
+      ], H_E5,
+      whyBlock("You only save money safely if you're not using the expensive parts of E5. If any of these are in active use, dropping to a lower plan takes them away — so we check before recommending a step down.",
+        [T_PIM,T_PURVIEW,T_TEAMSPHONE]));
+  } else if(top==='premium'){
+    ask("Are you using the security layer Business Premium adds?",
+      "Conditional Access, Intune device management, or Defender (endpoint / email).",
+      [
+        {label:"Yes — we rely on it", crumb:"Uses security: Yes", go:()=>{S.usesTop=true; renderResult(resolve(S));}},
+        {label:"No", crumb:"Uses security: No", go:()=>{S.usesTop=false; go(scrDesktopSave);}},
+      ], H_SEC,
+      whyBlock("Most of Business Premium's cost is its security layer. If you're enforcing sign-in rules or managing devices, moving down to Standard or Basic removes that ability — so we confirm before recommending it.",
+        [T_CA,T_INTUNE,T_DFB]));
+  } else if(top==='e3'){
+    ask("Is your organization under 300 seats?",
+      "Under 300, Business Premium is cheaper than E3 and adds endpoint + email security — though you'd give up Windows Enterprise edition and Plan 2 mailbox/storage headroom.",
+      [
+        {label:"Yes — under 300", crumb:"≤300", go:()=>{S.scale='le300'; renderResult(resolve(S));}},
+        {label:"No — 300 or more", crumb:">300", go:()=>{S.scale='gt300'; renderResult(resolve(S));}},
+      ], H_SCALE,
+      whyBlock("Under 300 users, Business Premium is cheaper than E3 and adds endpoint and email security E3 doesn't have — but it gives up Windows Enterprise edition and larger mailbox/storage limits. At 300+ you must stay in Enterprise. Seat count decides which applies.",
+        [T_SEAT]));
+  } else { renderResult(resolve(S)); } // basic/standard already low
+}
+function scrSaveScale(){
+  ask("Is your organization under 300 seats?", "Determines whether the cheaper target is Business Premium (≤300) or E3.",
+    [
+      {label:"Yes — under 300", crumb:"≤300", go:()=>{S.scale='le300'; renderResult(resolve(S));}},
+      {label:"No — 300 or more", crumb:">300", go:()=>{S.scale='gt300'; renderResult(resolve(S));}},
+    ], H_SCALE,
+    whyBlock("Stepping down from E5, the cheapest safe landing depends on size: under 300 you can drop into Business Premium; at 300+ you must stay in Enterprise (E3).", [T_SEAT]));
+}
+function scrDesktopSave(){
+  ask("Do people need the installed desktop Office apps?", "If not, Basic is the floor; if so, Standard.",
+    [
+      {label:"Yes — installed apps", crumb:"Desktop apps", go:()=>{S.needsDesktop=true; renderResult(resolve(S));}},
+      {label:"Browser is enough", crumb:"Web only", go:()=>{S.needsDesktop=false; renderResult(resolve(S));}},
+    ], null,
+    whyBlock("Since you're not using the security layer, the only remaining question is whether people need Office installed on their machines (Standard) or just in the browser (Basic).", [T_DESKTOP]));
+}
+
+/* ---- transition: validate ---- */
+function routeValidate(){
+  const real=S.current.filter(v=>v!=='unsure');
+  if(real.length>1){ renderMixedValidate(); return; }
+  const top=currentTop(S);
+  if(top==='e3'||top==='e5'){
+    // enterprise validate: seat count first (decides if Business Premium is on the table), then E5-tier gaps / usage
+    const needsQ=()=>askMulti("Which of these do you actually need?",
+      "We'll compare against what your current plan delivers.", e5Opts(),
+      ()=>renderResult(resolve(S)), H_E5, "Need",
+      complianceCheck('p2')+whyBlock("You're on an Enterprise plan. We check which advanced capabilities you truly need, then compare to what E3 or E5 actually delivers — so we can tell if you're over-licensed (paying for unused features) or under-licensed (missing something, like E3's lack of email protection).",
+        [T_PIM,T_IDPROT,T_PURVIEW,T_TEAMSPHONE,T_PBI]));
+    if(S.scale){ needsQ(); return; }
+    ask("How many people will this cover — more than 300?", "",
+      [
+        {label:"300 or fewer", desc:"Business Premium is available — often cheaper and more secure than E3.", crumb:"≤300", go:()=>{S.scale='le300'; needsQ();}},
+        {label:"More than 300", desc:"Business family unavailable; Enterprise (E3/E5) only.", crumb:">300", go:()=>{S.scale='gt300'; needsQ();}},
+        {label:"Not sure", desc:"We'll assume 300 or fewer.", crumb:"Seats: not sure", go:()=>{S.scale='le300'; needsQ();}},
+      ], H_SCALE,
+      whyBlock("Seat count decides whether the cheaper, more-secure Business Premium option is even available. The Business family caps at 300 seats total; above that only E3/E5 apply.",[T_SEAT]));
+    return;
+  } else if(top==='premium'){
+    askMulti("Do you need any of these advanced capabilities today?",
+      "If none, Premium is right-sized.", e5Opts(),
+      ()=>renderResult(resolve(S)), H_E5, "Need",
+      whyBlock("Business Premium covers everyday security well. These are the capabilities beyond it. If you need none, you're right-sized; if you need some, we'll check whether an add-on or a move to E5 fits best.",
+        [T_PIM,T_IDPROT,T_PURVIEW,T_TEAMSPHONE,T_PBI]));
+  } else {
+    // basic/standard validate
+    ask("Do you need to control sign-ins or manage devices?", H_SEC_SHORT(),
+      [
+        {label:"Yes — sign-in rules or device management", crumb:"Security: Yes", go:()=>{S.needsSecurity=true; renderResult(resolve(S));}},
+        {label:"No — free security defaults are enough", crumb:"Security: No", go:()=>{S.needsSecurity=false; go(scrDesktopVal);}},
+      ], '',
+      complianceCheck('ca')+whyBlock("You're on Basic or Standard, which have no way to enforce sign-in rules or manage devices. If you need that, you're under-licensed and should move to Business Premium. If not, you may already be right-sized.",
+        [T_CA,T_INTUNE,T_DFB,T_MDO,T_SECDEF]));
+  }
+}
+function H_SEC_SHORT(){return "Conditional Access, enforced MFA, Intune, managed Defender, or Safe Links/Attachments.";}
+function scrDesktopVal(){
+  ask("Do people need installed desktop Office apps?","",
+    [
+      {label:"Yes — installed apps", crumb:"Desktop apps", go:()=>{S.needsDesktop=true; renderResult(resolve(S));}},
+      {label:"Browser is enough", crumb:"Web only", go:()=>{S.needsDesktop=false; renderResult(resolve(S));}},
+    ], null,
+    whyBlock("With no security need, the right-sized plan comes down to installed Office apps (Standard) vs. browser-only Office (Basic).", [T_DESKTOP]));
+}
+
+/* ---- mixed-estate validation: cross-license conflicts, then license by license ---- */
+const CN={basic:'Business Basic',standard:'Business Standard',premium:'Business Premium',e3:'Microsoft 365 E3',e5:'Microsoft 365 E5',o365:'Office 365 (E1/E3/E5)'};
+const E3_ADVISORY="E3 includes Defender for Endpoint P1 but not Defender for Office 365, so advanced email protection (Safe Links and Safe Attachments) and full endpoint EDR aren't covered by Microsoft in this plan. We recommend covering both. If you already handle them with third-party tools, such as an EDR/MDR/XDR platform or a mail security gateway like Proofpoint, E3 is a sound choice. To cover them with Microsoft, move to E5 or add the E5 Security add-on.";
+function mixConflicts(set){
+  const has=k=>set.includes(k);
+  const NMj=arr=>arr.map(x=>CN[x]).join(' / ');
+  const p1=['premium','e3','e5'].filter(has);
+  const noP1=['basic','standard','o365'].filter(has);
+  const flags=[];
+  if(p1.length && noP1.length){
+    flags.push({sev:'hi', text:`<b>Entra ID P1 gap.</b> ${NMj(p1)} include Entra ID P1; ${NMj(noP1)} do not. If Conditional Access or enforced MFA is turned on tenant-wide, every targeted user must hold Entra ID P1 — so the ${NMj(noP1)} users would be a licensing compliance violation, not just less protected. Fix before relying on those policies.`});
+    flags.push({sev:'med', text:`<b>Device management gap.</b> ${NMj(noP1)} carry only Basic Mobility & Security, not Microsoft Intune. Those users' devices can't be governed by the same Intune compliance/configuration policies as your Premium/E-tier users.`});
+  }
+  if(has('e5') && set.some(x=>['basic','standard','premium','e3','o365'].includes(x))){
+    flags.push({sev:'med', text:`<b>E5 protections don't cover everyone.</b> Defender for Identity, Identity Protection/PIM, and the full Purview suite apply only to E5-licensed users. Non-E5 users sit outside those controls even though the tenant "has" E5.`});
+  }
+  if(has('e3') && (has('premium')||has('e5'))){
+    flags.push({sev:'med', text:`<b>Uneven email protection.</b> Business Premium has Defender for Office 365 P1 and E5 has P2, but E3 has <i>no</i> Defender for Office 365 — E3 users get only baseline EOP filtering (no Safe Links/Attachments).`});
+  }
+  if(['basic','standard','premium'].some(has) && ['e3','e5'].some(has)){
+    flags.push({sev:'info', text:`<b>Family mix note.</b> Running Business and Enterprise licenses in one tenant is allowed, but the 300-seat cap still applies to the Business licenses (Basic + Standard + Premium) combined.`});
+  }
+  return flags;
+}
+function licenseNotes(set){
+  const p1 = set.some(x=>['premium','e3','e5'].includes(x));
+  const N=[];
+  set.forEach(v=>{
+    if(v==='basic') N.push([CN.basic,'Web/mobile Office only, no security layer. Fine for light or shared-device users outside your policies.', p1?{cls:'t-down',label:'likely under-licensed'}:{cls:'t-warn',label:'web / light users only'}, p1?'Your tenant can enforce Conditional Access, which requires Entra ID P1 for every covered user. Basic has no P1 — so if a policy targets these users they are out of compliance; if it does not, they are unprotected.':null]);
+    else if(v==='standard') N.push([CN.standard,'Desktop Office, but no security layer (no CA, Intune, or Defender).', p1?{cls:'t-down',label:'likely under-licensed'}:{cls:'t-warn',label:'no security layer'}, p1?'Same Entra ID P1 gap as Basic — Conditional Access needs P1 per user, and Standard does not include it.':null]);
+    else if(v==='premium') N.push([CN.premium,'Full SMB security baseline: Entra ID P1, Intune, Defender for Business, Defender for Office 365 P1.', {cls:'t-same',label:'baseline — usually right-sized'}, null]);
+    else if(v==='e3') N.push([CN.e3,'Enterprise apps + Windows Enterprise, and Entra ID P1 + Intune.', {cls:'t-warn',label:'verify — over-spend / gap'}, 'E3 has NO Defender for Business and NO Defender for Office 365 (only MDE P1 + baseline email filtering). Under 300 seats it usually costs more than Business Premium yet is less secure — it only earns its price at 300+ seats or for Windows Enterprise edition / 100 GB mailboxes.']);
+    else if(v==='e5') N.push([CN.e5,'Top tier — advanced security, identity governance, compliance, and voice.', {cls:'t-warn',label:'verify usage'}, 'The E5 premium is the advanced layer (PIM, Purview suite, Defender P2, Teams Phone). If these users are not using it, the seats are over-licensed.']);
+    else if(v==='o365') N.push([CN.o365,'Office 365 apps/services only — no Microsoft 365 security or management layer.', {cls:'t-warn',label:'no security layer'}, p1?'No Entra ID P1, Intune, or Defender — same Conditional Access compliance gap as Basic/Standard if policies target these users.':'Resolves toward a Microsoft 365 bundle if these users need any security or management.']);
+  });
+  return N;
+}
+function normalizeHint(set){
+  const gap = set.some(x=>['premium','e3','e5'].includes(x)) && set.some(x=>['basic','standard','o365'].includes(x));
+  return gap ? 'Because higher-tier users imply sign-in and device policies, Business Premium is the natural staff baseline — split out genuine light or frontline users onto a lighter plan.'
+             : 'Pick the lowest bundle that meets the main workforce\'s real needs, and keep exceptions deliberate.';
+}
+function renderMixedValidate(){
+  const set=S.current.filter(v=>v!=='unsure');
+  const flags=mixConflicts(set), notes=licenseNotes(set);
+  let html=crumbsHTML()+
+    `<span class="badge b-down">Mixed estate — cross-check</span>`+
+    `<div class="rec">${set.length} license types in use</div>`+
+    `<p class="recsub">Validating a mix: conflicts across licenses first, then each license one at a time.</p>`;
+  if(flags.length){
+    const hi=flags.filter(f=>f.sev==='hi'), rest=flags.filter(f=>f.sev!=='hi');
+    if(hi.length) html+=`<div class="warnbox hi"><h3>Stop — compliance conflict</h3><ul class="rl">${hi.map(f=>`<li>${f.text}</li>`).join('')}</ul></div>`;
+    if(rest.length) html+=`<div class="warnbox"><h3>Cross-license flags</h3><ul class="rl">${rest.map(f=>`<li>${f.text}</li>`).join('')}</ul></div>`;
+  } else {
+    html+=`<div class="altbox"><h3 style="margin-top:0">No cross-license conflicts detected</h3><p style="margin:0;font-size:14px">These licenses don't create an obvious compliance gap on their own.</p></div>`;
+  }
+  html+=`<div class="sec"><h3>What each license is doing (and where it falls short)</h3>`+
+    notes.map(n=>`<div class="lcrow"><div class="lctop"><b>${n[0]}</b><span class="tag ${n[2].cls}">${n[2].label}</span></div><div class="lcbody">${n[1]}</div>${n[3]?`<div class="lcbody" style="margin-top:6px"><b style="color:var(--down)">Why flagged:</b> ${n[3]}</div>`:''}</div>`).join('')+
+    `</div>`;
+  html+=`<div class="sec"><h3>Fix it</h3><ul class="rl"><li>We'll settle each flagged license one at a time — starting with the clearest gap — so you land on a standard without guesswork. ${normalizeHint(set)}</li></ul>`+
+    `<button class="cont" id="tocons">Resolve these, one license at a time →</button></div>`;
+  html+=`<div class="path"><b>Path (${S.path.length} question${S.path.length===1?'':'s'}):</b> ${S.path.map(p=>p.q+' → '+p.a).join('  ·  ')||'preset'}</div>`;
+  html+=navHTML();
+  card.innerHTML=html;
+  const tc=document.getElementById('tocons'); if(tc) tc.onclick=()=>startResolve();
+  wireBack();
+}
+
+/* ---- resolution walk: one flagged license at a time, fewest questions ---- */
+function lowTierPresent(set){ return set.filter(v=>['basic','standard','o365'].includes(v)); }
+function startResolve(){
+  const set=S.current.filter(v=>v!=='unsure');
+  S.resolve={}; S._set=set; S._queue=[];
+  if(lowTierPresent(set).length) S._queue.push('lowtier');   // clearest gap first
+  if(set.includes('e3')) S._queue.push('e3');
+  if(set.includes('e5')) S._queue.push('e5');
+  S._qi=0;
+  nextResolve();
+}
+function nextResolve(){
+  if(S._qi>=S._queue.length){ renderResolveTarget(); return; }
+  const step=S._queue[S._qi];
+  ({lowtier:stepLowTier,e3:stepE3,e5:stepE5})[step]();
+}
+function advance(key,val){ S.resolve[key]=val; S._qi++; nextResolve(); }
+function askResolve(q,whyHTML,options,backFn){
+  card.innerHTML = crumbsHTML()+
+    `<div class="q">${q}</div>`+(whyHTML||'')+
+    `<div class="opts">${options.map((o,i)=>`<button class="opt" data-i="${i}"><span class="ol">${o.label}</span>${o.desc?`<span class="od">${o.desc}</span>`:''}</button>`).join('')}</div>`+
+    `<div class="nav"><button class="link" id="rbk">← Back</button> <span class="crumb" style="margin-left:4px">Step ${S._qi+1} of ${S._queue.length}</span></div>`;
+  card.querySelectorAll('button.opt').forEach(b=>b.onclick=()=>options[+b.dataset.i].pick());
+  document.getElementById('rbk').onclick=()=>{ if(backFn){backFn();return;} if(S._qi>0){S._qi--; nextResolve();} else renderMixedValidate(); };
+  window.scrollTo(0,0);
+}
+function askResolveMulti(q,whyHTML,options,onContinue,backFn){
+  function draw(){
+    card.innerHTML = crumbsHTML()+
+      `<div class="q">${q}</div>`+(whyHTML||'')+
+      `<div class="opts">${options.map((o,i)=>`<button class="opt ${o.get()?'sel':''}" data-i="${i}"><span class="ol">${o.label}</span>${o.desc?`<span class="od">${o.desc}</span>`:''}</button>`).join('')}</div>`+
+      `<button class="cont" id="cont">Continue</button>`+
+      `<div class="nav"><button class="link" id="rbk">← Back</button> <span class="crumb" style="margin-left:4px">Step ${S._qi+1} of ${S._queue.length}</span></div>`;
+    card.querySelectorAll('button.opt').forEach(b=>b.onclick=()=>{options[+b.dataset.i].toggle(); draw();});
+    document.getElementById('cont').onclick=onContinue;
+    document.getElementById('rbk').onclick=()=>{ if(backFn){backFn();return;} if(S._qi>0){S._qi--; nextResolve();} else renderMixedValidate(); };
+    window.scrollTo(0,0);
+  }
+  draw();
+}
+function stepLowTier(){
+  const names=lowTierPresent(S._set).map(v=>CN[v]).join(' and ');
+  askResolve(
+    `Your ${names} users — how should they be secured?`,
+    whyBlock(`Compliance first: if you enforce Conditional Access or MFA, every user in scope must hold Entra ID P1, and ${names} do not include it. A common trap — "we exclude these accounts because they're on-prem" — does not hold: excluding a user removes MFA for that account <b>everywhere it signs in</b> (exclusions are per identity, not per location), and nothing alerts you if someone later strips MFA from an excluded account. Microsoft reserves exclusions for break-glass and service accounts, not everyday staff.`, [T_CA,T_INTUNE]),
+    [
+      {label:"Everyday staff — cover them like everyone else", desc:"Need sign-in rules AND device management → move to Business Premium (adds Entra ID P1 + Intune + Defender). The safe default.", pick:()=>advance('lowtier','premium')},
+      {label:"Everyday staff, but sign-in security only", desc:"Need MFA / Conditional Access, not device management → keep the plan and add the Entra ID P1 add-on. Cheapest way to close the compliance gap, but no Intune or Defender.", pick:()=>advance('lowtier','p1addon')},
+      {label:"A few genuine shared / kiosk accounts (not staff)", desc:"Can be excluded from Conditional Access — but only as a tiny, monitored list. The exclusion applies everywhere that account signs in, so keep it minimal; regular users do not belong here.", pick:()=>advance('lowtier','exception')},
+    ]);
+}
+function stepE3(){
+  askResolve(
+    "What do your Microsoft 365 E3 users actually need?",
+    whyBlock("Options are ordered most to least common. E3 carries Enterprise apps, Windows Enterprise, Entra ID P1 and Intune — but it has NO Defender for Business and NO Defender for Office 365, so its endpoint and email protection is weaker than Business Premium. We settle security and features first; cost follows the right answer.", [T_DFB,T_MDO,T_MDEP2,T_IDPROT,T_PURVIEW]),
+    [
+      {label:"Standard business users — nothing advanced", desc:"No advanced security or compliance, and no Enterprise-only features. The usual best fit is Business Premium — it adds the Defender for Business and Defender for Office 365 protection E3 lacks, at lower cost. We'll confirm your headcount next, since Business Premium caps at 300.", pick:()=>stepE3Seats()},
+      {label:"Advanced security or compliance", desc:"Defender for Endpoint Plan 2, Identity Protection, or the Purview compliance suite → add the E5 Security add-on to E3 (closes the gap without a full move), or step up to Microsoft 365 E5.", pick:()=>advance('e3','addon')},
+      {label:"Enterprise-only features", desc:"Windows Enterprise edition or 100 GB mailboxes, with no advanced security or compliance → E3 stays right.", pick:()=>advance('e3','keep')},
+    ]);
+}
+function stepE3Seats(){
+  askResolve(
+    "Do you really have more than 300 of these E3 users?",
+    whyBlock("Business Premium — and the whole Business family — is capped at 300 seats total. Above 300, Business Premium is not available and an Enterprise license is required. This decides whether these standard users move to Business Premium or stay on E3.", [T_SEAT]),
+    [
+      {label:"300 or fewer", desc:"Business Premium is available → move them there. More secure than E3 and lower cost.", pick:()=>advance('e3','premium')},
+      {label:"More than 300", desc:"Business Premium is off the table → E3 is the Enterprise floor for standard users.", pick:()=>advance('e3','keepbig')},
+    ], stepE3);
+}
+function stepE5(){
+  askResolveMulti(
+    "Which of E5's advanced capabilities do these users actually use?",
+    whyBlock("You don't have to keep full E5 to keep a few of its features — most break out as add-ons on a cheaper base (Teams Phone and Power BI Pro are standalone; the security and compliance layers have add-on equivalents). Select what's genuinely used and we'll work out whether add-ons or full E5 is the better value. Rule of thumb: one or two pieces → add-on is usually cheaper; most of the layer → E5 wins. Select nothing if E5 is going unused. Confirm current pricing before you buy.", [T_MDEP2,T_IDPROT,T_PURVIEW,T_TEAMSPHONE,T_PBI]),
+    e5Opts(),
+    ()=>{
+      const cats=e5cats(S);
+      const secSpine=S.e5.identity||S.e5.threat, comp=S.e5.compliance;
+      if(secSpine && comp){ advance('e5','keep'); return; }   // whole layer → E5 is the better deal
+      S._e5mode = cats.length===0 ? 'downsize' : 'addon';
+      stepE5Seats();
+    });
+}
+function stepE5Seats(){
+  askResolve(
+    "Do you really have more than 300 of these E5 users?",
+    whyBlock("Business Premium caps at 300 seats. Under that, the smaller base is Business Premium; above it, Microsoft 365 E3. Any add-ons ride on whichever base applies.", [T_SEAT]),
+    [
+      {label:"300 or fewer", desc:"Smaller base = Business Premium (keeps Conditional Access, Intune, Defender for Business).", pick:()=>{S.resolve.e5base='premium'; advance('e5', S._e5mode==='downsize'?'premium':'addon');}},
+      {label:"More than 300", desc:"Smaller base = Microsoft 365 E3 (Business Premium is unavailable above 300).", pick:()=>{S.resolve.e5base='e3'; advance('e5', S._e5mode==='downsize'?'e3':'addon');}},
+    ], stepE5);
+}
+const TG={up:['t-up','Upgrade'],down:['t-down','Downgrade'],addon:['t-addon','Add-on'],same:['t-same','Keep'],warn:['t-warn','Flag']};
+const PRIORITY_NOTE=`<div class="altbox" style="background:#eef1fd;border-color:#d7ddf7"><b style="font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)">How we rank</b><div style="font-size:13px;color:var(--ink);margin-top:6px">Compliance first, then security, then features, then price. Microsoft gates price behind features, so the right license follows the need.</div></div>`;
+function renderResolveTarget(){
+  const r=S.resolve, set=S._set, low=lowTierPresent(set);
+  const moves=[];
+  const M=(cur,tgt,chg,factors,comps,fk,tk,rest)=>moves.push({cur,tgt,chg,factors,comps,fk,tk,rest});
+  if(r.lowtier==='premium'){ const lfk=low.indexOf('basic')>=0?'basic':(low.indexOf('standard')>=0?'standard':null);
+    M(low.map(v=>CN[v]).join(' + '),'Business Premium','up',
+      [{t:'No sign-in or device control today',w:"These plans can't run Conditional Access, Intune, or Defender."}],
+      [{n:'Business Premium',w:'Lowest tier with Entra ID P1, Intune, and Defender.'}],lfk,'premium'); }
+  else if(r.lowtier==='p1addon') M(low.map(v=>CN[v]).join(' + '),'Keep current plan + Entra ID P1 add-on','addon',
+      [{t:'MFA enforcement needed, not device management',w:'Only the sign-in gap needs closing.'}],
+      [{n:'Current plan',w:'Kept.'},{n:'Entra ID P1 add-on',w:COMP_WHY['Entra ID P1 add-on']}]);
+  else if(r.lowtier==='exception') M(low.map(v=>CN[v]).join(' + '),'Keep as shared / kiosk accounts','warn',
+      [{t:'Shared or kiosk accounts only',w:'Not everyday staff.'}],
+      [{n:'Current plan',w:'Kept, excluded from Conditional Access. Keep the list short.'}]);
+  if(set.includes('premium')) M(CN.premium,CN.premium,'same',
+      [{t:'Security layer in use',w:'Conditional Access, Intune, and Defender are all used.'}],
+      [{n:'Business Premium',w:'Right-sized. No change.'}]);
+  if(r.e3==='keep') M(CN.e3,CN.e3,'same',
+      [{t:'Enterprise features needed',w:'Windows Enterprise edition or 100 GB mailboxes.'}],
+      [{n:'Microsoft 365 E3',w:'Kept. No change.'}]);
+  else if(r.e3==='premium') M(CN.e3,'Business Premium','down',
+      [{t:'Under 300 seats',w:'Business Premium is available and costs less than E3.'},{t:'No Enterprise-only needs',w:"You don't need Windows Enterprise or 100 GB mailboxes."}],
+      [{n:'Business Premium',w:'Adds the endpoint and email protection E3 lacks.'}],'e3','premium');
+  else if(r.e3==='keepbig') M(CN.e3,CN.e3,'same',
+      [{t:'Over 300 seats',w:'Business Premium is unavailable above 300.'}],
+      [{n:'Microsoft 365 E3',w:'The Enterprise floor. No change.'}]);
+  else if(r.e3==='addon') M(CN.e3,'Microsoft 365 E3 + E5 Security add-on','addon',
+      [{t:'Advanced security or compliance needed',w:"E3's endpoint and email protection fall short."}],
+      [{n:'Microsoft 365 E3',w:'Kept as the base.'},{n:'E5 Security add-on',w:COMP_WHY['E5 Security add-on']}]);
+  if(r.e5==='keep') M(CN.e5,CN.e5,'same',
+      [{t:'Advanced security and compliance both in use',w:'You use the full E5 layer.'}],
+      [{n:'Microsoft 365 E5',w:'Right-sized. No change.'}]);
+  else if(r.e5==='premium') M(CN.e5,'Business Premium','down',
+      [{t:'E5 features not in use',w:"You're paying for advanced security, compliance, and Power BI you don't use."},{t:'Under 300 seats',w:'Business Premium is the cheaper base.'}],
+      [{n:'Business Premium',w:'Keeps Conditional Access, Intune, and Defender for less.'}],'e5','premium');
+  else if(r.e5==='e3') M(CN.e5,'Microsoft 365 E3','down',
+      [{t:'E5 features not in use',w:'The advanced layer is going unused.'},{t:'Over 300 seats',w:'Business Premium is unavailable, so E3 is the floor.'}],
+      [{n:'Microsoft 365 E3',w:'The Enterprise base without the E5 layer.'}],'e5','e3');
+  else if(r.e5==='addon'){
+    const base=r.e5base==='premium'?'Business Premium':'Microsoft 365 E3';
+    const secSpine=S.e5.identity||S.e5.threat;
+    const parts=[];
+    if(secSpine) parts.push(r.e5base==='premium'?'Defender Suite':'E5 Security add-on');
+    if(S.e5.compliance) parts.push(r.e5base==='premium'?'Purview Suite':'E5 Compliance add-on');
+    if(S.e5.phone) parts.push('Teams Phone');
+    if(S.e5.bi) parts.push('Power BI Pro');
+    const restored=new Set();
+    if(S.e5.phone) restored.add('Teams Phone');
+    if(S.e5.bi) restored.add('Power BI Pro');
+    if(secSpine) ['Endpoint protection','Email/collab protection','Defender for Identity','Defender for Cloud Apps','Entra ID tier'].forEach(x=>restored.add(x));
+    if(S.e5.compliance){ restored.add('Compliance / eDiscovery'); restored.add('Information protection'); }
+    const factors=[];
+    if(S.e5.phone) factors.push({t:'Teams Phone is in use',w:'Standalone add-on at any tier, no full E5 needed.'});
+    if(S.e5.bi) factors.push({t:'Power BI Pro is in use',w:'Standalone add-on, no full E5 needed.'});
+    if(secSpine) factors.push({t:'Advanced security is in use',w:'Covered by an add-on, not the full E5 base.'});
+    if(S.e5.compliance) factors.push({t:'Advanced compliance is in use',w:'Covered by an add-on, not the full E5 base.'});
+    factors.push({t:'The rest of E5 is unused',w:"So the full E5 base isn't worth its price."});
+    factors.push(r.e5base==='premium'?{t:'Under 300 seats',w:'Business Premium is the cheaper base.'}:{t:'Over 300 seats',w:'E3 is the base above 300.'});
+    const comps=[{n:base,w:r.e5base==='premium'?'Base license. Covers your day-to-day security.':'Enterprise base license.'}];
+    parts.forEach(p=>comps.push({n:p,w:COMP_WHY[p]||'Add-on for a capability you use.'}));
+    M(CN.e5, `${base} + ${parts.join(' + ')}`,'addon',factors,comps,'e5',r.e5base==='premium'?'premium':'e3',restored);
+  }
+
+  const CHG={
+    up:{bg:'#fbe8d3',lab:'#8a4b12',tgt:'#5c3208',name:'Upgrade'},
+    down:{bg:'#fbe0d8',lab:'#8a3218',tgt:'#5c1f0e',name:'Downgrade'},
+    addon:{bg:'#e2ebfb',lab:'#1e4f9c',tgt:'#0c3468',name:'Add-on'},
+    same:{bg:'#e7f2df',lab:'#2f6410',tgt:'#1d4009',name:'Keep'},
+    warn:{bg:'#f1efe8',lab:'#5f5e5a',tgt:'#2c2c2a',name:'Flag'}
+  };
+  const premiumHeavy = r.lowtier==='premium' || r.e3==='premium';
+  const headline = premiumHeavy
+    ? 'Standardize staff on Business Premium, and keep only deliberate exceptions (genuine shared accounts, genuine Enterprise needs).'
+    : 'Here is exactly where each group should land.';
+  let html=crumbsHTML()+
+    `<span class="badge b-new">Consolidation plan</span>`+
+    `<div class="rec">Your target standard</div>`+
+    `<p class="recsub">${headline}</p>`+
+    `<div class="sec"><h3>Per-group moves</h3>`+
+    moves.map(m=>{const c=CHG[m.chg]; return `<div class="lcrow">`+
+      `<div class="ba">`+
+        `<div class="ba-today"><div class="ba-lab">Today</div><div class="ba-cur">${m.cur}</div></div>`+
+        `<div class="ba-arrow">→</div>`+
+        `<div class="ba-rec" style="background:${c.bg}"><div class="ba-lab" style="color:${c.lab}">Recommended · ${c.name}</div><div class="ba-tgt" style="color:${c.tgt}">${m.tgt}</div></div>`+
+      `</div>`+
+      rationaleV2(m.factors,m.comps,m.fk,m.tk,m.rest)+
+    `</div>`;}).join('')+
+    `</div>`+
+    `<div class="altbox"><h3 style="margin-top:0">Before you buy</h3><ul class="rl"><li>Frontline and deskless roles are out of this prototype's scope. Put them on a lighter plan, not the standard.</li><li>Add-on paths (Entra ID P1 add-on, Defender or Purview Suite) are directional here. Confirm current pricing and composition.</li></ul></div>`+
+    PRIORITY_NOTE+
+    `<div class="path"><b>Path:</b> mixed-estate validate → ${moves.length} group${moves.length===1?'':'s'} resolved</div>`+
+    `<div class="nav"><button class="link" id="rbk">← Back</button></div>`;
+  card.innerHTML=html;
+  document.getElementById('rbk').onclick=()=>{ if(S._queue.length){ S._qi=S._queue.length-1; nextResolve(); } else renderMixedValidate(); };
+  wireAccordions();
+  window.scrollTo(0,0);
+}
+
+/* ---- transition: consolidate ---- */
+function scrConsolidate(){
+  ask("Across everyone, do you need to enforce security and manage devices?",
+    "Consolidation converges the mixed set onto a standard. Frontline/deskless roles are out of this prototype's scope — flag them separately.",
+    [
+      {label:"Yes — for the main workforce", crumb:"Security: Yes", go:()=>{S.needsSecurity=true; go(scrConsolidateE5);}},
+      {label:"No — just Office, mail, files", crumb:"Security: No", go:()=>{S.needsSecurity=false; S.needsDesktop=true; renderResult(resolve(S));}},
+    ], '',
+    complianceCheck('ca')+whyBlock("Consolidation converges your mixed licenses onto one standard for the main workforce. First we set the security bar for that group — it decides whether the standard is Business Premium or a lower bundle. Roles like frontline staff may warrant a different plan and should be split out.",
+      [T_CA,T_INTUNE,T_DFB]));
+}
+function scrConsolidateE5(){
+  askMulti("Does the main workforce need any of these advanced capabilities?","", e5Opts(),
+    ()=>renderResult(resolve(S)), H_E5, "Advanced needs",
+    complianceCheck('p2')+whyBlock("Same advanced-capability check as a fresh recommendation, applied to your main workforce — it decides whether the fleet standard is Business Premium, a Premium add-on bundle, or E5.",
+      [T_PIM,T_IDPROT,T_PURVIEW,T_TEAMSPHONE,T_PBI]));
+}
+
+/* ---------------- resolution logic ---------------- */
+const RANK={basic:1,standard:2,premium:3,e3:4,e5:5,o365:2,unsure:0};
+const NAME={basic:"Business Basic",standard:"Business Standard",premium:"Business Premium",e3:"Microsoft 365 E3",e5:"Microsoft 365 E5"};
+function currentTop(s){
+  const c=s.current.filter(v=>v!=='unsure'&&v!=='o365');
+  if(!c.length) return s.current.includes('o365')?'o365':'unsure';
+  return c.sort((a,b)=>RANK[b]-RANK[a])[0];
+}
+function e5cats(s){ return Object.keys(s.e5).filter(k=>s.e5[k]); }
+function classify(fromKey,toKey){
+  if(fromKey==null||fromKey==='new'||fromKey==='unsure'||fromKey==='o365') return 'new';
+  const f=RANK[fromKey]||0, t=RANK[toKey]||0;
+  if(toKey===fromKey) return 'same';
+  // BP<->E3 is not a clean ladder; rank would mislabel it. Force the documented direction.
+  if(fromKey==='premium'&&toKey==='e3') return 'down'; // BP→E3 is a security downgrade despite higher rank
+  if(fromKey==='e3'&&toKey==='premium') return 'up';   // E3→BP (≤300) is the security upgrade
+  return t>f?'up':'down';
+}
+
+function resolve(s){
+  if(s.segment==='gov'||s.segment==='edu'||s.segment==='nonprofit')
+    return {coming:true};
+
+  // ---------- NET-NEW ----------
+  if(s.entry==='new'){
+    if(s.scale==='gt300') return enterpriseNew(s);
+    // Business family
+    if(s.needsSecurity===false){
+      const key=s.needsDesktop?'standard':'basic';
+      const addons=[];
+      if(s.e5&&s.e5.phone) addons.push('Teams Phone');
+      if(s.e5&&s.e5.bi) addons.push('Power BI Pro');
+      const reasons=[
+        s.needsDesktop?"Installed desktop Office apps are needed → Standard over Basic.":"Browser and mobile Office is enough and no security enforcement is needed → Basic.",
+        "No Conditional Access, device management, or Defender need, so the Business Premium security layer isn't required."
+      ];
+      const title=addons.length?`${NAME[key]} + ${addons.join(' + ')}`:null;
+      const alts=addons.length?[]:["Need cloud calling or org-wide analytics later? Teams Phone and Power BI Pro are standalone add-ons on any tier."];
+      return R(key,'new',reasons,[],alts,title);
+    }
+    // security yes → premium floor, test E5
+    return businessSecure(s);
+  }
+
+  // ---------- TRANSITION ----------
+  const top=currentTop(s);
+  if(s.intent==='save') return resolveSave(s,top);
+  if(s.intent==='gain') return resolveGain(s,top);
+  if(s.intent==='validate') return resolveValidate(s,top);
+  if(s.intent==='consolidate') return resolveConsolidate(s,top);
+  return R('premium','new',["Fallback recommendation."]);
+}
+
+function R(bundleKey,fromKey,reasons,warnings,alts,titleOverride,badgeOverride){
+  return {bundle:titleOverride||NAME[bundleKey], key:bundleKey,
+    badge:badgeOverride||classify(fromKey,bundleKey),
+    reasons:reasons||[], warnings:warnings||[], alts:alts||[]};
+}
+
+/* net-new enterprise */
+function enterpriseNew(s){
+  const cats=e5cats(s);
+  if(cats.length===0){
+    return R('e3','new',
+      ["Over 300 seats → Enterprise family; no advanced (E5-tier) capabilities selected → E3 is the baseline."],
+      [E3_ADVISORY]);
+  }
+  return e5OrBridgeEnterprise(s,cats,'new');
+}
+/* net-new business, security = yes */
+function businessSecure(s){
+  const cats=e5cats(s);
+  if(cats.length===0){
+    const reasons=["Security enforcement or device management is needed → Entra ID P1 + Intune + Defender → Business Premium floor.",
+       "No E5-tier capabilities selected, so Business Premium is right-sized."];
+    let alts=[];
+    if(s.securityUnsure){
+      reasons.push("Security need was 'not sure', so we default to the secure baseline.");
+      const cheaper=s.needsDesktop?'Business Standard (desktop Office apps, no security layer)':'Business Basic (web and mobile Office, no security layer)';
+      alts=[`If you will never enforce Conditional Access, Intune, or Defender, a cheaper bundle fits: ${cheaper}.`];
+    }
+    return R('premium','new',reasons,[],alts);
+  }
+  return e5OrBridgeBusiness(s,cats,'new');
+}
+
+/* ≤300 partial-E5 resolution via BP add-on bridge */
+function e5OrBridgeBusiness(s,cats,fromKey){
+  const secSpine=cats.includes('identity')||cats.includes('threat');
+  const compliance=cats.includes('compliance');
+  const onlyAddon = !secSpine && !compliance && (cats.includes('phone')||cats.includes('bi'));
+  if(onlyAddon){
+    const items=[cats.includes('phone')?'Teams Phone':null,cats.includes('bi')?'Power BI Pro':null].filter(Boolean);
+    return R('premium',fromKey,
+      ["Security layer needed → Business Premium.",
+       `${items.join(' and ')} ${items.length>1?'are':'is'} available as standalone add-on(s) at any tier — no need to jump to E5.`],
+      [], [`Business Premium + ${items.join(' + ')} (standalone add-on).`]);
+  }
+  if(secSpine && compliance){
+    return R('e5',fromKey,
+      ["Both advanced security/identity AND advanced compliance are needed — the broad E5 layer.",
+       "At this breadth, Microsoft 365 E5 is usually simpler and cheaper than stacking every Business Premium add-on."],
+      [],
+      ["Alternative (≤300): Business Premium + Microsoft Defender Suite + Microsoft Purview Suite. Compare against E5 on price — the Purview Suite composition is a flagged bridge, not fully enumerated."],
+      "Microsoft 365 E5");
+  }
+  if(secSpine){
+    return R('premium',fromKey,
+      ["Advanced security / identity needed, but ≤300 seats → the Microsoft Defender Suite for Business Premium adds Entra ID P2, Defender for Identity, MDE P2, MDO P2, and full Defender for Cloud Apps on top of Business Premium.",
+       "Cheaper than moving the whole tenant to E5."],
+      [],
+      ["Business Premium + Microsoft Defender Suite for Business Premium (≤300 cap).","Straight to E5 if you also expect advanced compliance or plan to exceed 300 seats."],
+      "Business Premium + Defender Suite");
+  }
+  // compliance only
+  return R('premium',fromKey,
+    ["Advanced compliance needed, ≤300 seats → the Microsoft Purview Suite for Business Premium adds E5-compliance-class Purview on top of Business Premium."],
+    ["Purview Suite for Business Premium composition is a known bridge, not yet line-item enumerated — treat as directional."],
+    ["Business Premium + Microsoft Purview Suite for Business Premium (≤300 cap).","E5 if you also need advanced security/identity."],
+    "Business Premium + Purview Suite");
+}
+
+/* >300 partial-E5 resolution (no BP bridge; E-tier add-ons instead) */
+function e5OrBridgeEnterprise(s,cats,fromKey){
+  const secSpine=cats.includes('identity')||cats.includes('threat');
+  const compliance=cats.includes('compliance');
+  const onlyAddon=!secSpine && !compliance && (cats.includes('phone')||cats.includes('bi'));
+  if(onlyAddon){
+    const items=[cats.includes('phone')?'Teams Phone':null,cats.includes('bi')?'Power BI Pro':null].filter(Boolean);
+    return R('e3',fromKey,
+      ["Over 300 seats → Enterprise. No advanced security/compliance selected.",
+       `${items.join(' and ')} available as standalone add-on(s) on E3.`],
+      [E3_ADVISORY],
+      [`E3 + ${items.join(' + ')} (standalone add-on).`]);
+  }
+  if(secSpine && compliance){
+    return R('e5',fromKey,
+      ["Over 300 seats with broad advanced security + compliance needs → Microsoft 365 E5 is the clean answer."],
+      [], ["Alternative: E3 + E5 Security add-on + E5 Compliance add-on (flagged bridge, not fully enumerated)."]);
+  }
+  if(secSpine){
+    return R('e5',fromKey,
+      ["Advanced security / identity needed at >300 seats. E5 delivers MDE P2, MDO P2, Defender for Identity, Entra ID P2 cleanly."],
+      [], ["Alternative: E3 + E5 Security add-on (flagged bridge) if you want to keep an E3 base."]);
+  }
+  return R('e5',fromKey,
+    ["Advanced compliance needed at >300 seats → Microsoft 365 E5 (Purview E5 suite)."],
+    [], ["Alternative: E3 + E5 Compliance add-on (flagged bridge)."]);
+}
+
+/* transition: SAVE */
+function resolveSave(s,top){
+  if(top==='e5'){
+    if(s.usesTop) return R('e5','e5',["You use E5-only capabilities → E5 is right-sized. No safe cheaper option keeps them."],[],[],null,'same');
+    // not using E5 features → step down
+    if(s.scale==='gt300'){
+      return R('e3','e5',
+        ["E5 features aren't in use and you're over 300 seats → step down to E3."],
+        ["Downgrade losses: advanced compliance (Purview), PIM / Identity Protection, Teams Phone, Power BI Pro.",
+         E3_ADVISORY],
+        ["E3 + E5 Security add-on if you want to keep endpoint/email protection."]);
+    }
+    return R('premium','e5',
+      ["E5 features aren't in use and you're ≤300 seats → Business Premium is far cheaper and still carries Conditional Access, Intune, and Defender for Business."],
+      ["Downgrade losses (Enterprise→Business): Windows Enterprise edition → Windows Business; Exchange/SharePoint Plan 2 headroom (100 GB mailbox, 5 TB site) → Plan 1 tiers; advanced compliance, PIM, Teams Phone, Power BI Pro all drop.",
+       "Endpoint/email actually improve vs E3 path (Defender for Business + MDO P1)."],
+      ["Add the Microsoft Defender Suite for Business Premium if you want to keep any E5-class security."]);
+  }
+  if(top==='premium'){
+    if(s.usesTop) return R('premium','premium',["You rely on Conditional Access / Intune / Defender → Business Premium is right-sized. No safe cheaper option keeps your controls."],[],[],null,'same');
+    const key=s.needsDesktop?'standard':'basic';
+    return R(key,'premium',
+      [`Security layer isn't in use → step down to ${NAME[key]}.`],
+      ["Downgrade losses: Conditional Access + enforced MFA (Entra ID P1), Intune device management, Defender for Business (endpoint), Defender for Office 365 P1 (Safe Links/Attachments), AIP P1 labeling/DLP, Exchange archiving.",
+       "This removes your ability to enforce sign-in and device policy. Confirm that's acceptable before downgrading."]);
+  }
+  if(top==='e3'){
+    if(s.scale==='le300'){
+      return R('premium','e3',
+        ["Under 300 seats → Business Premium costs less than E3 and is a security upgrade (adds Defender for Business + Defender for Office 365 P1, which E3 lacks)."],
+        ["Trade-offs moving E3→Premium: lose Windows Enterprise edition (→ Windows Business), Exchange/SharePoint Plan 2 headroom (→ Plan 1), and Apps-for-enterprise manageability (GPO). Net security improves; enterprise app/OS features step down."],
+        ["Keep E3 only if you need Windows Enterprise edition, 100 GB mailboxes, or >300-seat headroom."]);
+    }
+    return R('e3','e3',["Over 300 seats keeps you in Enterprise; E3 is already the Enterprise floor. Little to save without dropping capability."],
+      ["If you're paying for E3 features you don't use (Windows Enterprise, Plan 2 headroom), there's no cheaper Enterprise base — savings would come from add-on trimming, not the base bundle."],[],null,'same');
+  }
+  if(top==='standard'){
+    return R(s.needsDesktop===false?'basic':'standard','standard',
+      ["Business Standard is already near the floor. Drop to Basic only if desktop Office apps aren't needed."],
+      [],["Business Basic if browser/mobile Office is enough (loses installed desktop apps)."],null,
+      s.needsDesktop===false?'down':'same');
+  }
+  // basic
+  return R('basic','basic',["Business Basic is the least expensive commercial bundle — nothing safe to trim below it."],[],[],null,'same');
+}
+
+/* transition: GAIN */
+function resolveGain(s,top){
+  const g=s.gain;
+  if(g==='desktop'){
+    // basic -> standard (or already have apps)
+    if(top==='basic') return R('standard','basic',["Adding installed desktop Office apps → Business Standard."]);
+    return R(top==='unsure'?'standard':top, top==='unsure'?'new':top,["You already have desktop apps at "+ (NAME[top]||'your tier')+"."],[],[],null,'same');
+  }
+  if(g==='security'){
+    if(top==='basic'||top==='standard'||top==='o365'||top==='unsure')
+      return R('premium', top==='unsure'?'new':top,
+        ["Adding security enforcement (Conditional Access, Intune, Defender, email protection) → Business Premium is the floor (adds Entra ID P1 + Intune Plan 1 + Defender for Business + Defender for Office 365 P1)."]);
+    return R(top,top,["You already have the security layer at "+(NAME[top]||'your tier')+"."],[],[],null,'same');
+  }
+  if(g==='advsec'){
+    // the dangerous jump if coming from premium
+    if(top==='premium'){
+      return R('e5','premium',
+        ["Advanced security & identity from Business Premium → the clean upgrade is E5 (MDE P2, MDO P2, Defender for Identity, Entra ID P2).",
+         "≤300 seats? The Microsoft Defender Suite for Business Premium delivers the same spine at lower cost."],
+        ["Do NOT move to E3 for ‘more security’. E3 is a DOWNGRADE here — it drops Defender for Business and Defender for Office 365 P1 that Business Premium already has."],
+        ["Business Premium + Microsoft Defender Suite for Business Premium (≤300).","Microsoft 365 E5 (any size)."]);
+    }
+    if(top==='e3'){
+      return R('e5','e3',
+        ["Advanced security from E3 → E5 (MDE P1→P2, adds MDO P2 + Defender for Identity + Entra ID P2). E3 currently has no Defender for Office 365 at all."],
+        [],["E3 + E5 Security add-on (flagged bridge) to keep an E3 base."]);
+    }
+    if(top==='e5') return R('e5','e5',["You already hold the advanced security layer in E5."],[],[],null,'same');
+    return R('premium', top==='unsure'?'new':top,["First establish the security baseline (Business Premium), then layer the Defender Suite for advanced security."]);
+  }
+  if(g==='compliance'){
+    if(top==='premium') return R('e5','premium',
+      ["Advanced compliance from Business Premium → E5, or (≤300) the Microsoft Purview Suite for Business Premium."],
+      ["Purview Suite for Business Premium is a flagged bridge, not fully enumerated."],
+      ["Business Premium + Microsoft Purview Suite (≤300).","Microsoft 365 E5."]);
+    if(top==='e3') return R('e5','e3',
+      ["Advanced compliance from E3 → E5 (Purview E5 suite; E3 carries only IP Standard)."],
+      [],["E3 + E5 Compliance add-on (flagged bridge)."]);
+    if(top==='e5') return R('e5','e5',["Advanced compliance is already in E5."],[],[],null,'same');
+    return R('e5', 'new',["Advanced compliance lands at E5 (or Business Premium + Purview Suite if ≤300 and you also want the Premium base)."]);
+  }
+  if(g==='addon'){
+    return R(top==='unsure'?'premium':top, top==='unsure'?'new':top,
+      ["Teams Phone and Power BI Pro are standalone add-ons available at any tier — no bundle change needed."],
+      [],["Keep "+(NAME[top]||'your current bundle')+" and add Teams Phone and/or Power BI Pro."],null,'same');
+  }
+  if(g==='seats'){
+    if(top==='premium') return R('e5','premium',
+      ["Growing past 300 seats forces the Enterprise family. To keep equivalent security when leaving Business Premium, the target is E5 (clean upgrade)."],
+      ["Plain E3 is a security DOWNGRADE from Business Premium (loses Defender for Business + Defender for Office 365 P1). Don't move BP→E3 just for seat headroom."],
+      ["Microsoft 365 E5.","E3 + E5 Security add-on if you must keep an E3 base (flagged bridge)."]);
+    if(top==='basic'||top==='standard') return R('e3', top,
+      ["Growing past 300 seats forces Enterprise. Without advanced security needs, E3 is the baseline."],
+      [E3_ADVISORY]);
+    return R(top==='unsure'?'e3':top, top==='unsure'?'new':top,["Over 300 seats keeps you in Enterprise (E3/E5)."],[],[],null,'same');
+  }
+  return R('premium','new',["Recommendation."]);
+}
+
+/* transition: VALIDATE */
+function resolveValidate(s,top){
+  const cats=e5cats(s);
+  if(top==='premium'){
+    if(cats.length===0) return R('premium','premium',["No E5-tier needs → Business Premium is right-sized."],[],[],null,'same');
+    return withValidateBadge(e5OrBridgeBusiness(s,cats,'premium'),'premium');
+  }
+  if(top==='e3'){
+    // gaps: E3 lacks MDO; threat/compliance/identity push to E5. Seat count decides if BP is on the table.
+    if(cats.length===0){
+      if(s.scale==='le300') return R('premium','e3',
+        ["No advanced needs surfaced and ≤300 seats → Business Premium is cheaper than E3 and a security upgrade (adds Defender for Business + Defender for Office 365 P1, which E3 lacks)."],
+        ["Trade-offs E3→Premium: lose Windows Enterprise edition (→ Windows Business), Exchange/SharePoint Plan 2 headroom (→ Plan 1), and Apps-for-enterprise GPO management. Net security improves.",
+         "E3 has no Defender for Office 365. If email phishing/malware is a concern, that gap exists today regardless."],
+        ["Keep E3 only if you need Windows Enterprise edition, 100 GB mailboxes, or >300-seat headroom."]);
+      return R('e3','e3',["No advanced needs surfaced and >300 seats → E3 is right-sized (Business Premium unavailable above 300)."],
+        [E3_ADVISORY],[],null,'same');
+    }
+    return withValidateBadge((s.scale==='le300'?e5OrBridgeBusiness:e5OrBridgeEnterprise)(s,cats,'e3'),'e3');
+  }
+  if(top==='e5'){
+    const tgt=s.scale==='gt300'?'E3':'Business Premium';
+    if(cats.length===0) return R('e5','e5',["You're on E5 but flagged no E5-tier needs → likely over-licensed."],
+      [`If nothing here is used, you're paying for the full E5 layer without benefit. Consider ${tgt} — see the ‘save money’ path.`],
+      ["Re-run with intent ‘Save money’ to size the step-down."],null,'down');
+    // uses some
+    const broad = (cats.includes('identity')||cats.includes('threat')) && cats.includes('compliance');
+    if(broad) return R('e5','e5',["You use the broad E5 security + compliance layer → E5 is right-sized."],[],[],null,'same');
+    return R('e5','e5',["You use part of the E5 layer. E5 is defensible; a smaller base plus targeted add-ons may be cheaper — confirm current pricing."],
+      [], s.scale==='gt300'?["E3 + E5 Security and/or E5 Compliance add-on (flagged bridge)."]:["≤300: Business Premium + Defender Suite and/or Purview Suite."],null,'same');
+  }
+  if(top==='basic'||top==='standard'){
+    if(s.needsSecurity){
+      return R('premium', top, ["You need security enforcement but hold "+(NAME[top])+", which has no Conditional Access / Intune / Defender → under-licensed. Move to Business Premium."]);
+    }
+    const key=s.needsDesktop?'standard':'basic';
+    if(key===top) return R(top,top,["Your needs match your tier → right-sized."],[],[],null,'same');
+    return R(key,top,[key==='standard'?"You need desktop apps → Business Standard.":"Browser Office is enough → Basic would suffice."]);
+  }
+  return R('premium','new',["Establish current licensing to validate."]);
+}
+function withValidateBadge(res,fromKey){
+  // keep computed bundle/reasons but recompute badge vs current
+  res.badge=classify(fromKey,res.key);
+  if(res.key===fromKey) res.badge='same';
+  return res;
+}
+
+/* transition: CONSOLIDATE */
+function resolveConsolidate(s,top){
+  let target, reasons=[];
+  const big=s.scale==='gt300';
+  if(!s.needsSecurity){ target=big?'e3':'standard'; reasons.push(big?"Over 300 seats → Enterprise family; no policy enforcement needed → E3 as the standard (Business family unavailable >300).":"Main workforce needs Office + mail + files, no policy enforcement → Business Standard as the standard."); }
+  else {
+    const cats=e5cats(s);
+    if(cats.length===0){ target=big?'e3':'premium'; reasons.push(big?"Security enforcement needed, over 300 seats → E3 is the Enterprise floor (Business Premium unavailable >300).":"Security enforcement needed, no E5-tier needs → Business Premium as the standard."); }
+    else {
+      const bridged=(big?e5OrBridgeEnterprise:e5OrBridgeBusiness)(s,cats,'new'); target=bridged.key;
+      reasons=bridged.reasons.slice(); reasons.unshift("Consolidating the mixed estate onto one standard for the main workforce.");
+      const moves=consolidationMoves(s,bridged.bundle);
+      bridged.badge='new'; bridged.reasons=reasons;
+      bridged.warnings=(bridged.warnings||[]).concat(["Frontline / deskless roles (F-tier) are out of this prototype's scope — split them out rather than forcing onto the standard."]);
+      bridged.alts=(bridged.alts||[]).concat(moves);
+      bridged.bundle=bridged.bundle+"  (fleet standard)";
+      return bridged;
+    }
+  }
+  const res=R(target,'new',reasons,
+    ["Frontline / deskless roles (F-tier) are out of this prototype's scope — split them out rather than forcing onto the standard."],
+    consolidationMoves(s,NAME[target]));
+  res.badge='new';
+  return res;
+}
+function consolidationMoves(s,targetName){
+  const held=s.current.filter(v=>!['unsure'].includes(v));
+  if(!held.length) return [];
+  const dir={basic:'upgrade',standard:'upgrade',o365:'upgrade',premium:'lateral',e3:'lateral/step-down (but security upgrade via Defender for Business)',e5:'step-down'};
+  return ["Per-seat moves to "+targetName+": "+held.map(v=>{
+    const n=v==='o365'?'Office 365 E1/E3/E5':NAME[v]; return `${n} → ${dir[v]||'review'}`;
+  }).join('; ')+"."];
+}
+
+/* ---------------- composition matrix (sourced from research/bundles/, spine-validated) ---------------- */
+const COMPOSITION=[
+  {cat:"Office applications", svc:"Office desktop apps", basic:{s:"none",l:"—"}, standard:{s:"included",l:"Apps for business"}, premium:{s:"included",l:"Apps for business"}, e3:{s:"included",l:"Apps for enterprise"}, e5:{s:"included",l:"Apps for enterprise"}},
+  {cat:"Office applications", svc:"Office for the web", basic:{s:"partial",l:"Web + mobile only"}, standard:{s:"included",l:"Office for the web"}, premium:{s:"included",l:"Office for the web"}, e3:{s:"included",l:"Office for the web"}, e5:{s:"included",l:"Office for the web"}},
+  {cat:"Email & calendar", svc:"Exchange Online mailbox", basic:{s:"partial",l:"Plan 1 (50 GB)"}, standard:{s:"partial",l:"Plan 1 (50 GB)"}, premium:{s:"partial",l:"Plan 1 (50 GB)"}, e3:{s:"included",l:"Plan 2 (100 GB)"}, e5:{s:"included",l:"Plan 2 (100 GB)"}},
+  {cat:"Email & calendar", svc:"Exchange Online Archiving", basic:{s:"none",l:"Add-on"}, standard:{s:"none",l:"Add-on"}, premium:{s:"included",l:"Included"}, e3:{s:"included",l:"Rides on Plan 2"}, e5:{s:"included",l:"Rides on Plan 2"}},
+  {cat:"Storage & files", svc:"OneDrive", basic:{s:"included",l:"1 TB/user"}, standard:{s:"included",l:"1 TB/user"}, premium:{s:"included",l:"1 TB/user"}, e3:{s:"included",l:"5 TB headroom"}, e5:{s:"included",l:"5 TB headroom"}},
+  {cat:"Storage & files", svc:"SharePoint", basic:{s:"partial",l:"Plan 1"}, standard:{s:"partial",l:"Plan 1"}, premium:{s:"partial",l:"Plan 1"}, e3:{s:"included",l:"Plan 2"}, e5:{s:"included",l:"Plan 2"}},
+  {cat:"Meetings & Teams", svc:"Microsoft Teams", basic:{s:"included",l:"Teams"}, standard:{s:"included",l:"Teams"}, premium:{s:"included",l:"Teams"}, e3:{s:"included",l:"Teams"}, e5:{s:"included",l:"Teams"}},
+  {cat:"Meetings & Teams", svc:"Audio Conferencing", basic:{s:"none",l:"—"}, standard:{s:"none",l:"—"}, premium:{s:"none",l:"—"}, e3:{s:"none",l:"—"}, e5:{s:"included",l:"Included"}},
+  {cat:"Meetings & Teams", svc:"Teams Phone", basic:{s:"none",l:"—"}, standard:{s:"none",l:"—"}, premium:{s:"none",l:"—"}, e3:{s:"none",l:"—"}, e5:{s:"included",l:"Included"}},
+  {cat:"Identity & access", svc:"Entra ID tier", basic:{s:"partial",l:"Entra ID Free"}, standard:{s:"partial",l:"Entra ID Free"}, premium:{s:"included",l:"Entra ID P1"}, e3:{s:"included",l:"Entra ID P1"}, e5:{s:"included",l:"Entra ID P2",r:3}},
+  {cat:"Device management", svc:"Device management", basic:{s:"partial",l:"Basic Mobility & Security"}, standard:{s:"partial",l:"Basic Mobility & Security"}, premium:{s:"included",l:"Intune Plan 1"}, e3:{s:"included",l:"Intune Plan 1"}, e5:{s:"included",l:"Intune Plan 1"}},
+  {cat:"Threat protection", svc:"Endpoint protection", basic:{s:"none",l:"—"}, standard:{s:"none",l:"—"}, premium:{s:"partial",l:"Defender for Business",r:1.6}, e3:{s:"partial",l:"Defender for Endpoint P1",r:1.0}, e5:{s:"included",l:"Defender for Endpoint P2"}},
+  {cat:"Threat protection", svc:"Email/collab protection", basic:{s:"none",l:"—"}, standard:{s:"none",l:"—"}, premium:{s:"partial",l:"Defender for Office 365 P1"}, e3:{s:"none",l:"EOP baseline only"}, e5:{s:"included",l:"Defender for Office 365 P2"}},
+  {cat:"Threat protection", svc:"Defender for Identity", basic:{s:"none",l:"—"}, standard:{s:"none",l:"—"}, premium:{s:"none",l:"—"}, e3:{s:"none",l:"—"}, e5:{s:"included",l:"Included"}},
+  {cat:"Threat protection", svc:"Defender for Cloud Apps", basic:{s:"none",l:"—"}, standard:{s:"none",l:"—"}, premium:{s:"partial",l:"Cloud App Discovery"}, e3:{s:"partial",l:"Cloud App Discovery"}, e5:{s:"included",l:"Full CASB"}},
+  {cat:"Information protection & compliance", svc:"Information protection", basic:{s:"partial",l:"Azure RMS basic"}, standard:{s:"partial",l:"Azure RMS basic"}, premium:{s:"included",l:"AIP P1"}, e3:{s:"included",l:"AIP P1"}, e5:{s:"included",l:"AIP P2",r:3}},
+  {cat:"Information protection & compliance", svc:"Compliance / eDiscovery", basic:{s:"none",l:"—"}, standard:{s:"none",l:"—"}, premium:{s:"partial",l:"Purview Discovery"}, e3:{s:"partial",l:"IP Standard only"}, e5:{s:"included",l:"E5 Compliance suite"}},
+  {cat:"Analytics", svc:"Power BI Pro", basic:{s:"none",l:"—"}, standard:{s:"none",l:"—"}, premium:{s:"none",l:"—"}, e3:{s:"none",l:"Free only"}, e5:{s:"included",l:"Power BI Pro"}},
+  {cat:"Windows", svc:"Windows OS entitlement", basic:{s:"none",l:"—"}, standard:{s:"none",l:"—"}, premium:{s:"partial",l:"Windows 10/11 Business"}, e3:{s:"included",l:"Windows 10/11 Enterprise"}, e5:{s:"included",l:"Windows 10/11 Enterprise"}}
+];
+const SRANK={none:0,partial:1,included:2};
+const BASELINE={standard:'basic',premium:'standard',e5:'e3'}; // net-new: contrast vs the ladder rung below
+const BK=['basic','standard','premium','e3','e5'];
+const BNAME={basic:'Business Basic',standard:'Business Standard',premium:'Business Premium',e3:'Microsoft 365 E3',e5:'Microsoft 365 E5'};
+function isBK(k){return BK.indexOf(k)>=0;}
+function compDelta(fromK,toK){
+  const gained=[],lost=[],changed=[],cats=[]; let cur=null;
+  COMPOSITION.forEach(row=>{
+    const f=row[fromK],t=row[toK]; if(!f||!t) return;
+    const fr=('r'in f?f.r:SRANK[f.s]),tr=('r'in t?t.r:SRANK[t.s]); let dir='same';
+    if(tr>fr)dir='up'; else if(tr<fr)dir='down';
+    else if(f.l!==t.l && f.s!=='none' && t.s!=='none')dir='chg';
+    if(dir==='up')gained.push({svc:row.svc,l:t.l});
+    else if(dir==='down')lost.push({svc:row.svc,l:f.l});
+    else if(dir==='chg')changed.push({svc:row.svc,f:f.l,t:t.l});
+    if(!cur||cur.cat!==row.cat){cur={cat:row.cat,rows:[]};cats.push(cur);}
+    cur.rows.push({svc:row.svc,f:f,t:t,dir:dir});
+  });
+  return {gained,lost,changed,cats};
+}
+function ccell(st){
+  const ic=st.s==='included'?'<span class="cc cc-yes">✓</span>':st.s==='partial'?'<span class="cc cc-part">◐</span>':'<span class="cc cc-no">—</span>';
+  const lab=st.s==='none'?'':`<span class="cc-l">${st.l}</span>`;
+  return `<span class="cv">${ic}${lab}</span>`;
+}
+function catSum(rows){
+  const up=rows.some(r=>r.dir==='up'||r.dir==='chg'), dn=rows.some(r=>r.dir==='down');
+  if(up&&dn)return['as-mix','Mixed']; if(dn)return['as-down','Downgrade'];
+  if(up)return['as-up','Upgrade']; return['as-same','No change'];
+}
+function compAccordion(fromK,toK){
+  return compDelta(fromK,toK).cats.map(c=>{
+    const [sc,sl]=catSum(c.rows);
+    return `<div class="acc">`+
+      `<button class="acc-hd"><span class="an"><span class="ac">▸</span> ${c.cat}</span><span class="accsum ${sc}">${sl}</span></button>`+
+      `<div class="acc-body">`+
+        `<div class="crow h"><span>Service</span><span class="cv">${BNAME[fromK]}</span><span class="cv">${BNAME[toK]}</span></div>`+
+        c.rows.map(r=>`<div class="crow ${r.dir}"><span>${r.svc}</span>${ccell(r.f)}${ccell(r.t)}</div>`).join('')+
+      `</div></div>`;
+  }).join('');
+}
+function inclAccordion(toK){
+  const cats=[]; let cur=null;
+  COMPOSITION.forEach(row=>{const t=row[toK]; if(!t)return; if(!cur||cur.cat!==row.cat){cur={cat:row.cat,rows:[]};cats.push(cur);} cur.rows.push({svc:row.svc,t:t});});
+  return cats.map(c=>{
+    const has=c.rows.some(r=>r.t.s!=='none');
+    return `<div class="acc">`+
+      `<button class="acc-hd"><span class="an"><span class="ac">▸</span> ${c.cat}</span><span class="accsum ${has?'as-up':'as-same'}">${has?'Included':'Not included'}</span></button>`+
+      `<div class="acc-body">`+
+        c.rows.map(r=>`<div class="crow"><span>${r.svc}</span>${ccell(r.t)}<span></span></div>`).join('')+
+      `</div></div>`;
+  }).join('');
+}
+// Only the workloads whose change drives the upgrade/downgrade decision.
+// Excludes always-present or cosmetic-tier workloads (OneDrive, SharePoint, Office for the web,
+// Teams, Exchange archiving), which are not part of the rationale.
+const DRIVERS=new Set(["Office desktop apps","Endpoint protection","Email/collab protection","Defender for Identity","Defender for Cloud Apps","Entra ID tier","Device management","Compliance / eDiscovery","Information protection","Teams Phone","Power BI Pro","Audio Conferencing","Windows OS entitlement","Exchange Online mailbox"]);
+// Driver workloads that differ between fromK and toK.
+// rest = Set of workloads an add-on restores to the source level, so they are not counted as a change.
+function driverRows(fromK,toK,rest){
+  const rows=[];
+  compDelta(fromK,toK).cats.forEach(c=>c.rows.forEach(r=>{
+    if(!DRIVERS.has(r.svc)) return;
+    if(rest && rest.has(r.svc)) return;
+    if(r.dir==='same') return;
+    rows.push(r);
+  }));
+  return rows;
+}
+// Two aligned columns: today's values on the left, the recommendation's on the right.
+// Both columns list the same differing workloads, so both sides always have content.
+function compareTwoCol(fromK,toK,rest,bare){
+  if(!isBK(fromK)||!isBK(toK)) return '';
+  const rows=driverRows(fromK,toK,rest);
+  if(!rows.length) return '';
+  const left=r=>{ const v=r.f.s==='none'?'not included':r.f.l; return `<span class="chip chip-keep"><span class="cn">${r.svc}</span> <small>${v}</small></span>`; };
+  const right=r=>{ const cls=r.dir==='down'?'chip-rm':r.dir==='up'?'chip-add':'chip-chg'; const mk=r.dir==='down'?'−':r.dir==='up'?'+':'↔'; const v=r.t.s==='none'?'dropped':r.t.l; return `<span class="chip ${cls}"><span class="ci">${mk}</span> <span class="cn">${r.svc}</span> <small>${v}</small></span>`; };
+  return `<div class="rat-cols">`+
+    `<div class="rat-col">${bare?'':`<div class="cl cl-today">Today · ${BNAME[fromK]}</div>`}<div class="chips">${rows.map(left).join('')}</div></div>`+
+    `<div class="rat-col">${bare?'':`<div class="cl cl-rec">Recommended · ${BNAME[toK]}</div>`}<div class="chips">${rows.map(right).join('')}</div></div>`+
+    `</div>`;
+}
+function rationaleBlock(fromK,toK){
+  if(!isBK(toK)) return '';
+  const single=!isBK(fromK);
+  const baseFrom=single?BASELINE[toK]:fromK;
+  if(!baseFrom || baseFrom===toK) return '';
+  const cols=compareTwoCol(baseFrom,toK);
+  if(!cols) return '';
+  const lead=single?`Why ${BNAME[toK]}, not ${BNAME[baseFrom]}`:`What changes: ${BNAME[baseFrom]} to ${BNAME[toK]}`;
+  return `<div class="rat"><h3>${lead}</h3>${cols}</div>`;
+}
+function wireAccordions(){ /* no-op: comparison uses native <details> */ }
+const COMP_WHY={
+  'Teams Phone':'Cloud calling. Standalone add-on at any tier.',
+  'Power BI Pro':'Org-wide analytics. Standalone add-on.',
+  'Defender Suite':'Advanced security spine: Defender P2, Defender for Identity, Entra ID P2.',
+  'Purview Suite':'Advanced compliance: E5-class Purview.',
+  'E5 Security add-on':'Advanced security spine on an E3 base.',
+  'E5 Compliance add-on':'Advanced compliance on an E3 base.',
+  'Entra ID P1 add-on':'Closes the Conditional Access compliance gap. No Intune or Defender.'
+};
+// Decision factors (why) + resulting components (what you buy) + full comparison behind a toggle.
+function rationaleV2(factors, comps, fromK, toK, rest){
+  let h='';
+  if(factors&&factors.length)
+    h+=`<div class="rr-h">Why this</div><ul class="rr">`+factors.map(f=>`<li><b>${f.t}</b>${f.w?` <span>${f.w}</span>`:''}</li>`).join('')+`</ul>`;
+  if(comps&&comps.length)
+    h+=`<div class="rr-h">What you're buying</div><ul class="rr rr-comp">`+comps.map(c=>`<li><b>${c.n}</b>${c.w?` <span>${c.w}</span>`:''}</li>`).join('')+`</ul>`;
+  if(isBK(fromK)&&isBK(toK)&&fromK!==toK){
+    const cmp=compareTwoCol(fromK,toK,rest);
+    if(cmp) h+=`<details class="cmp"><summary>See full comparison</summary><div style="margin-top:10px">${cmp}</div></details>`;
+  }
+  return h;
+}
+function parseComps(bundleStr){
+  const parts=bundleStr.split(' + ');
+  if(parts.length<2) return [];
+  return parts.map((p,i)=> i===0?{n:p,w:'Base license.'}:{n:p,w:COMP_WHY[p]||'Add-on for a capability you use.'});
+}
+
+/* ---------------- result render ---------------- */
+function renderResult(res){
+  if(res.coming){ scrComingSoon(); return; }
+  const badgeMap={up:['b-up','Upgrade'],down:['b-down','Downgrade'],same:['b-same','No change'],new:['b-new','Recommendation']};
+  const [bc,bl]=badgeMap[res.badge]||badgeMap.new;
+  let html = crumbsHTML()+
+    `<span class="badge ${bc}">${bl}</span>`+
+    `<div class="rec">${res.bundle}</div>`+
+    `<p class="recsub">Based on your answers.</p>`+
+    `<div class="sec"><h3>Why</h3><ul class="rl">${res.reasons.map(r=>`<li>${r}</li>`).join('')}</ul></div>`;
+  if(res.warnings&&res.warnings.length)
+    html+=`<div class="warnbox"><h3>Watch out</h3><ul class="rl">${res.warnings.map(w=>`<li>${w}</li>`).join('')}</ul></div>`;
+  if(res.alts&&res.alts.length)
+    html+=`<div class="altbox"><h3 style="margin-top:0">Alternatives</h3><ul class="rl">${res.alts.map(a=>`<li>${a}</li>`).join('')}</ul></div>`;
+  const rcomps=parseComps(res.bundle);
+  if(rcomps.length) html+=`<div class="sec"><h3>What you're buying</h3><ul class="rr rr-comp">`+rcomps.map(c=>`<li><b>${c.n}</b> <span>${c.w}</span></li>`).join('')+`</ul></div>`;
+  if(!/\+/.test(res.bundle)){
+    const fromK=(S.entry==='transition')?currentTop(S):BASELINE[res.key];
+    if(isBK(fromK)&&isBK(res.key)&&fromK!==res.key){
+      const cmp=compareTwoCol(fromK,res.key);
+      if(cmp) html+=`<details class="cmp"><summary>See full comparison</summary><div style="margin-top:10px">${cmp}</div></details>`;
+    }
+  }
+  html+=PRIORITY_NOTE;
+  html+=`<div class="path"><b>Path (${S.path.length} question${S.path.length===1?'':'s'}):</b> ${S.path.map(p=>p.q+' → '+p.a).join('  ·  ')||'preset'}</div>`;
+  html+=navHTML();
+  card.innerHTML=html;
+  wireBack(); wireAccordions();
+}
+
+/* ---------------- scenario presets ---------------- */
+const SCENARIOS=[
+  {name:"S1", blurb:"Net-new, 40 staff, wants security",
+   state:{segment:'commercial',entry:'new',scale:'le300',needsSecurity:true,e5:{identity:false,threat:false,compliance:false,phone:false,bi:false}},
+   path:[{q:'Segment',a:'Commercial'},{q:'Entry',a:'Net-new'},{q:'Scale',a:'≤300'},{q:'Security',a:'Yes'},{q:'Advanced needs',a:'None'}]},
+  {name:"S2", blurb:"Net-new, 12 staff, browser Office",
+   state:{segment:'commercial',entry:'new',scale:'le300',needsSecurity:false,needsDesktop:false},
+   path:[{q:'Segment',a:'Commercial'},{q:'Entry',a:'Net-new'},{q:'Scale',a:'≤300'},{q:'Security',a:'No'},{q:'Desktop',a:'Web only'}]},
+  {name:"S3", blurb:"On Business Premium, wants more security",
+   state:{segment:'commercial',entry:'transition',current:['premium'],intent:'gain',gain:'advsec'},
+   path:[{q:'Segment',a:'Commercial'},{q:'Entry',a:'Have licensing'},{q:'Current',a:'Business Premium'},{q:'Intent',a:'Gain features'},{q:'Add',a:'Adv security'}]},
+  {name:"S4", blurb:"On E5, 150 seats, cut cost, unused",
+   state:{segment:'commercial',entry:'transition',current:['e5'],intent:'save',usesTop:false,scale:'le300'},
+   path:[{q:'Segment',a:'Commercial'},{q:'Entry',a:'Have licensing'},{q:'Current',a:'E5'},{q:'Intent',a:'Save money'},{q:'Uses E5',a:'No'},{q:'Scale',a:'≤300'}]},
+  {name:"S5", blurb:"On E3, 500 seats, validating, email gap",
+   state:{segment:'commercial',entry:'transition',current:['e3'],intent:'validate',scale:'gt300',e5:{identity:false,threat:true,compliance:false,phone:false,bi:false}},
+   path:[{q:'Segment',a:'Commercial'},{q:'Entry',a:'Have licensing'},{q:'Current',a:'E3'},{q:'Intent',a:'Validate'},{q:'Need',a:'Advanced threat protection'}]},
+  {name:"S6", blurb:"Inherited mix, consolidate, security yes",
+   state:{segment:'commercial',entry:'transition',current:['basic','standard','e3'],mixed:true,intent:'consolidate',needsSecurity:true,e5:{identity:false,threat:false,compliance:false,phone:false,bi:false}},
+   path:[{q:'Segment',a:'Commercial'},{q:'Entry',a:'Have licensing'},{q:'Current',a:'Basic, Standard, E3'},{q:'Intent',a:'Consolidate'},{q:'Security',a:'Yes'},{q:'Advanced needs',a:'None'}]},
+  {name:"S7", blurb:"On Business Premium, save, but uses it",
+   state:{segment:'commercial',entry:'transition',current:['premium'],intent:'save',usesTop:true},
+   path:[{q:'Segment',a:'Commercial'},{q:'Entry',a:'Have licensing'},{q:'Current',a:'Business Premium'},{q:'Intent',a:'Save money'},{q:'Uses security',a:'Yes'}]},
+  {name:"S8", blurb:"Mixed estate (all plans), validate one-by-one",
+   state:{segment:'commercial',entry:'transition',current:['basic','standard','premium','e3','e5'],mixed:true,intent:'validate'},
+   path:[{q:'Segment',a:'Commercial'},{q:'Entry',a:'Have licensing'},{q:'Current',a:'Basic + Standard + Premium + E3 + E5'},{q:'Intent',a:'Validate'}]},
+];
+
+/* ---------------- boot ---------------- */
+reset(); hist=[scrStart]; scrStart();
+</script>
+</body>
+</html>

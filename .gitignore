@@ -1,0 +1,72 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Build output
+dist/
+build/
+.next/
+out/
+
+# Environment
+.env
+.env.local
+.env.*.local
+.dev.vars
+.dev.vars.*
+
+# Testing
+coverage/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Cache
+.cache/
+.turbo/
+.parcel-cache/
+
+# Next / deploy / misc
+.vercel
+*.pem
+*.tsbuildinfo
+next-env.d.ts
+
+# Superpowers local state
+.superpowers/
+
+# Claude Code local (per-developer) settings.
+# Shared .claude/ config (CLAUDE.md, rules/, skills/) stays tracked.
+.claude/settings.local.json
+
+# Cloudflare / task-specific
+wrangler.toml.bak
+.wrangler/
+
+# Worker dry-run bundle (CI)
+dist-worker/
+
+# Local-only review notes
+/REVIEW-FINDINGS.md
+/.claude/claude-code-review-brief.md

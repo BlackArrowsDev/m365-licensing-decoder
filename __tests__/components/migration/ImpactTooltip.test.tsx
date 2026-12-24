@@ -1,0 +1,74 @@
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { ImpactTooltip } from "@/components/migration/ImpactTooltip";
+import { ImpactTooltipCard } from "@/components/migration/ImpactTooltipCard";
+import { HOVER_REVEAL_DELAY_MS } from "@/components/migration/useHoverReveal";
+import type { RowImpactPresentation } from "@/lib/migrationRowImpact";
+
+const impact: RowImpactPresentation = {
+  kind: "breaking",
+  message: "Teams calling is not in the destination plan.",
+  linkToDisclaimer: false,
+  impactType: "user",
+  severity: "high",
+  userFacingNote: "Users lose PSTN calling.",
+  adminFacingNote: null,
+  complianceFacingNote: null,
+  isRegression: false,
+};
+
+describe("ImpactTooltip", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("should render the tooltip outside an overflow scroller so it is not clipped", async () => {
+    vi.useFakeTimers();
+    render(
+      <div data-testid="scroller" className="overflow-x-auto">
+        <ImpactTooltip impact={impact} onOpenDrawer={null}>
+          <button type="button">See impact</button>
+        </ImpactTooltip>
+      </div>,
+    );
+
+    fireEvent.mouseEnter(screen.getByText("See impact"));
+    await act(async () => {
+      vi.advanceTimersByTime(HOVER_REVEAL_DELAY_MS);
+    });
+
+    const tooltip = screen.getByRole("tooltip");
+    const scroller = screen.getByTestId("scroller");
+    expect(scroller.contains(tooltip)).toBe(false);
+    expect(document.body.contains(tooltip)).toBe(true);
+    expect(tooltip).toHaveStyle({ position: "fixed" });
+  });
+
+  it("should render severity and type tags as rectangular tiles", () => {
+    render(
+      <ImpactTooltipCard
+        impact={impact}
+        onOpenDrawer={null}
+        placement="left"
+        style={{}}
+        onShow={() => {}}
+        onHide={() => {}}
+      />,
+    );
+
+    const high = screen.getByText("High");
+    expect(high).toHaveClass(
+      "rounded-[4px]",
+      "px-2",
+      "py-0.5",
+      "text-xs",
+      "bg-warning",
+      "text-ink-on-warning",
+    );
+    expect(high).not.toHaveClass("rounded-full");
+
+    const userImpact = screen.getByText("User Impact");
+    expect(userImpact).toHaveClass("rounded-[4px]", "text-foreground", "text-xs");
+    expect(userImpact.className).not.toMatch(/text-accent|bg-accent|text-\[#|bg-\[#/);
+  });
+});

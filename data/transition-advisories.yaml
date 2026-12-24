@@ -1,0 +1,1072 @@
+# Transition callouts, risk overlays, and table cues.
+# Align copy with the validated research corpus: docs/research/research/deltas/
+# (plan/family/bundle-feature deltas) and docs/research/research/bundles/.
+# Plan IDs must match data/plans/*.yaml `id` values.
+# Copy voice: COPY-voice.md (no em dashes; no "it's X, not Y" antithesis).
+
+version: 1
+
+# Source: https://learn.microsoft.com/microsoftteams/teams-add-on-licensing/microsoft-teams-add-on-licensing#teams-phone-standard-with-frontline-worker
+frontlineEligibilityCallout: &frontlineEligibilityCallout
+  severity: critical
+  heading: "Confirm Frontline licence eligibility"
+  body: >-
+    Frontline Worker licences can only be assigned to users who meet at least
+    one of Microsoft's four eligibility conditions. The common paths are a
+    primary device with a single screen smaller than 10.9 inches, or a primary
+    work device shared with other licensed Frontline Worker users. Confirm
+    which users qualify before you plan the move. A desk-based worker on a
+    large single-user device does not qualify.
+
+# Defender for Office 365 Plan 1 is included in Microsoft 365 E3 and Office 365
+# E3 effective 2026-07-01 (validated 2026-08-03; data/changelog/2026-08-03.md).
+# Safe Links, Safe Attachments, anti-phishing, and real-time detections ship in
+# the base bundle. The remaining email gap versus E5 is Plan 2 (Threat Explorer,
+# automated investigation and response, attack simulation, advanced hunting,
+# priority account protection). The former e3DefenderLandingRule warned that E3
+# lacked MDO Plan 1; that premise is now false, so the rule is removed.
+
+transitions:
+  - from: business-basic
+    to: business-standard
+    goodFor: >-
+      Teams that need desktop Office and full installs, and can keep the same
+      security and compliance posture.
+    callouts:
+      - severity: info
+        heading: "Business Basic > Business Standard"
+        body: >-
+          Desktop Office arrives: Word, Excel, PowerPoint, Outlook, Access,
+          Publisher, with full 5+5+5 installs. Security, compliance, identity,
+          Intune, and storage stay the same.
+        bullets:
+          - Loop workspace creation (not just contribution)
+          - Clipchamp Standard, Editor premium, multilingual Microsoft 365 UI
+          - Group Policy for Windows (limited Cloud Policy for Microsoft 365 apps)
+
+  - from: business-standard
+    to: business-basic
+    goodFor: >-
+      Cost-sensitive seats that can live on web and mobile Office, with no need
+      for installed apps.
+    callouts:
+      - severity: warning
+        heading: "Business Standard > Business Basic"
+        body: >-
+          Desktop Office and full device activation go away. Basic is web and
+          mobile first. Security and compliance depth stay put. Any workflow that
+          needs installed Office breaks.
+
+  - from: business-standard
+    to: business-premium
+    goodFor: >-
+      Organizations that need Conditional Access, Intune Plan 1, and Defender on
+      Business seats without leaving the Business family.
+    callouts:
+      - severity: critical
+        heading: "Business Standard > Business Premium"
+        body: >-
+          The SMB security and management step. You get Entra ID P1 (Conditional
+          Access), Intune Plan 1, Defender for Business, Defender for Office 365
+          Plan 1, sensitivity labeling, DLP, and the Purview-style compliance
+          stack that comes with Premium.
+        bullets:
+          - Conditional Access, Intune Plan 1, and the Defender stack land together.
+          - "Licensing blocker: Conditional Access needs Entra ID P1 on every user in scope of a policy. In a mixed tenant, confirm per-seat coverage before you author policies."
+
+  - from: business-premium
+    to: business-standard
+    goodFor: >-
+      Cost cuts where you accept losing Conditional Access, Intune depth, and the
+      Defender stack.
+    callouts:
+      - severity: critical
+        heading: "Business Premium > Business Standard"
+        body: >-
+          Conditional Access, full Intune, Defender for Business, Defender for
+          Office 365 Plan 1, labeling, DLP, eDiscovery, rights management, and
+          Windows 11 Business leave with Premium. Take this step only if you
+          accept that security and governance regression.
+
+  - from: business-premium
+    to: e3
+    goodFor: >-
+      Growing past 300 seats, or needing Exchange Plan 2, larger OneDrive, and
+      Windows Enterprise, with a plan to replace Business Premium's Defender for
+      Business endpoint protection.
+    callouts:
+      - severity: critical
+        heading: "Business Premium > E3"
+        body: >-
+          You gain scale (no 300-seat cap), Exchange Plan 2 mailboxes, more
+          OneDrive, Windows Enterprise, and Intune Plan 2. Defender for Office
+          365 Plan 1 carries over, so Safe Links, Safe Attachments, and
+          anti-phishing stay in place. Endpoint protection falls from Defender
+          for Business to Defender for Endpoint Plan 1. EDR, automated
+          investigation and remediation, attack disruption, and vulnerability
+          management leave unless you add SKUs.
+        bullets:
+          - Endpoint response drops to Defender for Endpoint Plan 1. Restore EDR-class coverage with E5 (Defender for Endpoint Plan 2) or a Defender add-on.
+          - Full CASB / Defender for Cloud Apps session controls need E5 or a Defender Suite-class add-on. Base E3 does not include them.
+          - "Alternative: stay on Business Premium and add the Microsoft Defender Suite for Business Premium (Entra ID P2, Defender for Identity, Defender for Endpoint P2, Defender for Office 365 P2, Defender for Cloud Apps. ≤300 seats, same family)."
+
+  - from: e3
+    to: business-premium
+    goodFor: >-
+      Tenants at or under 300 seats that want Defender for Business endpoint
+      protection, and can accept the Business seat cap and smaller mailboxes.
+    callouts:
+      - severity: warning
+        heading: "E3 > Business Premium"
+        body: >-
+          Endpoint protection steps up from Defender for Endpoint Plan 1 to
+          Defender for Business, which adds EDR, automated investigation, and
+          vulnerability management. Defender for Office 365 Plan 1 is already on
+          E3, so Safe Links, Safe Attachments, and anti-phishing stay the same.
+          Intune steps down from Plan 2 to Plan 1, so Remote Help, Advanced
+          Analytics, and Microsoft Tunnel for MAM leave. You also hit the
+          300-seat Business cap. Primary mailbox drops from 100 GB to 50 GB, and
+          OneDrive steps down. Check mailbox, SharePoint, and OneDrive targets
+          before you move.
+
+  - from: e3
+    to: e5
+    goodFor: >-
+      Organizations that need Entra ID P2, full Defender and Purview depth, and
+      bundled Phone, Audio Conferencing, and Power BI Pro on the same seats.
+    callouts:
+      - severity: info
+        heading: "E3 > E5"
+        body: >-
+          E5 adds Entra ID P2, Defender for Endpoint P2, Defender for Office 365
+          Plan 2, Defender for Identity, full CASB, auto-labeling, eDiscovery
+          Premium, Audit Premium, Insider Risk, Communication Compliance, plus
+          bundled Teams Phone Standard, Audio Conferencing, and Power BI Pro.
+        bullets:
+          - "Per-user license floor: Purview and Entra ID P2 only cover users who hold E5. A partial upgrade leaves everyone else outside those policies. Risk-based Conditional Access and Identity Protection need Entra ID P2 on every in-scope user."
+          - "Defender for Identity needs on-premises AD with a sensor on every domain controller (v3 sensors also need Defender for Endpoint onboarded on the server). Cloud-only tenants should use Entra ID Protection instead."
+          - "Insider Risk Management is regionally gated. Its templates need an HR connector, a DLP policy, or Defender for Endpoint integration before they produce signals."
+          - "Intune Plan 2 (Remote Help, Advanced Analytics, Microsoft Tunnel for MAM, firmware over-the-air updates, specialty device management) is already on E3 via EMS E3, so it is not an E5 gain. Four endpoint and security capabilities absent from E3 arrive at E5: Endpoint Privilege Management, Microsoft Cloud PKI, Enterprise App Management, and Security Copilot. Security Copilot includes 400 SCU per month per 1,000 paid user licenses, capped at 10,000 SCU per month at no additional cost, with a monthly reset and no rollover."
+
+  - from: e5
+    to: e3
+    goodFor: >-
+      Cost reduction where advanced identity, Defender P2, and Purview Premium
+      controls are no longer required on those seats.
+    callouts:
+      - severity: critical
+        heading: "E5 > E3"
+        body: >-
+          You lose E5 Defender and Purview depth: P2 endpoints, Defender for
+          Office 365 Plan 2, Defender for Identity, full CASB, XDR. Entra ID P2
+          leaves too (PIM, Access Reviews, risk-based Conditional Access), along
+          with auto-labeling, Insider Risk, Communication Compliance, eDiscovery
+          Premium, Audit Premium, and bundled Teams Phone, Audio Conferencing,
+          and Power BI Pro.
+        bullets:
+          - "Information Barriers stop enforcing. DLP for Teams chat and Endpoint DLP stop blocking. Advanced Message Encryption (expiry, revocation, branding) reverts to baseline Message Encryption."
+          - "Audit retention drops from the 1-year E5 default (Entra, Exchange, OneDrive, SharePoint) to the 180-day Standard default."
+          - "If Customer Key is deployed, under-licensing reverts to default Microsoft service encryption on periodic license validation. Resolve that before the change."
+          - "Intune Plan 2 stays on E3 (same Remote Help, Advanced Analytics, Tunnel for MAM, FOTA, and specialty device management entitlements). What leaves are the E5-only endpoint and security capabilities: Endpoint Privilege Management, Microsoft Cloud PKI, Enterprise App Management, and Security Copilot. Standard-user elevation, Microsoft-hosted certificate issuance, catalog app auto-update, and the included Security Copilot capacity all stop. Removing them takes away capability but destroys no data."
+
+  - from: f1
+    to: f3
+    goodFor: >-
+      Frontline roles that need real Teams meetings, a kiosk mailbox, OneDrive,
+      and Intune Plan 1.
+    callouts:
+      - severity: warning
+        heading: "F1 > F3"
+        body: >-
+          Frontline users get full Teams meetings: join, host, recording, screen
+          sharing. Plus a 2 GB Exchange kiosk mailbox, OneDrive, Intune Plan 1,
+          and full Windows Enterprise (not VDI-only).
+
+  - from: f3
+    to: f1
+    goodFor: >-
+      Chat-only frontline work with no mailbox and no meeting requirements, at
+      the lowest Frontline cost.
+    callouts:
+      - severity: critical
+        heading: "F3 > F1"
+        body: >-
+          Mailbox and meaningful Teams meetings go away. Many surfaces drop to
+          read-only web and mobile apps. Intune Plan 1 depth leaves with F3. Use
+          F1 only when work can stay chat-only, with no email and no meetings.
+
+  - from: e1
+    to: e3
+    goodFor: >-
+      Information workers moving from web-only Office to desktop apps and Windows
+      Enterprise entitlements.
+    callouts:
+      - severity: warning
+        heading: "E1 > E3"
+        body: >-
+          Web-only productivity becomes full desktop Office, with Windows
+          Enterprise-class entitlements. E3 also brings Defender for Office 365
+          Plan 1, adding Safe Links, Safe Attachments, and anti-phishing on top
+          of Exchange Online Protection.
+
+  - from: e3
+    to: e1
+    goodFor: >-
+      Cost-driven moves to web-only productivity where desktop Office and higher
+      Exchange, SharePoint, and OneDrive tiers are not needed.
+    callouts:
+      - severity: critical
+        heading: "E3 > E1"
+        body: >-
+          Office 365 E1 is productivity-only on the web. Desktop Office, Windows
+          per-user value, and the higher Exchange, SharePoint, and OneDrive tiers
+          that ship with Microsoft 365 E3 all go away. A major downgrade for
+          information workers.
+
+  - from: business-basic
+    to: business-premium
+    goodFor: >-
+      Organizations jumping straight to the full Business security and management
+      baseline, including desktop Office, in one change.
+    callouts:
+      - severity: critical
+        heading: "Business Basic > Business Premium"
+        body: >-
+          Two boundaries at once. You cross Standard (desktop Office and Outlook
+          desktop) and Premium (Conditional Access, Intune Plan 1, Defender for
+          Business, Defender for Office 365 Plan 1, labeling, DLP, and the broad
+          compliance stack).
+        bullets:
+          - "Licensing blocker: Conditional Access needs Entra ID P1 on every user in scope of a policy. Confirm per-seat coverage before you author policies in a mixed tenant."
+
+  - from: business-premium
+    to: business-basic
+    goodFor: >-
+      Heavily constrained kiosk or web-only seats where desktop apps, Intune, and
+      advanced security are not required.
+    callouts:
+      - severity: critical
+        heading: "Business Premium > Business Basic"
+        body: >-
+          Desktop apps, Managed Windows, advanced security, Intune Plan 1, the
+          Defender stack, and nearly all Premium compliance tooling go away. Fits
+          only heavily constrained kiosk or web scenarios.
+
+  - from: business-standard
+    to: e3
+    goodFor: >-
+      Organizations that need Enterprise scale, Plan 2-style limits, Windows
+      Enterprise, and bundled Defender for Office 365 Plan 1 email threat
+      protection.
+    callouts:
+      - severity: critical
+        heading: "Business Standard > E3"
+        body: >-
+          You gain Enterprise scale, Exchange and SharePoint Plan 2-style limits,
+          and Windows Enterprise. E3 also brings Defender for Office 365 Plan 1
+          (Safe Links, Safe Attachments, anti-phishing) and Defender for
+          Endpoint Plan 1, neither of which ships with Business Standard.
+        bullets:
+          - "Endpoint protection is Defender for Endpoint Plan 1. EDR, automated investigation and remediation, and vulnerability management need E5 (Plan 2) or a Defender add-on. E3 does not include Business Premium's Defender for Business."
+
+  - from: business-basic
+    to: e3
+    goodFor: >-
+      Organizations leaving the Business family for Enterprise scale and desktop
+      Office in one move, with security add-ons planned explicitly.
+    callouts:
+      - severity: critical
+        heading: "Business Basic > E3"
+        body: >-
+          A large jump. Desktop Office and Enterprise limits arrive. E3 bundles
+          Defender for Office 365 Plan 1 (Safe Links, Safe Attachments,
+          anti-phishing) and Defender for Endpoint Plan 1. EDR-class endpoint
+          response still needs E5 or a Defender add-on.
+
+  - from: business-basic
+    to: e1
+    goodFor: >-
+      Organizations that need Enterprise scale without a 300-seat cap, and can
+      stay on web-only Office.
+    callouts:
+      - severity: warning
+        heading: "Business Basic > E1"
+        body: >-
+          You leave the Business family for Office 365 E1. No 300-seat cap, still
+          web-only productivity. You do not gain desktop Office, Windows
+          Enterprise, or Business Premium security.
+
+  - from: business-basic
+    to: e5
+    goodFor: >-
+      Organizations that need the full E5 security and compliance stack and
+      Enterprise scale in one move from the lightest Business plan.
+    callouts:
+      - severity: critical
+        heading: "Business Basic > E5"
+        body: >-
+          A full family and tier jump. Desktop Office, Enterprise limits, Entra
+          ID P2, Defender and Purview depth, and bundled Phone, Audio
+          Conferencing, and Power BI Pro all arrive together. Plan licensing
+          cost and change management as a major cutover.
+
+  - from: business-basic
+    to: f1
+    goodFor: >-
+      Chat-only frontline seats that do not need a mailbox or Teams meetings.
+    callouts:
+      - severity: critical
+        heading: "Business Basic > F1"
+        body: >-
+          You leave Business for Frontline F1. Mailbox and meeting depth drop to
+          chat-only Frontline. Only fits roles that never need email or hosted
+          meetings.
+      - *frontlineEligibilityCallout
+
+  - from: business-basic
+    to: f3
+    goodFor: >-
+      Frontline roles that need kiosk mail, Teams meetings, and Intune, without
+      full information-worker licensing.
+    callouts:
+      - severity: warning
+        heading: "Business Basic > F3"
+        body: >-
+          You leave Business for Frontline F3. Users gain Intune Plan 1, Entra ID
+          P1 depth, and frontline packaging sized for shared and kiosk roles. The
+          mailbox shrinks to 2 GB and this is not a full Business or E3
+          information-worker seat.
+      - *frontlineEligibilityCallout
+
+  - from: business-standard
+    to: e1
+    goodFor: >-
+      Cost-driven moves to Enterprise web-only seats when desktop Office is no
+      longer required.
+    callouts:
+      - severity: critical
+        heading: "Business Standard > E1"
+        body: >-
+          Desktop Office leaves. Office 365 E1 is web-only. You gain Enterprise
+          scale with no 300-seat cap, and lose installed Office and Business
+          Standard collaboration depth tied to desktop apps.
+
+  - from: business-standard
+    to: e5
+    goodFor: >-
+      Organizations jumping from Business Standard straight to the full E5
+      security and compliance stack at Enterprise scale.
+    callouts:
+      - severity: critical
+        heading: "Business Standard > E5"
+        body: >-
+          Enterprise scale, desktop Office, Entra ID P2, full Defender and
+          Purview depth, and bundled Phone, Audio Conferencing, and Power BI Pro
+          arrive together. You still skip Business Premium's SMB Defender bundle
+          path. Treat security and compliance enablement as a full program.
+
+  - from: business-standard
+    to: f1
+    goodFor: >-
+      Chat-only frontline seats carved out of a Business Standard population.
+    callouts:
+      - severity: critical
+        heading: "Business Standard > F1"
+        body: >-
+          Desktop Office, mailbox depth, and Teams meeting capability drop to
+          Frontline F1 chat-only. Only for roles that do not need email or
+          meetings.
+      - *frontlineEligibilityCallout
+
+  - from: business-standard
+    to: f3
+    goodFor: >-
+      Frontline roles that need meetings and a kiosk mailbox instead of a full
+      Business Standard information-worker seat.
+    callouts:
+      - severity: warning
+        heading: "Business Standard > F3"
+        body: >-
+          You leave Business Standard for Frontline F3. Expect a kiosk mailbox,
+          Teams meetings, and Intune Plan 1 sized for frontline work, not a full
+          desktop Office information-worker seat.
+      - *frontlineEligibilityCallout
+
+  - from: business-premium
+    to: e1
+    goodFor: >-
+      Cost-driven Enterprise web-only seats where Premium security and desktop
+      Office are no longer required.
+    callouts:
+      - severity: critical
+        heading: "Business Premium > E1"
+        body: >-
+          Conditional Access, Intune Plan 1, the Defender stack, desktop Office,
+          and Premium compliance tooling all leave. Office 365 E1 is web-only
+          Enterprise productivity. A major security and capability regression.
+
+  - from: business-premium
+    to: e5
+    goodFor: >-
+      Organizations past or approaching the Business seat cap that need E5
+      identity, Defender, and Purview depth on Enterprise seats.
+    callouts:
+      - severity: critical
+        heading: "Business Premium > E5"
+        body: >-
+          You leave the Business family for E5. Scale, Exchange Plan 2, Entra ID
+          P2, Defender P2-class depth, and Purview Premium arrive. Confirm every
+          in-scope user is licensed for P2 and Purview controls you keep.
+
+  - from: business-premium
+    to: f1
+    goodFor: >-
+      Chat-only frontline seats where Premium security and desktop apps are not
+      required.
+    callouts:
+      - severity: critical
+        heading: "Business Premium > F1"
+        body: >-
+          Premium security, Intune depth, desktop apps, and mailbox capability
+          drop to Frontline F1 chat-only. Only for roles that can work without
+          email, meetings, and managed-device controls.
+      - *frontlineEligibilityCallout
+
+  - from: business-premium
+    to: f3
+    goodFor: >-
+      Frontline roles that need meetings and device management without a full
+      Business Premium information-worker seat.
+    callouts:
+      - severity: critical
+        heading: "Business Premium > F3"
+        body: >-
+          You leave Business Premium for Frontline F3. Expect frontline meetings,
+          a kiosk mailbox, Intune Plan 1, and Conditional Access via Entra ID P1.
+          The Premium Defender and compliance stack do not carry over as a Business
+          Premium seat.
+      - *frontlineEligibilityCallout
+
+  - from: e1
+    to: e5
+    goodFor: >-
+      Organizations moving from web-only E1 straight to the full E5 security and
+      compliance stack.
+    callouts:
+      - severity: critical
+        heading: "E1 > E5"
+        body: >-
+          Desktop Office, Windows Enterprise entitlements, Entra ID P2, Defender
+          and Purview depth, and bundled Phone, Audio Conferencing, and Power BI
+          Pro arrive together. Advanced email threat protection comes through
+          E5's Defender for Office 365 Plan 2.
+
+  - from: e1
+    to: business-basic
+    goodFor: >-
+      Small tenants returning to Business Basic web and mobile productivity under
+      the 300-seat cap.
+    callouts:
+      - severity: warning
+        heading: "E1 > Business Basic"
+        body: >-
+          You leave Enterprise for Business Basic. Still web and mobile first,
+          now with a 300-seat cap. Confirm headcount fits Business before you
+          move.
+
+  - from: e1
+    to: business-standard
+    goodFor: >-
+      Tenants at or under 300 seats that need desktop Office inside the Business
+      family.
+    callouts:
+      - severity: warning
+        heading: "E1 > Business Standard"
+        body: >-
+          Desktop Office arrives and you enter the Business family with a
+          300-seat cap. You do not gain Business Premium security or Enterprise
+          Plan 2 limits.
+
+  - from: e1
+    to: business-premium
+    goodFor: >-
+      Tenants at or under 300 seats that need Conditional Access, Intune, and
+      Defender on Business seats.
+    callouts:
+      - severity: critical
+        heading: "E1 > Business Premium"
+        body: >-
+          Desktop Office plus the Business Premium security and management stack
+          arrive, with a 300-seat cap. Confirm headcount and per-seat Entra ID P1
+          coverage before you author Conditional Access.
+
+  - from: e1
+    to: f1
+    goodFor: >-
+      Chat-only frontline seats carved from an E1 population.
+    callouts:
+      - severity: critical
+        heading: "E1 > F1"
+        body: >-
+          Mailbox and meeting depth drop to Frontline F1 chat-only. Only for
+          roles that do not need email or hosted meetings.
+      - *frontlineEligibilityCallout
+
+  - from: e1
+    to: f3
+    goodFor: >-
+      Frontline roles that need meetings, a kiosk mailbox, and Intune instead of
+      E1 information-worker web seats.
+    callouts:
+      - severity: warning
+        heading: "E1 > F3"
+        body: >-
+          You move to Frontline F3: Teams meetings, a 2 GB kiosk mailbox,
+          OneDrive, Intune Plan 1, and Windows Enterprise for frontline work.
+      - *frontlineEligibilityCallout
+
+  - from: e3
+    to: business-basic
+    goodFor: >-
+      Heavily constrained web-only seats under 300 users where Enterprise depth
+      is no longer required.
+    callouts:
+      - severity: critical
+        heading: "E3 > Business Basic"
+        body: >-
+          Desktop Office, Windows Enterprise value, Plan 2-style limits, and
+          Enterprise scale leave. Business Basic is web and mobile first with a
+          300-seat cap. A major downgrade for information workers.
+
+  - from: e3
+    to: business-standard
+    goodFor: >-
+      Tenants at or under 300 seats that can accept Plan 1 limits and do not need
+      Enterprise-only depth.
+    callouts:
+      - severity: critical
+        heading: "E3 > Business Standard"
+        body: >-
+          You hit the 300-seat Business cap. Primary mailbox drops from 100 GB to
+          50 GB, and OneDrive and SharePoint step down from Plan 2-style limits.
+          Desktop Office remains. Confirm mailbox and storage targets before you
+          move.
+
+  - from: e3
+    to: f1
+    goodFor: >-
+      Chat-only frontline seats carved from an E3 population.
+    callouts:
+      - severity: critical
+        heading: "E3 > F1"
+        body: >-
+          Desktop Office, mailbox depth, meetings, and Intune Plan 1 depth drop
+          to Frontline F1 chat-only. Only for roles that can work without email
+          and meetings.
+      - *frontlineEligibilityCallout
+
+  - from: e3
+    to: f3
+    goodFor: >-
+      Frontline roles that need meetings and a kiosk mailbox instead of a full E3
+      information-worker seat.
+    callouts:
+      - severity: warning
+        heading: "E3 > F3"
+        body: >-
+          You move to Frontline F3. Expect a kiosk mailbox, Teams meetings, and
+          Intune Plan 1 sized for frontline work, not Exchange Plan 2 or full E3
+          information-worker limits.
+      - *frontlineEligibilityCallout
+
+  - from: e5
+    to: e1
+    goodFor: >-
+      Cost-driven moves to web-only Enterprise productivity where E5 security and
+      compliance controls are no longer required.
+    callouts:
+      - severity: critical
+        heading: "E5 > E1"
+        body: >-
+          Desktop Office, Windows Enterprise value, Entra ID P2, Defender and
+          Purview depth, and bundled Phone, Audio Conferencing, and Power BI Pro
+          all leave. Office 365 E1 is web-only. A major capability regression.
+
+  - from: e5
+    to: business-basic
+    goodFor: >-
+      Heavily constrained web-only seats under 300 users after leaving E5.
+    callouts:
+      - severity: critical
+        heading: "E5 > Business Basic"
+        body: >-
+          E5 security and compliance depth, desktop Office, and Enterprise scale
+          leave. Business Basic is web and mobile first with a 300-seat cap.
+          Plan an explicit wind-down of P2 and Purview controls before cutover.
+
+  - from: e5
+    to: business-standard
+    goodFor: >-
+      Tenants at or under 300 seats that keep desktop Office but leave E5
+      security and compliance depth.
+    callouts:
+      - severity: critical
+        heading: "E5 > Business Standard"
+        body: >-
+          Entra ID P2, Defender and Purview Premium depth, and Enterprise Plan
+          2-style limits leave. You enter the Business family with a 300-seat
+          cap and Plan 1-style mailbox and storage limits. Desktop Office
+          remains.
+
+  - from: e5
+    to: business-premium
+    goodFor: >-
+      Tenants at or under 300 seats that want Business Premium's SMB Defender
+      bundle and can leave E5-only controls.
+    callouts:
+      - severity: critical
+        heading: "E5 > Business Premium"
+        body: >-
+          You leave E5 for Business Premium under a 300-seat cap. Defender for
+          Business and Defender for Office 365 Plan 1 are in the Premium bundle.
+          Entra ID P2, Defender P2-class depth, and Purview Premium controls do
+          not fully carry over. Confirm which E5-only policies you must replace.
+
+  - from: e5
+    to: f1
+    goodFor: >-
+      Chat-only frontline seats after leaving E5.
+    callouts:
+      - severity: critical
+        heading: "E5 > F1"
+        body: >-
+          E5 security and compliance depth, mailbox, and meetings drop to
+          Frontline F1 chat-only. Wind down P2 and Purview controls before
+          cutover.
+      - *frontlineEligibilityCallout
+
+  - from: e5
+    to: f3
+    goodFor: >-
+      Frontline roles that need meetings and Intune without E5 information-worker
+      licensing.
+    callouts:
+      - severity: critical
+        heading: "E5 > F3"
+        body: >-
+          You leave E5 for Frontline F3. Expect a kiosk mailbox, Teams meetings,
+          and Intune Plan 1. E5 Defender, identity, and Purview Premium depth do
+          not carry over.
+      - *frontlineEligibilityCallout
+
+  - from: f1
+    to: e3
+    goodFor: >-
+      Frontline users moving onto full Enterprise information-worker seats with
+      desktop Office and Enterprise limits.
+    callouts:
+      - severity: critical
+        heading: "F1 > E3"
+        body: >-
+          Chat-only Frontline becomes full E3 productivity: desktop Office,
+          Exchange and SharePoint Plan 2-style limits, and Windows Enterprise.
+          E3 also brings Defender for Office 365 Plan 1, adding Safe Links, Safe
+          Attachments, and anti-phishing.
+
+  - from: f1
+    to: e1
+    goodFor: >-
+      Frontline users moving to Enterprise web-only information-worker seats.
+    callouts:
+      - severity: warning
+        heading: "F1 > E1"
+        body: >-
+          You leave Frontline F1 for Office 365 E1. Still web-first, with a
+          standard information-worker mailbox path instead of chat-only
+          Frontline. No desktop Office and no Frontline-specific kiosk packaging.
+
+  - from: f1
+    to: e5
+    goodFor: >-
+      Frontline users moving onto full E5 security and compliance seats.
+    callouts:
+      - severity: critical
+        heading: "F1 > E5"
+        body: >-
+          Chat-only Frontline becomes full E5: desktop Office, Entra ID P2,
+          Defender and Purview depth, and bundled Phone, Audio Conferencing, and
+          Power BI Pro. Plan identity and compliance enablement per user.
+
+  - from: f1
+    to: business-basic
+    goodFor: >-
+      Small tenants moving chat-only frontline seats onto Business Basic under
+      the 300-seat cap.
+    callouts:
+      - severity: warning
+        heading: "F1 > Business Basic"
+        body: >-
+          You leave Frontline for Business Basic. Web and mobile productivity
+          with a standard Business mailbox path, under a 300-seat cap.
+
+  - from: f1
+    to: business-standard
+    goodFor: >-
+      Frontline users who need desktop Office inside the Business family.
+    callouts:
+      - severity: warning
+        heading: "F1 > Business Standard"
+        body: >-
+          Desktop Office arrives under the Business 300-seat cap. You leave
+          Frontline packaging for a standard Business Standard information-worker
+          seat.
+
+  - from: f1
+    to: business-premium
+    goodFor: >-
+      Frontline users who need Conditional Access, Intune, and Defender on
+      Business seats under 300 users.
+    callouts:
+      - severity: critical
+        heading: "F1 > Business Premium"
+        body: >-
+          Desktop Office plus the Business Premium security and management stack
+          arrive, with a 300-seat cap. Confirm per-seat Entra ID P1 coverage
+          before you author Conditional Access.
+
+  - from: f3
+    to: e3
+    goodFor: >-
+      Frontline users moving onto full Enterprise information-worker seats with
+      Plan 2-style limits.
+    callouts:
+      - severity: critical
+        heading: "F3 > E3"
+        body: >-
+          Frontline F3 becomes full E3 productivity and limits. E3 also brings
+          Defender for Office 365 Plan 1, adding Safe Links, Safe Attachments,
+          and anti-phishing.
+
+  - from: f3
+    to: e1
+    goodFor: >-
+      Cost-driven moves from Frontline F3 to Enterprise web-only seats.
+    callouts:
+      - severity: critical
+        heading: "F3 > E1"
+        body: >-
+          You leave Frontline F3 for Office 365 E1. Both seats stay web-only
+          with Teams meetings. Intune Plan 1 and Entra ID P1 depth leave; you
+          gain a standard 50 GB information-worker mailbox and 1 TB OneDrive.
+
+  - from: f3
+    to: e5
+    goodFor: >-
+      Frontline users moving onto full E5 security and compliance seats.
+    callouts:
+      - severity: critical
+        heading: "F3 > E5"
+        body: >-
+          Frontline F3 becomes full E5: Entra ID P2, Defender and Purview depth,
+          and bundled Phone, Audio Conferencing, and Power BI Pro on
+          information-worker seats.
+
+  - from: f3
+    to: business-basic
+    goodFor: >-
+      Cost-driven moves to Business Basic web seats under 300 users.
+    callouts:
+      - severity: critical
+        heading: "F3 > Business Basic"
+        body: >-
+          You leave Frontline for Business Basic. Intune Plan 1 and Entra ID P1
+          depth leave. Users gain a 50 GB information-worker mailbox and full
+          Teams meetings under the 300-seat Business cap.
+
+  - from: f3
+    to: business-standard
+    goodFor: >-
+      Frontline users who need desktop Office inside the Business family under
+      300 seats.
+    callouts:
+      - severity: warning
+        heading: "F3 > Business Standard"
+        body: >-
+          You leave Frontline for Business Standard. Desktop Office arrives under
+          a 300-seat cap. Frontline-specific packaging and limits do not carry
+          over as F3.
+
+  - from: f3
+    to: business-premium
+    goodFor: >-
+      Frontline users who need the Business Premium security and management
+      baseline under 300 seats.
+    callouts:
+      - severity: critical
+        heading: "F3 > Business Premium"
+        body: >-
+          Desktop Office plus the Premium Defender and compliance stack arrive,
+          with a 300-seat cap. Conditional Access and Intune Plan 1 already ride
+          on Entra ID P1 in both plans.
+
+riskOverlays:
+  - from: business-premium
+    to: e3
+    minScore: 72
+    forceLevel: high
+    # Replaces the V1 heuristic message (do not append; avoids high/low contradiction).
+    messagePrefix: >-
+      Endpoint protection falls from Defender for Business to Defender for
+      Endpoint Plan 1. Cover EDR-class response with E5 or a Defender add-on
+      before you move. Defender for Office 365 Plan 1 email protection stays.
+      High risk until that gap is closed.
+
+  - from: business-premium
+    to: business-standard
+    minScore: 68
+    elevateLowToLevel: high
+    messagePrefix: >-
+      Critical controls are removed in this downgrade. Treat as high impact
+      regardless of price.
+
+  - from: f3
+    to: f1
+    minScore: 68
+    elevateLowToLevel: high
+    messagePrefix: >-
+      Critical controls are removed in this downgrade. Treat as high impact
+      regardless of price.
+
+  - from: e5
+    to: e3
+    minScore: 65
+    elevateLowToLevel: high
+    messagePrefix: >-
+      Major security and compliance capabilities bundled only in E5 are lost.
+      Review the Defender, identity, and Purview rows before committing.
+
+breakingRowCues:
+  # ── Business Premium > E3 (regression: nominally "higher" plan loses SMB endpoint security) ──
+  # Endpoint plan row: Defender for Business > MDE Plan 1 is a validated DOWNGRADE
+  # (research: deltas/plans/defender-for-business--defender-for-endpoint-plan-1).
+  # Email/collab is now parity: E3 includes Defender for Office 365 Plan 1 as of
+  # 2026-07-01 (data/changelog/2026-08-03.md), so no MDO cue is defined here.
+  - from: business-premium
+    to: e3
+    featureId: defender-endpoint-plan
+    status: downgraded
+    rowNote: >-
+      Licensing research. Defender for Business > Defender for Endpoint Plan 1
+      is a downgrade: EDR, automated investigation & remediation, attack
+      disruption, and vulnerability management are lost on base E3.
+    impactType: admin
+    severity: critical
+    regression: true
+    adminFacingNote: >-
+      Defender for Business (included in Business Premium) carries P2-class
+      capabilities that Defender for Endpoint Plan 1 (base E3) lacks: EDR,
+      automated investigation and remediation, automatic attack disruption, core
+      vulnerability management, and the monthly security summary. Until
+      remediated, the tenant has no automated threat response for endpoint
+      events. To keep parity, move to E5 (MDE Plan 2) or stay on Business
+      Premium and add the Microsoft Defender Suite for Business Premium add-on.
+
+  # Intune note: Business Premium carries Intune Plan 1; E3 carries Intune Plan 2
+  # (Remote Help, Advanced Analytics, Tunnel for MAM, FOTA, specialty devices) as
+  # of 2026-07-01 (data/changelog/2026-07-16.md). Business Premium > E3 is an
+  # Intune GAIN, not a downgrade, so no downgrade cues are defined for intune-*
+  # rows; the composition surfaces the Plan 2 rows as gained. Conditional Access
+  # is the same Entra ID P1 component plan on both sides, so no cue.
+
+  # ── Business Premium > Business Standard (clean losses — no longer "higher") ──
+  - from: business-premium
+    to: business-standard
+    featureId: identity-conditional-access
+    status: lost
+    rowNote: >-
+      Business Standard does not include Entra ID Plan 1. Plan an explicit
+      Conditional Access wind-down before the P1 licenses lapse.
+    impactType: admin
+    severity: critical
+    adminFacingNote: >-
+      Losing Entra ID P1 does NOT auto-disable Conditional Access: existing
+      policies keep enforcing and enter a grace state where they can be viewed
+      and deleted but not updated. Plan an explicit CA wind-down before licenses
+      lapse (export policies and sign-in logs first), then migrate MFA
+      enforcement to Security Defaults or per-user MFA. Do not assume policies
+      self-disable, and do not rely on unlicensed enforcement either.
+
+  - from: business-premium
+    to: business-standard
+    featureId: defender-endpoint-plan
+    status: lost
+    rowNote: >-
+      Defender for Business is not included in Business Standard. Endpoint threat
+      protection and automated remediation are lost on downgrade.
+    impactType: admin
+    severity: high
+    adminFacingNote: >-
+      Defender for Business provides automated investigation and remediation,
+      vulnerability management, and endpoint detection and response (EDR) for up to
+      300 users. Business Standard has no equivalent. After downgrade, devices have
+      only Windows Security baseline protection. Plan a replacement endpoint security
+      solution before migrating users off Business Premium.
+
+  - from: business-premium
+    to: business-standard
+    featureId: dlp
+    status: lost
+    rowNote: >-
+      Microsoft Purview DLP is not included in Business Standard. Data loss
+      prevention policies will stop applying on downgrade.
+    impactType: mixed
+    severity: high
+    adminFacingNote: >-
+      All active DLP policies for Exchange, SharePoint, and Teams will stop applying
+      when Business Premium licenses are removed. Any sensitive data (PII, financial,
+      health) that was protected by DLP rules will be unprotected. Review regulatory
+      obligations (HIPAA, GDPR, PCI-DSS) before proceeding.
+    complianceFacingNote: >-
+      Loss of DLP may constitute a compliance gap depending on your regulatory
+      obligations. Document the change and ensure an alternative data protection
+      control is in place before cutover.
+
+  - from: business-premium
+    to: business-standard
+    featureId: intune-mdm
+    status: lost
+    rowNote: >-
+      Intune MDM is not included in Business Standard. All device management
+      policies and compliance rules will stop applying on downgrade.
+    impactType: admin
+    severity: high
+    adminFacingNote: >-
+      All Intune MDM enrollment, compliance policies, configuration profiles, and
+      Autopilot workflows are lost. Devices will no longer be managed or monitored
+      by Intune after the license is removed. Plan to unenroll or migrate devices
+      before removing Business Premium licenses to avoid losing remote wipe capability
+      on enrolled devices.
+
+  - from: business-premium
+    to: business-standard
+    featureId: litigation-hold
+    status: lost
+    rowNote: >-
+      Litigation Hold on Business Premium comes from its included Exchange Online
+      Archiving entitlement. Business Standard has neither Plan 2 nor Archiving,
+      so held mailboxes lose their hold on downgrade.
+    impactType: compliance
+    severity: high
+    complianceFacingNote: >-
+      Litigation Hold requires Exchange Online Plan 2 or Plan 1 + Exchange Online
+      Archiving. Business Premium qualifies via its included Archiving entitlement;
+      Business Standard has neither, so holds are released on downgrade. Items that
+      were preserved exclusively by the litigation hold may become eligible for
+      deletion. Consult legal counsel before proceeding if any mailboxes are under
+      legal hold.
+
+  # ── E3 > Business Standard (mailbox and compliance losses) ──
+  - from: e3
+    to: business-standard
+    featureId: mailbox-size
+    status: downgraded
+    rowNote: >-
+      Exchange Online Plan 2 (E3) provides 100 GB mailboxes; Business Standard
+      includes Exchange Online Plan 1 with 50 GB. Existing mailboxes over 50 GB
+      will be over-quota after downgrade.
+    impactType: user
+    severity: high
+    userFacingNote: >-
+      Users with mailboxes larger than 50 GB will immediately be over the new quota.
+      They will be unable to send or receive email until they reduce their mailbox
+      size below 50 GB. Notify all affected users before cutover and provide archiving
+      guidance. Users with auto-expanding archives may also lose access to content
+      in their extended archive.
+    adminFacingNote: >-
+      Run a mailbox size report before migration to identify all users over 50 GB.
+      Consider enabling Online Archive or exporting PST files for affected users.
+      Users over quota will see NDRs and send/receive failures immediately after
+      the license change takes effect.
+
+  - from: e3
+    to: business-standard
+    featureId: litigation-hold
+    status: lost
+    rowNote: >-
+      Litigation Hold requires Exchange Online Plan 2 (E3). Business Standard
+      includes Plan 1 only and does not support Litigation Hold.
+    impactType: compliance
+    severity: high
+    complianceFacingNote: >-
+      All active litigation holds will be released when Exchange Online Plan 2 is
+      replaced by Plan 1. Items held exclusively by litigation hold may become
+      purgeable. If any mailboxes are subject to legal or regulatory hold obligations,
+      consult legal counsel before proceeding with this migration.
+
+  - from: e3
+    to: business-standard
+    featureId: ediscovery
+    status: lost
+    rowNote: >-
+      eDiscovery Standard (included in E3) is not available in Business Standard.
+      Content search and legal hold tooling will be lost on downgrade.
+    impactType: compliance
+    severity: high
+    complianceFacingNote: >-
+      Microsoft Purview eDiscovery Standard provides content search, case management,
+      and legal hold capabilities. Business Standard has no equivalent. If your
+      organisation has active eDiscovery cases or legal hold obligations, these must
+      be resolved or migrated before downgrading. Export all case data from the
+      Microsoft Purview compliance portal before cutover.
+
+  # ── Business Standard > Business Basic (Office desktop apps lost) ──
+  - from: business-standard
+    to: business-basic
+    featureId: office-desktop
+    status: lost
+    rowNote: >-
+      Business Basic does not include locally installed Microsoft 365 Apps.
+      Users lose Word, Excel, PowerPoint, Outlook, and other desktop apps.
+    impactType: user
+    severity: high
+    userFacingNote: >-
+      After downgrade, users will no longer be able to install or run locally
+      installed Microsoft 365 Apps (Word, Excel, PowerPoint, Outlook, OneNote,
+      Access, Publisher). They retain access to Office for the Web (browser-based)
+      but lose full desktop functionality including offline access, advanced
+      formatting, macro support, and VBA. Users should be notified in advance
+      and given time to save any locally-held files to OneDrive or SharePoint.
+
+  - from: business-standard
+    to: business-basic
+    featureId: teams-meeting-recording
+    status: lost
+    rowNote: >-
+      Teams meeting recording is not included in Business Basic. Recordings
+      already in OneDrive / SharePoint are retained but new recordings cannot
+      be made.
+    impactType: user
+    severity: medium
+    userFacingNote: >-
+      Users will no longer be able to record Teams meetings. Existing recordings
+      stored in OneDrive for Business or SharePoint remain accessible until their
+      retention policy expires, but no new recordings can be created. Notify users
+      who regularly record meetings or training sessions before cutover.
+
+  # ── Business Standard > E1 (regression: Enterprise SKU without Basic OME) ──
+  # Exchange Online service description: Purview Message Encryption (Basic) is
+  # Yes on Business Standard and No on Office 365 E1.
+  - from: business-standard
+    to: e1
+    featureId: purview-message-encryption-basic
+    status: lost
+    rowNote: >-
+      Office 365 E1 does not include Microsoft Purview Message Encryption
+      (Basic). Business Standard does. Encrypt / Do Not Forward and encryption
+      mail flow rules stop for these mailboxes.
+    regression: true
+
+# Pairwise status overrides are intentionally empty: comparison direction must
+# derive from the plan compositions in data/plans/*.yaml, never be stored
+# per pair. Fix the composition data instead of adding entries here.
+licensingDiffSemantics: []

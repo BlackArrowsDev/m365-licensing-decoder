@@ -1,0 +1,70 @@
+addOns:
+  - id: "f5-security"
+    label: "Security"
+    name: "Microsoft Defender Suite FLW"
+    alsoKnownAs: "Microsoft 365 F5 Security Add-on"
+    pricePerUser: 8.00
+    pricePerUserAnnualBilledMonthly: 8.40
+    pricePerUserMonthlyTerm: 9.60
+    includes:
+      - "Microsoft Defender for Identity"
+      - "Microsoft Defender for Cloud Apps"
+    restores:
+      - "defender-endpoint-plan"
+      - "defender-office-plan"
+      - "defender-anti-phishing"
+      - "defender-safe-attachments"
+      - "defender-safe-links"
+      - "defender-xdr-portal"
+      - "identity-pim"
+      - "identity-entra-id-protection"
+      - "identity-access-reviews"
+      - "identity-entitlement-management"
+  - id: "f5-compliance"
+    label: "Compliance"
+    name: "Microsoft Purview Suite FLW"
+    alsoKnownAs: "Microsoft 365 F5 Compliance Add-on"
+    pricePerUser: 8.00
+    pricePerUserAnnualBilledMonthly: 8.40
+    pricePerUserMonthlyTerm: 9.60
+    includes:
+      - "Microsoft Defender for Cloud Apps"
+      - "Records Management"
+      - "Information Governance"
+      - "Audit (Premium)"
+      - "Communication Compliance"
+      - "Insider Risk Management"
+      - "Information Barriers"
+      - "Customer Lockbox"
+      - "Customer Key"
+      - "Privileged Access Management"
+      - "Premium Message Encryption"
+      - "Information Protection for Office 365 Premium"
+    caution: "Sensitivity labelling from this component does not work on an F3 base, because the Standard tier it depends on is not included."
+    restores:
+      - "archive-mailbox"
+      - "litigation-hold"
+      - "dlp"
+      - "ediscovery"
+      - "azure-info-protection"
+  - id: "teams-phone-flw"
+    label: "Teams Phone"
+    name: "Teams Phone Standard for Frontline Workers"
+    alsoKnownAs: null
+    pricePerUser: 5.00
+    pricePerUserAnnualBilledMonthly: 5.25
+    pricePerUserMonthlyTerm: 6.00
+    includes: []
+    restores:
+      - "teams-phone"
+unknownCoverage:
+  - "defender-security-exposure-mgmt"
+  - "inactive-mailboxes"
+combinedSuiteOption:
+  name: "Microsoft Defender + Purview Suite FLW"
+  alsoKnownAs: "Microsoft 365 F5 Security + Compliance Add-on"
+  pricePerUser: 13.00
+  pricePerUserAnnualBilledMonthly: 13.65
+  pricePerUserMonthlyTerm: 15.60
+  includes:
+    - "Office 365 Safe Documents"

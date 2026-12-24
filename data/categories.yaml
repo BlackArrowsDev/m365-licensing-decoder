@@ -1,0 +1,53 @@
+# Service categories — order is sortOrder ascending (single source of truth for /migrate UI).
+- id: "productivity"
+  name: "Office Applications"
+  subtitle: "Desktop and web versions of Word, Excel, PowerPoint, and more"
+  sortOrder: 1
+- id: "email"
+  name: "Email & Calendar"
+  subtitle: "Exchange Online email and calendar services"
+  sortOrder: 2
+- id: "teams"
+  name: "Microsoft Teams"
+  subtitle: "Chat, meetings, and collaboration"
+  sortOrder: 3
+- id: "storage"
+  name: "Cloud Storage (OneDrive)"
+  subtitle: "Personal cloud storage and file sync"
+  sortOrder: 4
+- id: "sharepoint"
+  name: "SharePoint"
+  subtitle: "Team sites and document management"
+  sortOrder: 5
+- id: "identity"
+  name: "Identity & Access (Entra ID)"
+  subtitle: "Azure AD / Microsoft Entra ID — identity protection and access management"
+  sortOrder: 6
+- id: "defender"
+  name: "Microsoft Defender"
+  subtitle: "Endpoint, email, identity, and cloud app threat protection"
+  sortOrder: 7
+- id: "intune"
+  name: "Microsoft Intune (Endpoint Manager)"
+  subtitle: "Cloud-based unified endpoint management for devices and apps"
+  sortOrder: 9
+- id: "windows"
+  name: "Windows Licensing"
+  subtitle: "Windows edition upgrade rights and enterprise device entitlements"
+  sortOrder: 10
+- id: "purview"
+  name: "Microsoft Purview (Compliance)"
+  subtitle: "Data governance, compliance, and information protection"
+  sortOrder: 11
+- id: "analytics"
+  name: "Analytics & BI"
+  subtitle: "Power BI and analytics tools"
+  sortOrder: 12
+- id: "automation"
+  name: "Automation & Development"
+  subtitle: "Power Platform and automation tools"
+  sortOrder: 13
+- id: "copilot"
+  name: "Microsoft Copilot"
+  subtitle: "AI-powered productivity assistant"
+  sortOrder: 14
