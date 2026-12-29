@@ -41,6 +41,12 @@ No Cloudflare account is needed for local development.
 
 Wrangler prints your URL, for example `https://microsoft-licensing-decoder.<you>.workers.dev`. Change the Worker name in [`wrangler.jsonc`](wrangler.jsonc). See the [deploy guide](docs/developer/deploy-workers.md) for custom domains and Git-connected builds.
 
+Running a public copy? Please:
+
+- Give it your own name and branding, so nobody mistakes it for this project's site. The MIT license covers the code, not the project's name.
+- Point "Report an issue" at your own repository with `NEXT_PUBLIC_REPO_URL`, and optionally add an email fallback with `NEXT_PUBLIC_REPORT_EMAIL` (see [`.env.local.example`](.env.local.example)).
+- Keep the license and copyright notice.
+
 ## Use it from your AI
 
 Point any MCP client at `https://<your-worker>/mcp` (or `http://localhost:8787/mcp` locally). For example, with Claude Code:

@@ -2,10 +2,12 @@ import { describe, it, expect } from "vitest";
 import {
   DEFAULT_REPO_URL,
   buildIssueBody,
+  buildIssueEmailUrl,
   buildIssueTitle,
   buildNewIssueUrl,
   formatReportIssueContextSummary,
   repoNameFromUrl,
+  resolveReportEmail,
   resolveRepoUrl,
   type ReportIssueDraft,
 } from "@/lib/reportIssue";
@@ -129,5 +131,40 @@ describe("repoNameFromUrl", () => {
   it("should return the repository name from a GitHub URL", () => {
     expect(repoNameFromUrl("https://github.com/acme/decoder.git/")).toBe("decoder");
     expect(repoNameFromUrl(DEFAULT_REPO_URL)).toBe("m365-licensing-decoder");
+  });
+});
+
+describe("resolveReportEmail", () => {
+  it("should return no address when none is configured", () => {
+    expect(resolveReportEmail(undefined)).toBeNull();
+    expect(resolveReportEmail("   ")).toBeNull();
+  });
+
+  it("should return a trimmed address", () => {
+    expect(resolveReportEmail("  reports@example.test ")).toBe("reports@example.test");
+  });
+
+  it("should ignore a value that is not an email address", () => {
+    expect(resolveReportEmail("not-an-email")).toBeNull();
+    expect(resolveReportEmail("a@b")).toBeNull();
+    expect(resolveReportEmail("a b@example.test")).toBeNull();
+  });
+});
+
+describe("buildIssueEmailUrl", () => {
+  it("should address a mailto link with the issue title as the subject", () => {
+    const url = buildIssueEmailUrl(comparisonDraft, "reports@example.test");
+
+    expect(url.startsWith("mailto:reports@example.test?")).toBe(true);
+    const params = new URLSearchParams(url.split("?")[1]);
+    expect(params.get("subject")).toBe(buildIssueTitle(comparisonDraft));
+    expect(params.get("body")).toBe(buildIssueBody(comparisonDraft));
+  });
+
+  it("should encode spaces as %20, not +, so mail apps show them as spaces", () => {
+    const url = buildIssueEmailUrl(comparisonDraft, "reports@example.test");
+
+    expect(url).not.toContain("+");
+    expect(url).toContain("%20");
   });
 });

@@ -22,6 +22,7 @@ function renderDialog() {
 describe("ReportIssueDialog", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   it("should require a report type and the issue, leaving the source optional", () => {
@@ -81,6 +82,64 @@ describe("ReportIssueDialog", () => {
     expect(target).toBe("_blank");
     expect(features).toContain("noopener");
     expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe("ReportIssueDialog email fallback", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  function fillForm() {
+    fireEvent.change(screen.getByLabelText(/what.?s this about/i), {
+      target: { value: "incorrect-information" },
+    });
+    fireEvent.change(screen.getByLabelText(/^the issue$/i), {
+      target: { value: "F3 includes Intune Plan 1." },
+    });
+  }
+
+  it("should offer no email option when no report address is configured", () => {
+    vi.stubEnv("NEXT_PUBLIC_REPORT_EMAIL", "");
+    renderDialog();
+
+    expect(screen.queryByRole("button", { name: /send by email/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/no github account/i)).not.toBeInTheDocument();
+  });
+
+  it("should send the same report by email when an address is configured", () => {
+    vi.stubEnv("NEXT_PUBLIC_REPORT_EMAIL", "reports@example.test");
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    const assign = vi.fn();
+    vi.spyOn(window, "location", "get").mockReturnValue({
+      ...window.location,
+      assign,
+    });
+    const { onClose } = renderDialog();
+
+    expect(screen.getByText(/no github account/i)).toBeInTheDocument();
+    fillForm();
+    fireEvent.click(screen.getByRole("button", { name: /send by email/i }));
+
+    expect(open).not.toHaveBeenCalled();
+    expect(assign).toHaveBeenCalledTimes(1);
+    const url = String(assign.mock.calls[0][0]);
+    expect(url.startsWith("mailto:reports@example.test?")).toBe(true);
+    expect(decodeURIComponent(url)).toContain("F3 includes Intune Plan 1.");
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("should still open GitHub from the main button when email is configured", () => {
+    vi.stubEnv("NEXT_PUBLIC_REPORT_EMAIL", "reports@example.test");
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    renderDialog();
+
+    fillForm();
+    fireEvent.click(screen.getByRole("button", { name: /continue on github/i }));
+
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(String(open.mock.calls[0][0])).toContain("/issues/new?");
   });
 });
 

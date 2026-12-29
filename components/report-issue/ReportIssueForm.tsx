@@ -4,9 +4,12 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/Button";
 import { useReportIssuePageContext } from "@/components/report-issue/ReportIssuePageContext";
 import {
+  buildIssueEmailUrl,
   buildNewIssueUrl,
   formatReportIssueContextSummary,
+  resolveReportEmail,
   resolveRepoUrl,
+  type ReportIssueDraft,
 } from "@/lib/reportIssue";
 import {
   REPORT_ISSUE_TYPES,
@@ -26,6 +29,8 @@ export function ReportIssueForm({ onClose }: { onClose: () => void }) {
   const [type, setType] = useState<ReportIssueType | "">("");
   const [issue, setIssue] = useState("");
   const [sourceUrl, setSourceUrl] = useState("");
+  const sendByEmailRef = useRef(false);
+  const reportEmail = resolveReportEmail(process.env.NEXT_PUBLIC_REPORT_EMAIL);
 
   useEffect(() => {
     typeRef.current?.focus();
@@ -34,11 +39,12 @@ export function ReportIssueForm({ onClose }: { onClose: () => void }) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!type) return;
-    const url = buildNewIssueUrl(
-      { type, issue, sourceUrl, context: pageContext },
-      REPO_URL,
-    );
-    window.open(url, "_blank", "noopener,noreferrer");
+    const draft: ReportIssueDraft = { type, issue, sourceUrl, context: pageContext };
+    if (sendByEmailRef.current && reportEmail) {
+      window.location.assign(buildIssueEmailUrl(draft, reportEmail));
+    } else {
+      window.open(buildNewIssueUrl(draft, REPO_URL), "_blank", "noopener,noreferrer");
+    }
     onClose();
   }
 
@@ -94,11 +100,27 @@ export function ReportIssueForm({ onClose }: { onClose: () => void }) {
         </p>
       ) : null}
       <div className="flex flex-col gap-2">
-        <Button type="submit">Continue on GitHub</Button>
+        <Button type="submit" onClick={() => { sendByEmailRef.current = false; }}>
+          Continue on GitHub
+        </Button>
         <Button variant="secondary" onClick={onClose}>
           Cancel
         </Button>
       </div>
+      {reportEmail ? (
+        <p className="text-center text-sm text-muted-foreground">
+          No GitHub account?{" "}
+          <Button
+            type="submit"
+            variant="text"
+            fullWidth={false}
+            className="min-h-0 p-0 align-baseline"
+            onClick={() => { sendByEmailRef.current = true; }}
+          >
+            Send by email
+          </Button>
+        </p>
+      ) : null}
     </form>
   );
 }

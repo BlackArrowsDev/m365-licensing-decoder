@@ -1,0 +1,51 @@
+name: Wrong license information
+description: A plan, feature, limit or price in the decoder doesn't match Microsoft's documentation.
+title: "[Incorrect information] "
+labels: ["incorrect-information"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep the licensing data accurate. A link to Microsoft's own documentation lets us fix it fast.
+  - type: input
+    id: plan
+    attributes:
+      label: Plan or plans
+      description: Which plan or plans are affected?
+      placeholder: Microsoft 365 F3
+    validations:
+      required: true
+  - type: input
+    id: feature
+    attributes:
+      label: Feature, limit or price
+      placeholder: Intune Plan 1
+    validations:
+      required: true
+  - type: textarea
+    id: shown
+    attributes:
+      label: What the decoder shows
+      placeholder: Says Intune is not included.
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What is correct
+      placeholder: F3 includes Intune Plan 1.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Microsoft source
+      description: A link to Microsoft documentation (Learn, the service description or the licensing guide) that supports the correction.
+      placeholder: https://learn.microsoft.com/...
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page in the decoder (optional)
+      placeholder: https://.../migrate/e3/f3

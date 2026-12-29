@@ -65,6 +65,24 @@ export function buildIssueBody(draft: ReportIssueDraft): string {
   ].join("\n");
 }
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Optional address for reporters without a GitHub account
+ * (`NEXT_PUBLIC_REPORT_EMAIL`). Unset or invalid means no email option.
+ */
+export function resolveReportEmail(configured: string | undefined): string | null {
+  const value = configured?.trim() ?? "";
+  return EMAIL_PATTERN.test(value) ? value : null;
+}
+
+/** `mailto:` link carrying the same title and body as the GitHub issue. */
+export function buildIssueEmailUrl(draft: ReportIssueDraft, email: string): string {
+  const subject = encodeURIComponent(buildIssueTitle(draft));
+  const body = encodeURIComponent(buildIssueBody(draft));
+  return `mailto:${email}?subject=${subject}&body=${body}`;
+}
+
 /** Prefilled "new issue" URL on GitHub for the draft. */
 export function buildNewIssueUrl(draft: ReportIssueDraft, repoUrl: string): string {
   const params = new URLSearchParams({
