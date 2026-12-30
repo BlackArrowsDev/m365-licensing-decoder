@@ -65,12 +65,15 @@ describe("getPlan", () => {
   });
 
   it("should name the known plan ids when the plan is unknown", () => {
-    expect(() => getPlan(catalog, "e7")).toThrow(CatalogQueryError);
-    expect(() => getPlan(catalog, "e7")).toThrow(/business-basic/);
+    const message = catalogQueryError(() => getPlan(catalog, "e7")).message;
+    expect(message).toMatch(/business-basic/);
+    expect(message).not.toContain("e7");
   });
 
   it("should reject an unknown category", () => {
-    expect(() => getPlan(catalog, "e3", "not-a-category")).toThrow(CatalogQueryError);
+    const message = catalogQueryError(() => getPlan(catalog, "e3", "not-a-category")).message;
+    expect(message).toMatch(/Known categories/);
+    expect(message).not.toContain("not-a-category");
   });
 });
 
@@ -116,3 +119,13 @@ describe("catalogInfo", () => {
     expect(info.plans).toHaveLength(catalog.plans.length);
   });
 });
+
+function catalogQueryError(run: () => unknown): CatalogQueryError {
+  try {
+    run();
+  } catch (error) {
+    if (error instanceof CatalogQueryError) return error;
+    throw error;
+  }
+  throw new Error("Expected a CatalogQueryError.");
+}

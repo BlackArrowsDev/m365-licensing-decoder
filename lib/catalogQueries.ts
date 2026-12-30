@@ -73,7 +73,7 @@ export function requirePlan(catalog: Catalog, planId: string): Plan {
   const plan = catalog.plans.find((p) => p.id === planId.trim().toLowerCase());
   if (plan) return plan;
   const known = catalog.plans.map((p) => p.id).join(", ");
-  throw new CatalogQueryError(`Unknown plan "${planId}". Known plan ids: ${known}.`);
+  throw new CatalogQueryError(`Unknown plan. Known plan ids: ${known}.`);
 }
 
 export function getPlan(
@@ -84,7 +84,7 @@ export function getPlan(
   const plan = requirePlan(catalog, planId);
   if (category && !catalog.categories.some((c) => c.id === category)) {
     const known = catalog.categories.map((c) => c.id).join(", ");
-    throw new CatalogQueryError(`Unknown category "${category}". Known categories: ${known}.`);
+    throw new CatalogQueryError(`Unknown category. Known categories: ${known}.`);
   }
   const features = plan.features
     .filter((f) => !category || f.category === category)
