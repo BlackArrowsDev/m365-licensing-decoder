@@ -64,5 +64,8 @@ npm run preview        # next build && wrangler dev → http://localhost:8787
 | Variable | Where | Purpose |
 |----------|-------|---------|
 | `NEXT_PUBLIC_REPO_URL` | Build environment | Repository that **Report an issue** opens; defaults to the upstream repo |
+| `NEXT_PUBLIC_REPORT_EMAIL` | Build environment | Optional. Adds "Send by email" to the report dialog; unset means no email option |
+
+Locally these go in `.env.local`. If Cloudflare builds on push, set them under the Worker's **Settings → Build → Build variables and secrets** instead, because `.env.local` is not committed.
 
 There are no runtime secrets.
