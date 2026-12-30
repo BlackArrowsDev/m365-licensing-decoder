@@ -23,6 +23,15 @@ Replace `https://<your-worker>` below with your deployed URL (`npm run deploy` p
 
 The server sends instructions telling the model to quote the catalog date and to recommend confirming terms with Microsoft before purchase.
 
+### Limits
+
+The endpoint is public, so it caps what a caller can send:
+
+- Request bodies over 64 KiB get `413 Request body too large.` before the MCP server reads them, even when `Content-Length` is missing or wrong.
+- Plan and category ids are capped at 64 characters and search queries at 256. The tool schemas publish these as `maxLength`.
+
+Error messages list the valid ids but don't repeat the caller's input.
+
 ## Client setup
 
 ### Claude Code
@@ -118,7 +127,7 @@ curl -s https://<your-worker>/mcp \
 | `GET /api/compare?from=e5&to=e3&includeUnchanged=true` | Same as `compare_plans` |
 | `GET /api/features?q=autopilot` | Same as `search_features` |
 
-Errors come back as `400 {"error": "..."}` with the valid ids listed. Responses allow any origin (CORS `*`) and are cacheable for five minutes.
+Errors come back as `400 {"error": "..."}` with the valid ids listed. The same length caps as MCP apply: 64 characters for ids, 256 for `q`. Responses allow any origin (CORS `*`) and are cacheable for five minutes.
 
 ## Example prompts
 

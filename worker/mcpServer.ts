@@ -2,17 +2,23 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { Catalog } from "../lib/catalog";
 import { comparePlans } from "../lib/catalogComparison";
-import { catalogInfo, getPlan, listPlans, searchFeatures } from "../lib/catalogQueries";
+import {
+  MAX_IDENTIFIER_LENGTH,
+  MAX_SEARCH_QUERY_LENGTH,
+  catalogInfo,
+  getPlan,
+  listPlans,
+  searchFeatures,
+} from "../lib/catalogQueries";
 
 export const MCP_SERVER_NAME = "microsoft-licensing-decoder";
 export const MCP_SERVER_VERSION = "0.1.0";
-export const MAX_MCP_IDENTIFIER_LENGTH = 64;
-export const MAX_MCP_SEARCH_QUERY_LENGTH = 256;
 
 const READ_ONLY = { readOnlyHint: true, openWorldHint: false } as const;
-const PLAN_ID = z.string().max(MAX_MCP_IDENTIFIER_LENGTH, "Plan id is too long.");
-const CATEGORY_ID = z.string().max(MAX_MCP_IDENTIFIER_LENGTH, "Category id is too long.");
-const SEARCH_QUERY = z.string().max(MAX_MCP_SEARCH_QUERY_LENGTH, "Search query is too long.");
+// Published as maxLength so clients see the limits; lib/catalogQueries enforces them too.
+const PLAN_ID = z.string().max(MAX_IDENTIFIER_LENGTH, "Plan id is too long.");
+const CATEGORY_ID = z.string().max(MAX_IDENTIFIER_LENGTH, "Category id is too long.");
+const SEARCH_QUERY = z.string().max(MAX_SEARCH_QUERY_LENGTH, "Search query is too long.");
 
 const INSTRUCTIONS = [
   "Answers Microsoft 365 licensing questions from a curated, versioned catalog",

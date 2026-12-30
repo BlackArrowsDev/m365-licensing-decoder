@@ -2,11 +2,9 @@
 import { describe, it, expect } from "vitest";
 import { parseCatalog } from "@/lib/catalog";
 import { loadCatalogSources } from "@/lib/plans";
-import { handleMcpRequest, MAX_MCP_REQUEST_BYTES } from "@/worker/mcpHandler";
-import {
-  MAX_MCP_IDENTIFIER_LENGTH,
-  MAX_MCP_SEARCH_QUERY_LENGTH,
-} from "@/worker/mcpServer";
+import { MAX_IDENTIFIER_LENGTH, MAX_SEARCH_QUERY_LENGTH } from "@/lib/catalogQueries";
+import { MAX_MCP_REQUEST_BYTES } from "@/worker/boundedRequest";
+import { handleMcpRequest } from "@/worker/mcpHandler";
 
 const catalog = parseCatalog(loadCatalogSources());
 
@@ -67,19 +65,19 @@ describe("handleMcpRequest", () => {
     ) as Record<string, ToolDescription>;
 
     expect(tools.get_plan.inputSchema.properties.plan_id.maxLength).toBe(
-      MAX_MCP_IDENTIFIER_LENGTH,
+      MAX_IDENTIFIER_LENGTH,
     );
     expect(tools.get_plan.inputSchema.properties.category.maxLength).toBe(
-      MAX_MCP_IDENTIFIER_LENGTH,
+      MAX_IDENTIFIER_LENGTH,
     );
     expect(tools.compare_plans.inputSchema.properties.from_plan_id.maxLength).toBe(
-      MAX_MCP_IDENTIFIER_LENGTH,
+      MAX_IDENTIFIER_LENGTH,
     );
     expect(tools.compare_plans.inputSchema.properties.to_plan_id.maxLength).toBe(
-      MAX_MCP_IDENTIFIER_LENGTH,
+      MAX_IDENTIFIER_LENGTH,
     );
     expect(tools.search_features.inputSchema.properties.query.maxLength).toBe(
-      MAX_MCP_SEARCH_QUERY_LENGTH,
+      MAX_SEARCH_QUERY_LENGTH,
     );
   });
 
@@ -104,7 +102,7 @@ describe("handleMcpRequest", () => {
   });
 
   it("should reject an overlong argument without reflecting it", async () => {
-    const planId = "x".repeat(MAX_MCP_IDENTIFIER_LENGTH + 1);
+    const planId = "x".repeat(MAX_IDENTIFIER_LENGTH + 1);
     const { body } = await rpc("tools/call", {
       name: "get_plan",
       arguments: { plan_id: planId },

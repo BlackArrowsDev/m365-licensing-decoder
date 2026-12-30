@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import { parseCatalog } from "@/lib/catalog";
 import {
   CatalogQueryError,
+  MAX_IDENTIFIER_LENGTH,
+  MAX_SEARCH_QUERY_LENGTH,
   catalogInfo,
   getPlan,
   listPlans,
@@ -75,6 +77,18 @@ describe("getPlan", () => {
     expect(message).toMatch(/Known categories/);
     expect(message).not.toContain("not-a-category");
   });
+
+  it("should reject an overlong plan id without echoing it", () => {
+    const planId = "e".repeat(MAX_IDENTIFIER_LENGTH + 1);
+    const message = catalogQueryError(() => getPlan(catalog, planId)).message;
+    expect(message).toMatch(/at most 64 characters/);
+    expect(message).not.toContain(planId);
+  });
+
+  it("should reject an overlong category", () => {
+    const category = "c".repeat(MAX_IDENTIFIER_LENGTH + 1);
+    expect(() => getPlan(catalog, "e3", category)).toThrow(/at most 64 characters/);
+  });
 });
 
 describe("searchFeatures", () => {
@@ -108,6 +122,11 @@ describe("searchFeatures", () => {
 
   it("should reject an empty query", () => {
     expect(() => searchFeatures(catalog, "  ")).toThrow(CatalogQueryError);
+  });
+
+  it("should reject an overlong query", () => {
+    const query = "a".repeat(MAX_SEARCH_QUERY_LENGTH + 1);
+    expect(() => searchFeatures(catalog, query)).toThrow(/at most 256 characters/);
   });
 });
 
