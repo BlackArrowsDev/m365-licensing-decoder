@@ -13,12 +13,21 @@ import { DEFAULT_THEME_FONTS_MODULE, renderThemeFontsModule, type GoogleFontCata
 import { DesignMdError, parseDesignMd } from "../lib/designMd";
 import { buildTheme } from "../lib/designTheme";
 import { DEFAULT_THEME_CSS, renderThemeCss } from "../lib/designThemeCss";
+import { terminalSafeText } from "../lib/terminalText";
 
 const DEFAULT_OUT = path.join(process.cwd(), "app", "theme.css");
 const FONT_CATALOG = path.resolve(
   __dirname, "..", "node_modules", "next", "dist", "compiled", "@next", "font", "dist", "google", "font-data.json",
 );
 const USAGE = "Usage: npm run theme -- <path to DESIGN.md or its folder> | --reset  [--out <file>]";
+
+function writeTerminalLine(message: string) {
+  console.log(terminalSafeText(message));
+}
+
+function writeTerminalError(message: string) {
+  console.error(terminalSafeText(message));
+}
 
 function parseArgs(argv: string[]) {
   const outIndex = argv.indexOf("--out");
@@ -46,7 +55,7 @@ function fontsModulePath(cssOut: string): string {
 
 function loadFontCatalog(): GoogleFontCatalog | undefined {
   if (existsSync(FONT_CATALOG)) return JSON.parse(readFileSync(FONT_CATALOG, "utf8")) as GoogleFontCatalog;
-  console.log("  warning: next's Google Fonts list is missing (run npm install); fonts fall back to Inter.");
+  writeTerminalLine("  warning: next's Google Fonts list is missing (run npm install); fonts fall back to Inter.");
   return undefined;
 }
 
@@ -57,7 +66,7 @@ function main() {
   if (reset) {
     writeFileSync(out, DEFAULT_THEME_CSS);
     writeFileSync(fontsModulePath(out), DEFAULT_THEME_FONTS_MODULE);
-    console.log(`Restored the default theme in ${path.relative(process.cwd(), out)}.`);
+    writeTerminalLine(`Restored the default theme in ${path.relative(process.cwd(), out)}.`);
     return;
   }
   if (!input) throw new DesignMdError(USAGE);
@@ -69,23 +78,23 @@ function main() {
   writeFileSync(out, renderThemeCss(theme, design));
   writeFileSync(fontsModulePath(out), renderThemeFontsModule(theme.fontChoices, catalog ?? {}));
 
-  console.log(`Applied "${theme.name}" (${theme.isDark ? "dark" : "light"} design) to ${path.relative(process.cwd(), out)}.`);
-  console.log(`  colors: ${Object.keys(theme.light).length}, component tokens: ${Object.keys(theme.shape).length}, radii: ${Object.keys(theme.radii).length}`);
+  writeTerminalLine(`Applied "${theme.name}" (${theme.isDark ? "dark" : "light"} design) to ${path.relative(process.cwd(), out)}.`);
+  writeTerminalLine(`  colors: ${Object.keys(theme.light).length}, component tokens: ${Object.keys(theme.shape).length}, radii: ${Object.keys(theme.radii).length}`);
   for (const [role, choice] of Object.entries(theme.fontChoices)) {
     const note = choice.substituteFor ? ` (open lookalike for ${choice.substituteFor})` : "";
-    console.log(`  ${role} font: ${choice.family}${note}`);
+    writeTerminalLine(`  ${role} font: ${choice.family}${note}`);
   }
-  for (const warning of theme.warnings) console.log(`  warning: ${warning}`);
+  for (const warning of theme.warnings) writeTerminalLine(`  warning: ${warning}`);
   if (Object.keys(design.attribution).length) {
-    console.log("  Attribution lines from the DESIGN.md were kept in the CSS header. Keep them if you publish.");
+    writeTerminalLine("  Attribution lines from the DESIGN.md were kept in the CSS header. Keep them if you publish.");
   }
-  console.log("Preview with `npm run dev`. Undo with `npm run theme -- --reset`.");
+  writeTerminalLine("Preview with `npm run dev`. Undo with `npm run theme -- --reset`.");
 }
 
 try {
   main();
 } catch (error) {
   if (!(error instanceof DesignMdError)) throw error;
-  console.error(`theme: ${error.message}`);
+  writeTerminalError(`theme: ${error.message}`);
   process.exit(1);
 }
