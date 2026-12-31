@@ -98,7 +98,7 @@ describe("ImpactDrawer", () => {
     ).toBeInTheDocument();
   });
 
-  it("should render critical and breaking tiles in danger ink", () => {
+  it("should render critical and breaking tiles in the theme brand fill", () => {
     render(
       <ImpactDrawer
         state={{
@@ -115,17 +115,25 @@ describe("ImpactDrawer", () => {
     );
 
     const critical = screen.getByText("Critical");
-    expect(critical).toHaveClass("rounded-[4px]", "px-2", "py-0.5", "text-xs", "bg-danger", "text-ink-on-danger");
+    expect(critical).toHaveClass(
+      "rounded-[4px]",
+      "px-2",
+      "py-0.5",
+      "text-xs",
+      "bg-[var(--brand-fill)]",
+      "text-[color:var(--brand-fill-ink)]",
+    );
     expect(critical).not.toHaveClass("rounded-full");
+    expect(critical.className).not.toMatch(/bg-danger|bg-warning|text-ink-on-danger/);
     expect(screen.getByText("Breaking Change")).toHaveClass(
       "rounded-[4px]",
-      "bg-danger",
-      "text-ink-on-danger",
+      "bg-[var(--brand-fill)]",
+      "text-[color:var(--brand-fill-ink)]",
     );
     expect(screen.getByText("Admin / IT Impact")).toHaveClass("text-muted-foreground");
   });
 
-  it("should render high and reduced tiles in warning ink", () => {
+  it("should render high and reduced tiles in the theme partial fill", () => {
     render(
       <ImpactDrawer
         state={{
@@ -140,15 +148,31 @@ describe("ImpactDrawer", () => {
       />,
     );
 
-    expect(screen.getByText("High")).toHaveClass("bg-warning", "text-ink-on-warning", "rounded-[4px]");
+    expect(screen.getByText("High")).toHaveClass(
+      "bg-surface",
+      "text-foreground",
+      "rounded-[4px]",
+    );
+    expect(screen.getByText("High").className).toMatch(
+      /color-mix\(in_srgb,var\(--foreground\)_40%,var\(--border\)\)/,
+    );
+    expect(screen.getByText("High").className).not.toMatch(
+      /bg-warning|text-ink-on-warning|border-warning/,
+    );
     expect(screen.getByText("Capability Reduced")).toHaveClass(
       "rounded-[4px]",
-      "bg-warning",
-      "text-ink-on-warning",
+      "bg-surface",
+      "text-foreground",
+    );
+    expect(screen.getByText("Capability Reduced").className).toMatch(
+      /color-mix\(in_srgb,var\(--foreground\)_40%,var\(--border\)\)/,
+    );
+    expect(screen.getByText("Capability Reduced").className).not.toMatch(
+      /bg-warning|text-ink-on-warning/,
     );
   });
 
-  it("should render medium as an unfilled warning outline and keep low muted", () => {
+  it("should render medium as a quiet theme pill and keep low muted", () => {
     const { rerender } = render(
       <ImpactDrawer
         state={{
@@ -160,8 +184,8 @@ describe("ImpactDrawer", () => {
     );
 
     const medium = screen.getByText("Medium");
-    expect(medium).toHaveClass("rounded-[4px]", "border-warning", "text-status-warning-text");
-    expect(medium.className).not.toMatch(/bg-warning|bg-\[#fbbf24\]|bg-\[#f59e0b\]/);
+    expect(medium).toHaveClass("rounded-[4px]", "border-border", "bg-surface", "text-foreground");
+    expect(medium.className).not.toMatch(/border-warning|text-status-warning-text|bg-warning/);
 
     rerender(
       <ImpactDrawer
@@ -176,5 +200,58 @@ describe("ImpactDrawer", () => {
     const low = screen.getByText("Low");
     expect(low).toHaveClass("rounded-[4px]", "text-muted-foreground");
     expect(low.className).toMatch(/color-mix/);
+  });
+
+  it("should keep User Impact and Admin / IT Impact cards on theme tokens", () => {
+    render(
+      <ImpactDrawer
+        state={{
+          ...drawerState,
+          impact: {
+            ...drawerState.impact,
+            userFacingNote: "Users lose desktop apps.",
+            adminFacingNote: "Admins lose a control.",
+          },
+        }}
+        onClose={() => {}}
+      />,
+    );
+
+    const userCard = screen.getByText("User Impact").closest(".rounded-lg");
+    const adminCard = screen.getByText("Admin / IT Impact").closest(".rounded-lg");
+
+    expect(userCard).toHaveClass("border-border", "bg-page");
+    expect(adminCard).toHaveClass("border-border", "bg-page");
+    expect(userCard?.className).not.toMatch(/orange-|danger|warning|status-/);
+    expect(adminCard?.className).not.toMatch(/orange-|danger|warning|status-/);
+    expect(screen.getByText("Users lose desktop apps.")).toHaveClass("text-muted-foreground");
+    expect(screen.getByText("Admins lose a control.")).toHaveClass("text-muted-foreground");
+  });
+
+  it("should restyle the known regression callout to theme tokens", () => {
+    render(
+      <ImpactDrawer
+        state={{
+          ...drawerState,
+          impact: {
+            ...drawerState.impact,
+            isRegression: true,
+            userFacingNote: "Users lose a capability.",
+          },
+        }}
+        onClose={() => {}}
+      />,
+    );
+
+    const heading = screen.getByText("Known Regression");
+    const callout = heading.closest(".rounded-lg");
+
+    expect(callout).toHaveClass("border-border", "bg-page");
+    expect(callout?.className).not.toMatch(/orange-/);
+    expect(heading.className).not.toMatch(/orange-/);
+    expect(heading).toHaveClass("text-foreground");
+    expect(
+      screen.getByText(/Review carefully before proceeding/),
+    ).not.toHaveTextContent("—");
   });
 });

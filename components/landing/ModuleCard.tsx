@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowGlyph } from "@/components/ArrowGlyph";
 import { HeaderBand } from "@/components/HeaderBand";
 import {
   liveCtaClassName,
@@ -26,7 +25,6 @@ export function ModuleCard({ module }: { module: LandingModule }) {
             {module.title}
           </h3>
         }
-        trailing={<ArrowGlyph direction="right" />}
       />
       <div className="flex flex-1 flex-col p-[var(--card-padding)]">
         <p className="flex-1 text-sm leading-relaxed text-muted-foreground">

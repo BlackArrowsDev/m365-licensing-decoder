@@ -60,7 +60,7 @@ The app draws no letter marks at all: no lettered circles in the nav, rows or sw
 
 ## 4. Status
 
-Status is never an identity mark. Difference glyphs `+ ~ ! ≠ =` keep the `--status-*-text` tokens. Inclusion labels (**Included**, **Partial**, **Not Included**) and the risk callout label follow the theme: **Included** and **Risk of Change · High** use `--brand-fill` with `--brand-fill-ink`; **Partial** and **Risk of Change · Medium** use `--surface` with `--foreground` text and a border mixed from `--foreground` into `--border`; **Risk of Change · Low** is a hairline `--surface` pill. **Not Included** stays a muted grey mix. The words stay visible; the fills restyle with the theme (`lib/solidFill.ts`).
+Status is never an identity mark. Difference glyphs `+ ~ ! ≠ =` keep the `--status-*-text` tokens. Inclusion labels (**Included**, **Partial**, **Not Included**), the risk callout label, **See impact**, and impact tags follow the theme: **Included**, **Risk of Change · High**, **Critical**, and **Breaking Change** use `--brand-fill` with `--brand-fill-ink`; **Partial**, **Risk of Change · Medium**, **High**, **Capability Reduced**, and **Regression** use `--surface` with `--foreground` text and a border mixed from `--foreground` into `--border`; **Risk of Change · Low** and **Medium** are hairline `--surface` pills. **Not Included** and **Low** stay a muted grey mix. **See impact** uses `--foreground`. User Impact and Admin / IT Impact cards use the hairline `--border` and `--page` fill. The words stay visible; the fills restyle with the theme (`lib/solidFill.ts`).
 
 ## 5. Components
 
@@ -69,7 +69,7 @@ All components read the tokens through the `brand-display`, `brand-button` and `
 - **Top nav** (`components/SiteTopNav.tsx`): one sticky bar, 64px tall, `--header-*` colors with a hairline bottom border. Left to right: the plain-text wordmark ("Licensing Decoder", `brand-display`, links home), a bordered GitHub repository link (wide screens only), the modules as plain words (`SITE_NAV_ITEMS` in `lib/pagePath.ts`; current page in `--header-fg` with `aria-current`, others `--header-muted`; Visualize muted with "soon"), then "Report an issue" and the theme toggle on the right. No fills, pills, icons or marks on nav words. The site name is the page's `h1` (visually hidden). It publishes `--site-header-height` for the sticky comparison header.
 - **Header band** (`components/HeaderBand.tsx`): `--header-*` or `--card-band-*` colors, `brand-display` title. No decorative rules or stripes.
 - **Buttons** (`components/Button.tsx`): `brand-button`; primary uses `--button-primary-*`.
-- **Cards** (module cards, panels): `brand-card` with `--card-padding`; card title bands use `--card-band-*`.
+- **Cards** (module cards, panels): `brand-card` with `--card-padding`; card title bands use `--card-band-*`. Module cards show the title and call to action only, with no trailing arrow.
 - **Risk callout** (`components/CalloutCard.tsx`): a `brand-card` with a 1.5px theme outline and a solid severity label ("Risk of Change · Low") in a header row. No tinted body. One callout per view.
 - **Arrows** (`components/ArrowGlyph.tsx`): drawn in `currentColor`, hidden from assistive tech because nearby words carry the meaning.
 
@@ -79,7 +79,7 @@ All components read the tokens through the `brand-display`, `brand-button` and `
 
 - Read colors, radii, fonts and spacing from tokens. Add a token (with a default in `:root`) when a component needs a new themeable value.
 - Map concepts to lines only in `lib/lineIdentity.ts`.
-- Express inclusion and risk with theme fills and visible words; keep difference glyphs on `--status-*-text`.
+- Express inclusion, risk, and impact tags with theme fills and visible words; keep See impact on `--foreground` and difference glyphs on `--status-*-text`.
 - Pair every mark and arrow with visible text or a tooltip.
 - Check WCAG AA in both modes (4.5:1 text, 3:1 UI) and run `make ci`.
 

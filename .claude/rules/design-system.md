@@ -31,7 +31,8 @@ Any DESIGN.md applied with `npm run theme` may replace it, so:
   Navigation is one sticky top nav (`SiteTopNav`): plain-text wordmark, repo link, modules as
   plain words, report and theme actions on the right. There is no sidebar. Status is never a
   mark. Difference glyphs `+ ~ ! ≠ =` use `--status-*-text`. Inclusion and risk
-  labels use theme fills from `lib/solidFill.ts` and the risk callout.
+  labels and impact tags use theme fills from `lib/solidFill.ts` and the risk
+  callout. See impact uses `--foreground`.
 - Marks never change color with status, never fade, never get borders, shadows or gradients.
 - Risk callout (`CalloutCard`): `brand-card`, 1.5px theme outline, solid severity label in a
   header row, no tinted body.

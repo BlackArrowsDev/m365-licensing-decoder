@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import type { RowImpactPresentation } from "@/lib/migrationRowImpact";
 import type { ImpactSeverity, ImpactType } from "@/lib/types";
-import { SOLID_PILL } from "@/lib/solidFill";
+import { IMPACT_PILL, SOLID_PILL } from "@/lib/solidFill";
 
 function cn(...parts: (string | false | undefined | null)[]): string {
   return parts.filter(Boolean).join(" ");
@@ -12,16 +12,7 @@ function severityLabel(s: ImpactSeverity): string {
 }
 
 function severityClasses(severity: ImpactSeverity): string {
-  switch (severity) {
-    case "critical":
-      return "bg-danger text-ink-on-danger";
-    case "high":
-      return "bg-warning text-ink-on-warning";
-    case "medium":
-      return "border border-warning text-status-warning-text";
-    case "low":
-      return SOLID_PILL.muted;
-  }
+  return IMPACT_PILL[severity];
 }
 
 function impactTypeLabel(t: ImpactType): string {
@@ -98,7 +89,7 @@ export function ImpactTooltipCard({
           <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
             {impact.severity && pill(severityLabel(impact.severity), severityClasses(impact.severity))}
             {impact.impactType && pill(impactTypeLabel(impact.impactType), neutralImpactTypeTile())}
-            {impact.isRegression && pill("Regression", SOLID_PILL.warning)}
+            {impact.isRegression && pill("Regression", IMPACT_PILL.regression)}
           </div>
         )}
         {summary && (

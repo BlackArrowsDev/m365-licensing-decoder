@@ -62,13 +62,72 @@ describe("ImpactTooltip", () => {
       "px-2",
       "py-0.5",
       "text-xs",
-      "bg-warning",
-      "text-ink-on-warning",
+      "bg-surface",
+      "text-foreground",
     );
     expect(high).not.toHaveClass("rounded-full");
+    expect(high.className).toMatch(
+      /color-mix\(in_srgb,var\(--foreground\)_40%,var\(--border\)\)/,
+    );
+    expect(high.className).not.toMatch(/bg-warning|text-ink-on-warning|border-warning/);
 
     const userImpact = screen.getByText("User Impact");
     expect(userImpact).toHaveClass("rounded-[4px]", "text-foreground", "text-xs");
     expect(userImpact.className).not.toMatch(/text-accent|bg-accent|text-\[#|bg-\[#/);
+  });
+
+  it("should render a regression tag on the theme fill", () => {
+    render(
+      <ImpactTooltipCard
+        impact={{ ...impact, isRegression: true }}
+        onOpenDrawer={null}
+        placement="left"
+        style={{}}
+        onShow={() => {}}
+        onHide={() => {}}
+      />,
+    );
+
+    const regression = screen.getByText("Regression");
+    expect(regression).toHaveClass("bg-surface", "text-foreground");
+    expect(regression.className).toMatch(
+      /color-mix\(in_srgb,var\(--foreground\)_40%,var\(--border\)\)/,
+    );
+    expect(regression.className).not.toMatch(/bg-warning|text-ink-on-warning/);
+  });
+
+  it("should render critical on the brand fill and medium as a quiet theme pill", () => {
+    const { rerender } = render(
+      <ImpactTooltipCard
+        impact={{ ...impact, severity: "critical" }}
+        onOpenDrawer={null}
+        placement="left"
+        style={{}}
+        onShow={() => {}}
+        onHide={() => {}}
+      />,
+    );
+
+    const critical = screen.getByText("Critical");
+    expect(critical).toHaveClass(
+      "bg-[var(--brand-fill)]",
+      "text-[color:var(--brand-fill-ink)]",
+    );
+    expect(critical.className).not.toMatch(/bg-danger|bg-warning/);
+
+    rerender(
+      <ImpactTooltipCard
+        impact={{ ...impact, severity: "medium" }}
+        onOpenDrawer={null}
+        placement="left"
+        style={{}}
+        onShow={() => {}}
+        onHide={() => {}}
+      />,
+    );
+
+    const medium = screen.getByText("Medium");
+    expect(medium).toHaveClass("border-border", "bg-surface", "text-foreground");
+    expect(medium.className).not.toMatch(/border-warning|text-status-warning-text/);
   });
 });

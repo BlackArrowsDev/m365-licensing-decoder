@@ -4,12 +4,14 @@ import {
   type InclusionBadgeKind,
 } from "@/lib/categoryRowSummary";
 import {
+  IMPACT_PILL,
   INCLUSION_FILL,
   MUTED_PILL_MIX_PERCENT,
   SOLID_FILL,
   SOLID_FILL_FOREGROUND,
   SOLID_FILL_LABEL,
   SOLID_PILL,
+  THEME_PILL,
 } from "@/lib/solidFill";
 
 const KINDS: InclusionBadgeKind[] = [
@@ -122,5 +124,19 @@ describe("SOLID_PILL", () => {
   it("should not keep the retired amber yellow fill", () => {
     expect(SOLID_PILL).not.toHaveProperty("yellow");
     expect(SOLID_FILL).not.toHaveProperty("yellow");
+  });
+});
+
+describe("IMPACT_PILL", () => {
+  it("should map impact severity and kind onto the theme fills", () => {
+    expect(IMPACT_PILL.critical).toBe(THEME_PILL.included);
+    expect(IMPACT_PILL.breaking).toBe(THEME_PILL.included);
+    expect(IMPACT_PILL.high).toBe(THEME_PILL.partial);
+    expect(IMPACT_PILL.downgrade).toBe(THEME_PILL.partial);
+    expect(IMPACT_PILL.regression).toBe(THEME_PILL.partial);
+    expect(IMPACT_PILL.medium).toBe(THEME_PILL.quiet);
+    expect(IMPACT_PILL.low).toBe(SOLID_PILL.muted);
+    expect(IMPACT_PILL.critical).not.toMatch(/danger|warning/);
+    expect(IMPACT_PILL.high).not.toMatch(/danger|warning/);
   });
 });

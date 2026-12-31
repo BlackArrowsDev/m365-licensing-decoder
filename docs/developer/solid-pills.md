@@ -13,5 +13,7 @@ every theme.
 **Not Included** stays a 20% mix of `--semantic-neutral` into `--surface`, with
 `text-muted-foreground`, so it recedes on a long grid.
 
-Savings promo chips and impact tags still use the status fills (`--semantic-*`
-with `--ink-on-*`). Add-on badges keep `--line-blue`.
+Impact severity, kind, and regression tags use the same theme fills
+(`IMPACT_PILL` in `lib/solidFill.ts`). **See impact** uses `--foreground`.
+Savings promo chips still use the status fills (`--semantic-*` with
+`--ink-on-*`). Add-on badges keep `--line-blue`.

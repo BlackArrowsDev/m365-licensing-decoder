@@ -77,7 +77,12 @@ describe("ModuleCard", () => {
     expect(screen.getByRole("heading", { level: 3, name: "Compare" })).toBeInTheDocument();
     expect(document.querySelector("[data-header-band]")).toBeInTheDocument();
     expect(screen.queryByText("./COMPARE")).not.toBeInTheDocument();
-    expect(document.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("should not draw an arrow on the module card", () => {
+    const { container } = render(<ModuleCard module={compareModule} />);
+
+    expect(container.querySelector("svg")).toBeNull();
   });
 
   it("should use the gray line tile for a coming-soon call to action", () => {
