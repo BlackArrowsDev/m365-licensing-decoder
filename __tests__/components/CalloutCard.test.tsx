@@ -11,9 +11,9 @@ const SEVERITIES = [
   },
   {
     severity: "warning",
-    fill: "color-mix(in srgb, var(--foreground) 18%, var(--surface))",
+    fill: "color-mix(in srgb, var(--foreground) 40%, var(--border))",
     labelClass:
-      "border border-[color-mix(in_srgb,var(--foreground)_18%,var(--surface))] bg-[color-mix(in_srgb,var(--foreground)_18%,var(--surface))] text-foreground",
+      "border border-[color-mix(in_srgb,var(--foreground)_40%,var(--border))] bg-surface text-foreground",
   },
   {
     severity: "high",

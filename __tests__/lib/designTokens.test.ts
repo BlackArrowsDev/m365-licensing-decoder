@@ -236,13 +236,8 @@ describe("designTokens", () => {
     expect(
       contrastRatio(cssVar(darkBlock, "--button-primary-fg"), cssVar(darkBlock, "--button-primary-bg")),
     ).toBeGreaterThanOrEqual(4.5);
-    const partialMix = mixHex(
-      cssVar(darkBlock, "--foreground"),
-      cssVar(darkBlock, "--surface"),
-      18,
-    );
     expect(
-      contrastRatio(cssVar(darkBlock, "--foreground"), partialMix),
+      contrastRatio(cssVar(darkBlock, "--foreground"), cssVar(darkBlock, "--surface")),
     ).toBeGreaterThanOrEqual(4.5);
   });
 
@@ -335,13 +330,8 @@ describe("designTokens", () => {
       expect(
         contrastRatio(cssVar(block, "--muted-foreground"), mutedMix),
       ).toBeGreaterThanOrEqual(4.5);
-      const partialMix = mixHex(
-        cssVar(block, "--foreground"),
-        cssVar(block, "--surface"),
-        18,
-      );
       expect(
-        contrastRatio(cssVar(block, "--foreground"), partialMix),
+        contrastRatio(cssVar(block, "--foreground"), cssVar(block, "--surface")),
       ).toBeGreaterThanOrEqual(4.5);
     }
   });

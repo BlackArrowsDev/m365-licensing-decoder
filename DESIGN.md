@@ -60,7 +60,7 @@ The app draws no letter marks at all: no lettered circles in the nav, rows or sw
 
 ## 4. Status
 
-Status is never an identity mark. Difference glyphs `+ ~ ! ≠ =` keep the `--status-*-text` tokens. Inclusion labels (**Included**, **Partial**, **Not Included**) and the risk callout label follow the theme: **Included** and **Risk of Change · High** use `--brand-fill` with `--brand-fill-ink`; **Partial** and **Risk of Change · Medium** use an 18% mix of `--foreground` into `--surface` with `--foreground` text; **Risk of Change · Low** is a hairline `--surface` pill. **Not Included** stays a muted grey mix. The words stay visible; the fills restyle with the theme (`lib/solidFill.ts`).
+Status is never an identity mark. Difference glyphs `+ ~ ! ≠ =` keep the `--status-*-text` tokens. Inclusion labels (**Included**, **Partial**, **Not Included**) and the risk callout label follow the theme: **Included** and **Risk of Change · High** use `--brand-fill` with `--brand-fill-ink`; **Partial** and **Risk of Change · Medium** use `--surface` with `--foreground` text and a border mixed from `--foreground` into `--border`; **Risk of Change · Low** is a hairline `--surface` pill. **Not Included** stays a muted grey mix. The words stay visible; the fills restyle with the theme (`lib/solidFill.ts`).
 
 ## 5. Components
 

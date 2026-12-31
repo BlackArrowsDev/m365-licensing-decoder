@@ -30,15 +30,18 @@ export const SOLID_FILL = {
   notIncluded: "var(--semantic-neutral)",
 } as const;
 
-/** Mix ratio that keeps Partial visible while staying on the theme ink ladder. */
-export const PARTIAL_PILL_MIX_PERCENT = 18;
+/** Border mix that keeps Partial visible without tinting the text fill. */
+export const PARTIAL_BORDER_MIX_PERCENT = 40;
 
 export const INCLUSION_FILL = {
   included: "var(--brand-fill)",
-  partial: `color-mix(in srgb, var(--foreground) ${PARTIAL_PILL_MIX_PERCENT}%, var(--surface))`,
+  partial: "var(--surface)",
   addon: SOLID_FILL.info,
   notIncluded: SOLID_FILL.notIncluded,
 } as const;
+
+export const PARTIAL_BORDER =
+  `color-mix(in srgb, var(--foreground) ${PARTIAL_BORDER_MIX_PERCENT}%, var(--border))`;
 
 /** Mix ratio that keeps Not Included receding while staying opaque and AA. */
 export const MUTED_PILL_MIX_PERCENT = 20;
@@ -51,7 +54,7 @@ const INCLUDED_TILE_CLASS =
   "border border-[var(--brand-fill)] bg-[var(--brand-fill)] text-[color:var(--brand-fill-ink)]";
 
 const PARTIAL_TILE_CLASS =
-  "border border-[color-mix(in_srgb,var(--foreground)_18%,var(--surface))] bg-[color-mix(in_srgb,var(--foreground)_18%,var(--surface))] text-foreground";
+  "border border-[color-mix(in_srgb,var(--foreground)_40%,var(--border))] bg-surface text-foreground";
 
 const QUIET_TILE_CLASS = "border border-border bg-surface text-foreground";
 
@@ -65,7 +68,7 @@ export const THEME_PILL = {
 
 export const CALLOUT_SEVERITY = {
   low: { border: "var(--border)", label: THEME_PILL.quiet },
-  warning: { border: INCLUSION_FILL.partial, label: THEME_PILL.partial },
+  warning: { border: PARTIAL_BORDER, label: THEME_PILL.partial },
   high: { border: "var(--brand-fill)", label: THEME_PILL.included },
 } as const;
 

@@ -31,7 +31,7 @@ const ADVISE_PILL = "border border-line-purple bg-line-purple text-line-purple-i
 const INCLUDED_PILL =
   "border border-[var(--brand-fill)] bg-[var(--brand-fill)] text-[color:var(--brand-fill-ink)]";
 const PARTIAL_PILL =
-  "border border-[color-mix(in_srgb,var(--foreground)_18%,var(--surface))] bg-[color-mix(in_srgb,var(--foreground)_18%,var(--surface))] text-foreground";
+  "border border-[color-mix(in_srgb,var(--foreground)_40%,var(--border))] bg-surface text-foreground";
 
 describe("inclusion badge solid fills", () => {
   it("should not use a transparent fill on any kind", () => {
@@ -47,15 +47,17 @@ describe("inclusion badge solid fills", () => {
     expect(INCLUSION_BADGE_CLASSES.included).not.toMatch(/success|semantic-success/);
   });
 
-  it("should use a theme foreground mix for partial kinds", () => {
+  it("should keep partial text on the surface fill for theme contrast", () => {
     expect(INCLUSION_BADGE_CLASSES.partial).toBe(PARTIAL_PILL);
     expect(INCLUSION_BADGE_CLASSES["read-only"]).toBe(PARTIAL_PILL);
     expect(INCLUSION_BADGE_CLASSES.reduced).toBe(PARTIAL_PILL);
     expect(INCLUSION_BADGE_CLASSES["included-limited"]).toBe(PARTIAL_PILL);
-    expect(INCLUSION_FILL.partial).toBe(
-      "color-mix(in srgb, var(--foreground) 18%, var(--surface))",
+    expect(INCLUSION_FILL.partial).toBe("var(--surface)");
+    expect(INCLUSION_BADGE_CLASSES.partial).toContain("bg-surface");
+    expect(INCLUSION_BADGE_CLASSES.partial).toContain("text-foreground");
+    expect(INCLUSION_BADGE_CLASSES.partial).not.toMatch(
+      /warning|semantic-warning|color-mix\(in_srgb,var\(--foreground\)_18%/,
     );
-    expect(INCLUSION_BADGE_CLASSES.partial).not.toMatch(/warning|semantic-warning/);
   });
 
   it("should use the line-blue token classes for the add-on badge", () => {

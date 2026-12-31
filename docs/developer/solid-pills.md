@@ -7,8 +7,9 @@ Tokens live in `lib/solidFill.ts`.
 
 **Included** and the high-risk callout label use the theme brand fill
 (`--brand-fill` / `--brand-fill-ink`). **Partial**, read-only, reduced, and the
-medium-risk callout use an 18% mix of `--foreground` into `--surface`, with
-`text-foreground`, so the words stay visible and the fill follows the theme.
+medium-risk callout use `--surface` with `text-foreground` and a border mixed
+from `--foreground` into `--border`, so the words keep body-text contrast on
+every theme.
 **Not Included** stays a 20% mix of `--semantic-neutral` into `--surface`, with
 `text-muted-foreground`, so it recedes on a long grid.
 
