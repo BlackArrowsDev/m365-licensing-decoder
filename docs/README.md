@@ -12,6 +12,7 @@ All project documentation lives under `docs/`, organized by purpose.
 | [developer/comparison-sticky-headers.md](developer/comparison-sticky-headers.md) | Pinned site header and table column labels on `/migrate` |
 | [developer/solid-pills.md](developer/solid-pills.md) | Solid fill treatment for inclusion badges and savings chips |
 | [developer/deploy-workers.md](developer/deploy-workers.md) | **Deploy** your own Cloudflare Worker (site + API + MCP) |
+| [developer/dependency-updates.md](developer/dependency-updates.md) | **Update** Node and dependencies (Renovate, version checks) |
 | [developer/ai-clients.md](developer/ai-clients.md) | **Connect an AI client** over MCP, or call the JSON API |
 | [developer/report-issue.md](developer/report-issue.md) | Report an issue → prefilled GitHub issue |
 | [developer/theming.md](developer/theming.md) | **Rebrand** a fork from a DESIGN.md (Awesome DESIGN.md by VoltAgent) |

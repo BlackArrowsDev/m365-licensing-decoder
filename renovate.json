@@ -1,0 +1,61 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Policy: docs/developer/dependency-updates.md",
+  "extends": ["config:recommended"],
+  "schedule": ["* 0-5 * * 1"],
+  "prConcurrentLimit": 5,
+  "platformAutomerge": false,
+  "lockFileMaintenance": { "enabled": true },
+  "packageRules": [
+    {
+      "description": "Wait 3 days before proposing an npm release, in case it is unpublished or compromised",
+      "matchDatasources": ["npm"],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Batch non-major test, lint and type tooling into one PR",
+      "matchDepTypes": ["devDependencies"],
+      "matchPackageNames": [
+        "vitest",
+        "@vitest/**",
+        "@vitejs/plugin-react",
+        "jsdom",
+        "@testing-library/**",
+        "eslint",
+        "typescript",
+        "@types/**",
+        "@cloudflare/workers-types",
+        "tsx"
+      ],
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchCurrentVersion": "!/^0/",
+      "groupName": "dev tooling (non-major)",
+      "automerge": true
+    },
+    {
+      "description": "Keep Next.js and its ESLint config on the same version; never automerge",
+      "matchPackageNames": ["next", "eslint-config-next", "@next/**"],
+      "groupName": "Next.js",
+      "automerge": false
+    },
+    {
+      "description": "Node: LTS (even) majors only; .nvmrc and @types/node move together; never automerge",
+      "matchManagers": ["nvm"],
+      "allowedVersions": "/^v?\\d*[02468]\\./",
+      "groupName": "Node.js",
+      "automerge": false
+    },
+    {
+      "description": "Node types follow the .nvmrc major (see the Node.js group)",
+      "matchPackageNames": ["@types/node"],
+      "allowedVersions": "/^\\d*[02468]\\./",
+      "groupName": "Node.js",
+      "automerge": false
+    },
+    {
+      "description": "GitHub Actions: one PR for all action updates",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions"
+    }
+  ]
+}

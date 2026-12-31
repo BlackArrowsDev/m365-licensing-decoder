@@ -16,12 +16,12 @@ All licensing data lives as YAML in [`data/`](data/). Nothing is called at runti
 
 ## Quick start
 
-You need **Node.js 22** (pinned in [`.nvmrc`](.nvmrc)) and npm.
+You need the Node.js LTS version pinned in [`.nvmrc`](.nvmrc), and npm. `make` checks that you're on it.
 
 ```bash
 git clone https://github.com/BlackArrowsDev/m365-licensing-decoder.git
 cd m365-licensing-decoder
-nvm install && nvm use   # or install Node 22 any way you like
+nvm install && nvm use   # or install the .nvmrc version any way you like
 npm ci
 npm run dev              # web app only, http://localhost:3000
 ```
@@ -100,7 +100,7 @@ Microsoft 365 Business Basic, Standard and Premium; Office 365 E1; Microsoft 365
 
 Corrections to licensing data are the most valuable contribution. Use **Report an issue** in the app, which opens a prefilled GitHub issue, or open a pull request. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
-`make ci` runs lint, typecheck, tests, data validation and the build.
+`make ci` runs lint, typecheck, tests, data validation and the build. Dependency updates arrive as pull requests from Renovate; see [keeping dependencies current](docs/developer/dependency-updates.md).
 
 ## Documentation
 

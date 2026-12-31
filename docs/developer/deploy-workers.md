@@ -13,7 +13,7 @@ graph LR
 
 ## Prerequisites
 
-- Node 22 and `npm ci`
+- The Node version in [`.nvmrc`](../../.nvmrc) and `npm ci`
 - A Cloudflare account (the free plan is enough)
 
 ## Deploy from your machine
