@@ -1127,10 +1127,15 @@ describe("FeatureComparisonTable", () => {
     fireEvent.click(screen.getByRole("button", { name: /Microsoft Defender/ }));
 
     const callout = screen.getByRole("note");
+    const seeImpact = screen.getByRole("link", { name: /See impact/ });
     expect(callout).toHaveTextContent(/See impact/);
     expect(callout.querySelector("span.h-2.w-2")).toBeNull();
     expect(callout).toHaveClass("text-foreground");
+    expect(seeImpact).toHaveClass("text-foreground");
     expect(callout.className).not.toMatch(
+      /text-status-danger-text|text-status-warning-text|text-status-success-text/,
+    );
+    expect(seeImpact.className).not.toMatch(
       /text-status-danger-text|text-status-warning-text|text-status-success-text/,
     );
   });
@@ -1297,9 +1302,13 @@ describe("FeatureComparisonTable", () => {
     expect(within(row as HTMLElement).getByText("Breaking")).toBeInTheDocument();
     expect(within(row as HTMLElement).queryByText("Upgrade")).not.toBeInTheDocument();
     expect(within(row as HTMLElement).queryByText("Plan 2")).not.toBeInTheDocument();
-    expect(within(row as HTMLElement).getByText("See impact")).toBeInTheDocument();
+    const seeImpact = within(row as HTMLElement).getByRole("button", { name: "See impact" });
+    expect(seeImpact).toHaveClass("text-foreground");
+    expect(seeImpact.className).not.toMatch(
+      /text-status-danger-text|text-status-warning-text/,
+    );
 
-    fireEvent.click(within(row as HTMLElement).getByRole("button", { name: "See impact" }));
+    fireEvent.click(seeImpact);
     const drawer = screen.getByRole("dialog");
     expect(drawer).toHaveTextContent(/Security restores this row with Microsoft Defender Suite FLW/);
     expect(drawer).toHaveTextContent(/Restored at Plan 2\. You had Plan 1\./);

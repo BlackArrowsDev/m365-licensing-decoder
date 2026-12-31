@@ -79,7 +79,7 @@ All components read the tokens through the `brand-display`, `brand-button` and `
 
 - Read colors, radii, fonts and spacing from tokens. Add a token (with a default in `:root`) when a component needs a new themeable value.
 - Map concepts to lines only in `lib/lineIdentity.ts`.
-- Express inclusion and risk with theme fills and visible words; keep difference glyphs on `--status-*-text`.
+- Express inclusion, risk, and impact tags with theme fills and visible words; keep See impact on `--foreground` and difference glyphs on `--status-*-text`.
 - Pair every mark and arrow with visible text or a tooltip.
 - Check WCAG AA in both modes (4.5:1 text, 3:1 UI) and run `make ci`.
 

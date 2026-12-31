@@ -153,6 +153,9 @@ describe("ImpactDrawer", () => {
       "text-foreground",
       "rounded-[4px]",
     );
+    expect(screen.getByText("High").className).toMatch(
+      /color-mix\(in_srgb,var\(--foreground\)_40%,var\(--border\)\)/,
+    );
     expect(screen.getByText("High").className).not.toMatch(
       /bg-warning|text-ink-on-warning|border-warning/,
     );
@@ -160,6 +163,9 @@ describe("ImpactDrawer", () => {
       "rounded-[4px]",
       "bg-surface",
       "text-foreground",
+    );
+    expect(screen.getByText("Capability Reduced").className).toMatch(
+      /color-mix\(in_srgb,var\(--foreground\)_40%,var\(--border\)\)/,
     );
     expect(screen.getByText("Capability Reduced").className).not.toMatch(
       /bg-warning|text-ink-on-warning/,
