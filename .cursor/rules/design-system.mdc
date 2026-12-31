@@ -23,10 +23,10 @@ Any DESIGN.md applied with `npm run theme` may replace it, so:
 - No letter marks anywhere, no colored side bars on rows, no colored pills behind nav words.
   Navigation is one sticky top nav (`SiteTopNav`): plain-text wordmark, repo link, modules as
   plain words, report and theme actions on the right. There is no sidebar. Status is never a
-  mark. Status uses the glyphs `+ ~ ! ≠ =`, `--status-*-text`, solid fills from
-  `lib/solidFill.ts` and the risk callout.
+  mark. Difference glyphs `+ ~ ! ≠ =` use `--status-*-text`. Inclusion and risk
+  labels use theme fills from `lib/solidFill.ts` and the risk callout.
 - Marks never change color with status, never fade, never get borders, shadows or gradients.
-- Risk callout (`CalloutCard`): `brand-card`, 1.5px severity outline, solid severity label in a
+- Risk callout (`CalloutCard`): `brand-card`, 1.5px theme outline, solid severity label in a
   header row, no tinted body.
 - One page header per page; no decorative rules or stripes.
 - Keep: the theme toggle and the `--site-header-height` publishing in `SiteTopNav`.

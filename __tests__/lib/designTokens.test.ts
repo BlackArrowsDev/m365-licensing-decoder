@@ -236,6 +236,9 @@ describe("designTokens", () => {
     expect(
       contrastRatio(cssVar(darkBlock, "--button-primary-fg"), cssVar(darkBlock, "--button-primary-bg")),
     ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      contrastRatio(cssVar(darkBlock, "--foreground"), cssVar(darkBlock, "--surface")),
+    ).toBeGreaterThanOrEqual(4.5);
   });
 
   it("should give every module the ink fill by default, with no colored nav", () => {
@@ -326,6 +329,9 @@ describe("designTokens", () => {
       );
       expect(
         contrastRatio(cssVar(block, "--muted-foreground"), mutedMix),
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrastRatio(cssVar(block, "--foreground"), cssVar(block, "--surface")),
       ).toBeGreaterThanOrEqual(4.5);
     }
   });

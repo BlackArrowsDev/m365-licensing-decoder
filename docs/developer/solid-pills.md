@@ -1,13 +1,17 @@
 # Solid status pills
 
-Status chips (inclusion badges, savings promo, impact tags, soon) use the same
-**solid fill** as the CalloutCard severity label: a full-strength hue and dark
-foreground ink. Outline-plus-transparent-fill is gone.
+Status chips use a **solid fill**: an opaque background and readable ink.
+Outline-plus-transparent-fill is gone.
 
-Tokens live in `lib/solidFill.ts`. Hue-to-meaning is unchanged (green included,
-amber partial/read-only/reduced, blue add-on, grey not included).
+Tokens live in `lib/solidFill.ts`.
 
-**Not Included** is the exception on *density*, not on hue. A solid `#94a3b8`
-block on every missing capability would dominate a long F3 → E3 grid. That kind
-uses a 20% mix of the same grey into `--surface`, with `text-muted-foreground`,
-so it stays grey and opaque but recedes.
+**Included** and the high-risk callout label use the theme brand fill
+(`--brand-fill` / `--brand-fill-ink`). **Partial**, read-only, reduced, and the
+medium-risk callout use `--surface` with `text-foreground` and a border mixed
+from `--foreground` into `--border`, so the words keep body-text contrast on
+every theme.
+**Not Included** stays a 20% mix of `--semantic-neutral` into `--surface`, with
+`text-muted-foreground`, so it recedes on a long grid.
+
+Savings promo chips and impact tags still use the status fills (`--semantic-*`
+with `--ink-on-*`). Add-on badges keep `--line-blue`.

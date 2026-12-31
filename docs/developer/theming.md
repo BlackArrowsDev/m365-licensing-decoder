@@ -43,7 +43,8 @@ Component tokens come from the DESIGN.md `components:` block. References such as
 | Landing intro panel | `--hero-bg`, `--hero-fg`, `--hero-muted`, `--hero-padding` | `hero-band`, only when its background differs from the page |
 | Module colors (Compare, Advise, Visualize) | `--module-*`, `--module-*-ink`, `--module-*-hover` | `primary` for Compare. The next clearly different brand hues (`accent-*`, `secondary` and others first) go to Advise and Visualize. A single-hue brand uses its primary for all three. |
 | Category colors (the six family lines; comparison rows no longer draw them as bars or letter badges, but solid "info" and Advise labels still use them) | `--line-blue`, `--line-yellow`, `--line-lime`, `--line-brown`, `--line-purple`, `--line-turquoise`, each with `-ink` | The design's own distinct brand hues first (primary, then `accent-*`, `secondary` and others), at least 30° apart. Missing colors are filled with the hues farthest from those already chosen, at the brand's saturation and lightness. Colors within 24° of the status red, amber or green are skipped (except the brand primary), and so are the design's own `success`, `warning`, `error` and similar tokens. Ink switches to black or white for 4.5:1. |
-| Risk and compliance callouts | `brand-card` plus the status colors | Card background, radius, padding and shadow follow the theme. The severity outline and label keep the status colors. |
+| Risk and compliance callouts | `brand-card` plus theme fills | Card background, radius, padding, shadow, severity outline and label follow the theme. High uses `--brand-fill`; medium uses a surface fill with a stronger theme border; low uses the hairline surface. |
+| Inclusion labels (Included, Partial) | `--brand-fill` and a foreground mix | Included uses the brand fill. Partial uses `--surface`, `--foreground` text, and a border mixed from `--foreground` into `--border`. Not Included stays the muted grey mix. |
 | Card grid spacing | `--grid-gap` | `spacing.lg` |
 
 The default value of every token is in `app/globals.css` (`:root`); components read them through the `brand-display`, `brand-button` and `brand-card` classes and `var()` utilities.
@@ -52,7 +53,7 @@ The default value of every token is in `app/globals.css` (`:root`); components r
 
 - **Light designs** restyle light mode. Dark mode keeps the default dark palette and header, but borrows the brand's fills (accent, buttons, module colors) where they stay visible on the dark page. Shapes and fonts apply in both modes.
 - **Dark designs** (dark `canvas`) apply to both modes.
-- **Kept on purpose:** status colors (success, warning, danger and the reserved red, green, orange, gray and slate lines), because they mean the same thing under every theme. Which category gets which line still comes from `lib/lineIdentity.ts`; a theme changes the colors, not the mapping.
+- **Kept on purpose:** difference-glyph colors (success, warning, danger text and the reserved red, green, orange, gray and slate lines). Inclusion and risk *labels* follow the theme fill. Which category gets which line still comes from `lib/lineIdentity.ts`; a theme changes the colors, not the mapping.
 
 The command prints contrast warnings (WCAG AA 4.5:1 for text). Text on brand fills switches to black or white when the design's own text color would fall below 4.5:1. A near-white `primary` that would vanish on the page is replaced by `ink`.
 

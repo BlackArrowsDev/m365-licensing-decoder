@@ -194,7 +194,8 @@ describe("categoryHeaderInclusionPresentation", () => {
   it("should map Entra tier rollup kinds to Included parent badge", () => {
     const free = categoryHeaderInclusionPresentation("included-limited");
     expect(free.label).toBe("Included");
-    expect(free.className).toContain("bg-success");
+    expect(free.className).toContain("var(--brand-fill)");
+    expect(free.className).not.toContain("bg-success");
     const p1 = categoryHeaderInclusionPresentation("entra-plan1");
     expect(p1.label).toBe("Included");
   });

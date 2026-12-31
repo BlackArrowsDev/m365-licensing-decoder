@@ -3,9 +3,24 @@ import { render, screen } from "@testing-library/react";
 import { CalloutCard, CalloutDiffCounts } from "@/components/CalloutCard";
 
 const SEVERITIES = [
-  { severity: "low", fill: "var(--semantic-success)", ink: "var(--ink-on-success)" },
-  { severity: "warning", fill: "var(--semantic-warning)", ink: "var(--ink-on-warning)" },
-  { severity: "high", fill: "var(--semantic-danger)", ink: "var(--ink-on-danger)" },
+  {
+    severity: "low",
+    fill: "var(--border)",
+    labelClass:
+      "border border-border bg-surface text-foreground",
+  },
+  {
+    severity: "warning",
+    fill: "color-mix(in srgb, var(--foreground) 40%, var(--border))",
+    labelClass:
+      "border border-[color-mix(in_srgb,var(--foreground)_40%,var(--border))] bg-surface text-foreground",
+  },
+  {
+    severity: "high",
+    fill: "var(--brand-fill)",
+    labelClass:
+      "border border-[var(--brand-fill)] bg-[var(--brand-fill)] text-[color:var(--brand-fill-ink)]",
+  },
 ] as const;
 
 describe("CalloutCard", () => {
@@ -36,15 +51,19 @@ describe("CalloutCard", () => {
     expect(label.compareDocumentPosition(screen.getByText("body")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it.each(SEVERITIES)("should color the $severity outline and label from status tokens", ({ severity, fill, ink }) => {
+  it.each(SEVERITIES)("should style the $severity outline and label from theme tokens", ({ severity, fill, labelClass }) => {
     render(
       <CalloutCard severity={severity} label="Label">
         <p>body</p>
       </CalloutCard>,
     );
 
-    expect(screen.getByTestId("callout-card").style.borderColor).toBe(fill);
-    expect(screen.getByTestId("callout-label")).toHaveStyle({ background: fill, color: ink });
+    const card = screen.getByTestId("callout-card");
+    const label = screen.getByTestId("callout-label");
+    expect(card.style.borderColor).toBe(fill);
+    expect(label.className).toContain(labelClass);
+    expect(label.className).not.toMatch(/semantic-success|semantic-warning|semantic-danger|bg-success|bg-warning|bg-danger/);
+    expect(card.style.borderColor).not.toMatch(/semantic-success|semantic-warning|semantic-danger/);
   });
 
   it("should render display-font diff counts with colored glyphs only", () => {

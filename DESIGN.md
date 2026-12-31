@@ -6,8 +6,8 @@ The **default theme** is derived from the Vercel-inspired `DESIGN.md` in [Awesom
 
 ## 1. Intent
 
-- **Quiet surfaces, loud data.** Neutral chrome (white, near-black, one gray ladder) so the plan differences, status glyphs and category colors carry the page.
-- **Color identifies.** A category color means one workload family and nothing else. Status has its own colors and glyphs and never borrows an identity color.
+- **Quiet surfaces, loud data.** Neutral chrome (white, near-black, one gray ladder) so the plan differences and status glyphs carry the page.
+- **Color identifies.** A category color means one workload family and nothing else. Status glyphs keep their own text colors and never borrow an identity color.
 - **Themeable by construction.** Components read tokens; they never hard-code the default theme's values or shapes.
 
 ## 2. Default theme
@@ -60,7 +60,7 @@ The app draws no letter marks at all: no lettered circles in the nav, rows or sw
 
 ## 4. Status
 
-Status is never an identity mark. It uses the glyphs `+ ~ ! ≠ =`, the `--status-*-text` tokens for text, the `--semantic-*` fills with `--ink-on-*` text for solid labels (`lib/solidFill.ts`), and the risk callout. Status colors are the same under every theme.
+Status is never an identity mark. Difference glyphs `+ ~ ! ≠ =` keep the `--status-*-text` tokens. Inclusion labels (**Included**, **Partial**, **Not Included**) and the risk callout label follow the theme: **Included** and **Risk of Change · High** use `--brand-fill` with `--brand-fill-ink`; **Partial** and **Risk of Change · Medium** use `--surface` with `--foreground` text and a border mixed from `--foreground` into `--border`; **Risk of Change · Low** is a hairline `--surface` pill. **Not Included** stays a muted grey mix. The words stay visible; the fills restyle with the theme (`lib/solidFill.ts`).
 
 ## 5. Components
 
@@ -70,7 +70,7 @@ All components read the tokens through the `brand-display`, `brand-button` and `
 - **Header band** (`components/HeaderBand.tsx`): `--header-*` or `--card-band-*` colors, `brand-display` title. No decorative rules or stripes.
 - **Buttons** (`components/Button.tsx`): `brand-button`; primary uses `--button-primary-*`.
 - **Cards** (module cards, panels): `brand-card` with `--card-padding`; card title bands use `--card-band-*`.
-- **Risk callout** (`components/CalloutCard.tsx`): a `brand-card` with a 1.5px outline in the severity color and a solid severity label ("Risk of Change · Low") in a header row. No tinted body. One callout per view.
+- **Risk callout** (`components/CalloutCard.tsx`): a `brand-card` with a 1.5px theme outline and a solid severity label ("Risk of Change · Low") in a header row. No tinted body. One callout per view.
 - **Arrows** (`components/ArrowGlyph.tsx`): drawn in `currentColor`, hidden from assistive tech because nearby words carry the meaning.
 
 ## 6. Rules
@@ -79,7 +79,7 @@ All components read the tokens through the `brand-display`, `brand-button` and `
 
 - Read colors, radii, fonts and spacing from tokens. Add a token (with a default in `:root`) when a component needs a new themeable value.
 - Map concepts to lines only in `lib/lineIdentity.ts`.
-- Express status with glyph, status text color and the callout.
+- Express inclusion and risk with theme fills and visible words; keep difference glyphs on `--status-*-text`.
 - Pair every mark and arrow with visible text or a tooltip.
 - Check WCAG AA in both modes (4.5:1 text, 3:1 UI) and run `make ci`.
 
