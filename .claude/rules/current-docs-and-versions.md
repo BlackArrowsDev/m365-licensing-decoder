@@ -44,9 +44,23 @@ what you had in mind, use the documented approach.
 ## LTS and Version Policy
 
 - **Always target the current LTS or stable release** of any runtime, framework, or library.
-- Never default to outdated major versions (e.g. don't use Node 16 when Node 22 LTS exists).
+- Never default to outdated major versions (e.g. don't pin an older Node LTS line when a newer Active LTS exists).
 - When creating a new project or adding dependencies, look up the latest LTS/stable version.
 - When specifying versions in config (`.nvmrc`, `engines`, `Dockerfile`), use current LTS.
+
+### Versions in this repo
+
+- **One source of truth per version.** Node lives in `.nvmrc` (a full LTS version, `major.minor.patch`);
+  packages live in `package.json` / `package-lock.json`. Docs, rules and Make targets point at
+  those files and never repeat a version number.
+- **`@types/node` follows the `.nvmrc` major.** Change them together.
+- **Renovate opens the update PRs** (`renovate.json`, policy in
+  `docs/developer/dependency-updates.md`). Don't hand-bump versions Renovate already proposes;
+  review and merge its PR instead. Do majors one PR at a time.
+- **Node majors must be installable by Cloudflare Workers Builds.** The preview build on the PR
+  proves it.
+- **`make` runs `check-node` first** and stops if the active Node doesn't match `.nvmrc`. Run
+  `nvm install && nvm use`.
 
 ### Version Lookup Checklist
 

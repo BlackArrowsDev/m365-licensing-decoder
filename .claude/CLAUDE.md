@@ -29,6 +29,7 @@ These rules apply to all work in this repo and load automatically:
 - **Tests** — tests live in the top-level **`__tests__/`** directory, mirroring the source path (`lib/diff.ts` → `__tests__/lib/diff.test.ts`; components → `__tests__/components/`). Tests are **not** co-located with source. Run with `make test` (Vitest).
 - **Twelve-Factor** — a static export plus a stateless, read-only Worker. Declare dependencies explicitly, keep build/deploy config in env (`NEXT_PUBLIC_REPO_URL`, Cloudflare credentials), keep the Worker stateless, and ship one-off scripts with the code.
 - **Documentation** — keep the `docs/` tree current (see map). **`docs/research/` is read-only reference** (the licensing baseline); do not treat it as app documentation to maintain or rewrite.
+- **Versions** — Node is pinned in `.nvmrc`, packages in `package.json`; Renovate proposes updates (`docs/developer/dependency-updates.md`). Never hard-code a version number in docs. `make` refuses to run on a Node that doesn't match `.nvmrc`.
 - **Current Docs & Versions** — the Context7 lookup rule assumes the Context7 MCP server is registered (`claude mcp add`). If it is unavailable, fall back to web search of official docs.
 
 ## Documentation Map
@@ -43,6 +44,7 @@ These rules apply to all work in this repo and load automatically:
 | Licensing research (baseline, read-only) | `docs/research/` |
 | AI coding rules | `.claude/rules/` (imported above) |
 | Deploying the Worker | `docs/developer/deploy-workers.md` |
+| Node / dependency versions, Renovate, `make check-node` / `make outdated` | `docs/developer/dependency-updates.md` |
 | MCP tools, AI client setup, JSON API | `docs/developer/ai-clients.md` |
 | Fork theming from a DESIGN.md (`npm run theme`, `app/theme.css`, `app/themeFonts.ts`, component tokens) | `docs/developer/theming.md` |
 
