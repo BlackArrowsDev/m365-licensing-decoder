@@ -41,7 +41,7 @@
     {
       "description": "Node: LTS (even) majors only; .nvmrc and @types/node move together; never automerge",
       "matchManagers": ["nvm"],
-      "allowedVersions": "/^\\d*[02468]\\./",
+      "allowedVersions": "/^v?\\d*[02468]\\./",
       "groupName": "Node.js",
       "automerge": false
     },
