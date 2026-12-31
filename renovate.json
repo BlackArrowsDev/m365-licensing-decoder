@@ -53,6 +53,12 @@
       "automerge": false
     },
     {
+      "description": "Blocked majors (see dependency-updates.md): open only when ticked on the Dependency Dashboard",
+      "matchPackageNames": ["eslint", "typescript"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
       "description": "GitHub Actions: one PR for all action updates",
       "matchManagers": ["github-actions"],
       "groupName": "GitHub Actions"

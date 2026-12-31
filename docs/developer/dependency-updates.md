@@ -25,6 +25,7 @@ Renovate runs early on Monday mornings (UTC) and keeps at most 5 pull requests o
 | Next.js + `eslint-config-next` | One "Next.js" PR | No |
 | Runtime packages (React, MCP SDK, zod, yaml, …), Tailwind, Wrangler | One PR each | No |
 | Any major version | One PR each | No |
+| ESLint and TypeScript majors (blocked) | Only after you tick them on the Dependency Dashboard | No |
 | GitHub Actions | One grouped PR | No |
 | Lock file refresh | Weekly "Lock file maintenance" PR | No |
 
@@ -48,7 +49,7 @@ Some majors wait on other packages. These are known blocked as of 2026-12-31:
 - **TypeScript 7**: `eslint-config-next` and `typescript-eslint` support TypeScript below 6.1.
 - **ESLint 10**: the React, import and accessibility plugins that `eslint-config-next` uses declare ESLint 9 at most.
 
-Renovate still opens these PRs. Their CI fails or `npm ci` reports a peer conflict until upstream catches up. Close the PR, or leave it open to watch.
+Renovate doesn't open PRs for these two on its own. They wait under **Pending Approval** on the Dependency Dashboard; tick one when upstream support lands to get its PR. When both are unblocked, remove the "Blocked majors" rule from `renovate.json`.
 
 ## Checking by hand
 
