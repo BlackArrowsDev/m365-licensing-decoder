@@ -1396,7 +1396,7 @@ features:
         BitLocker (full-volume encryption for Windows system drives and removable
         media via BitLocker To Go) requires a Windows license (Business Premium,
         E3, or E5). After downgrade to a plan with no Windows license, new devices
-        cannot be BitLocker-encrypted using Microsoft licence entitlement. Existing
+        cannot be BitLocker-encrypted using Microsoft license entitlement. Existing
         encrypted devices retain their encryption but cannot be newly enrolled or
         managed for encryption via Intune. For regulated industries with data
         encryption-at-rest requirements, this may create a compliance gap.

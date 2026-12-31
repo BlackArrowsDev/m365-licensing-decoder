@@ -149,7 +149,7 @@ features:
     category: "sharepoint"
     tier: "kiosk"
     limits:
-      storage: "1 TB (F-tier licences do not add per-user storage)"
+      storage: "1 TB (F-tier licenses do not add per-user storage)"
       _rank: "0"
   - id: "office-web"
     name: "Office for the Web"

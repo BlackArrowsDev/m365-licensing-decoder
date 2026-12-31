@@ -9,9 +9,9 @@ version: 1
 # Source: https://learn.microsoft.com/microsoftteams/teams-add-on-licensing/microsoft-teams-add-on-licensing#teams-phone-standard-with-frontline-worker
 frontlineEligibilityCallout: &frontlineEligibilityCallout
   severity: critical
-  heading: "Confirm Frontline licence eligibility"
+  heading: "Confirm Frontline license eligibility"
   body: >-
-    Frontline Worker licences can only be assigned to users who meet at least
+    Frontline Worker licenses can only be assigned to users who meet at least
     one of Microsoft's four eligibility conditions. The common paths are a
     primary device with a single screen smaller than 10.9 inches, or a primary
     work device shared with other licensed Frontline Worker users. Confirm
