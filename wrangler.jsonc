@@ -15,5 +15,8 @@
   },
   // Bundle data/*.yaml into the Worker as text; lib/catalog.ts parses it.
   "rules": [{ "type": "Text", "globs": ["**/*.yaml"], "fallthrough": true }],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Required by `wrangler preview`, which Workers Builds runs for non-production
+  // branches. Empty: the Worker has no vars, secrets or bindings beyond ASSETS.
+  "previews": {}
 }

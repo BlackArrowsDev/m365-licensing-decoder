@@ -36,6 +36,8 @@ Cloudflare dashboard → Workers & Pages → **Create** → **Import a repositor
 | Build command | `npm run build` |
 | Deploy command | `npx wrangler deploy` |
 
+Pushes to other branches, including pull requests, build a [Preview](https://developers.cloudflare.com/workers/previews/) with `npx wrangler preview`. That command needs the `previews` block in `wrangler.jsonc`. The block is empty because the Worker has no vars or secrets. If you add any, copy Preview-safe values into `previews`, because Previews don't inherit top-level `vars`.
+
 ## Custom domain
 
 Add a route in `wrangler.jsonc` (the zone must be on your Cloudflare account):

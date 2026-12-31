@@ -35,6 +35,17 @@ export interface PublicFeature {
 
 const MAX_SEARCH_RESULTS = 25;
 
+/** Caps caller input so hostile requests cannot inflate matching work. Real ids are far shorter. */
+export const MAX_IDENTIFIER_LENGTH = 64;
+export const MAX_SEARCH_QUERY_LENGTH = 256;
+
+/** Rejects overlong input without echoing it back in the error. */
+function requireMaxLength(value: string, maxLength: number, label: string): void {
+  if (value.length > maxLength) {
+    throw new CatalogQueryError(`${label} must be at most ${maxLength} characters.`);
+  }
+}
+
 export function summarizePlan(plan: Plan): PlanSummary {
   return {
     id: plan.id,
@@ -70,10 +81,11 @@ export function listPlans(catalog: Catalog): PlanSummary[] {
 }
 
 export function requirePlan(catalog: Catalog, planId: string): Plan {
+  requireMaxLength(planId, MAX_IDENTIFIER_LENGTH, "Plan id");
   const plan = catalog.plans.find((p) => p.id === planId.trim().toLowerCase());
   if (plan) return plan;
   const known = catalog.plans.map((p) => p.id).join(", ");
-  throw new CatalogQueryError(`Unknown plan "${planId}". Known plan ids: ${known}.`);
+  throw new CatalogQueryError(`Unknown plan. Known plan ids: ${known}.`);
 }
 
 export function getPlan(
@@ -82,9 +94,10 @@ export function getPlan(
   category?: string,
 ): PlanSummary & { features: PublicFeature[] } {
   const plan = requirePlan(catalog, planId);
+  if (category) requireMaxLength(category, MAX_IDENTIFIER_LENGTH, "Category id");
   if (category && !catalog.categories.some((c) => c.id === category)) {
     const known = catalog.categories.map((c) => c.id).join(", ");
-    throw new CatalogQueryError(`Unknown category "${category}". Known categories: ${known}.`);
+    throw new CatalogQueryError(`Unknown category. Known categories: ${known}.`);
   }
   const features = plan.features
     .filter((f) => !category || f.category === category)
@@ -105,6 +118,7 @@ export interface FeatureAvailability {
  * entitlements, same as in the comparison engine.
  */
 export function searchFeatures(catalog: Catalog, query: string): FeatureAvailability[] {
+  requireMaxLength(query, MAX_SEARCH_QUERY_LENGTH, "Search query");
   const needle = query.trim().toLowerCase();
   if (!needle) throw new CatalogQueryError("Search query must not be empty.");
 

@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import { parseCatalog } from "@/lib/catalog";
 import {
   CatalogQueryError,
+  MAX_IDENTIFIER_LENGTH,
+  MAX_SEARCH_QUERY_LENGTH,
   catalogInfo,
   getPlan,
   listPlans,
@@ -65,12 +67,27 @@ describe("getPlan", () => {
   });
 
   it("should name the known plan ids when the plan is unknown", () => {
-    expect(() => getPlan(catalog, "e7")).toThrow(CatalogQueryError);
-    expect(() => getPlan(catalog, "e7")).toThrow(/business-basic/);
+    const message = catalogQueryError(() => getPlan(catalog, "e7")).message;
+    expect(message).toMatch(/business-basic/);
+    expect(message).not.toContain("e7");
   });
 
   it("should reject an unknown category", () => {
-    expect(() => getPlan(catalog, "e3", "not-a-category")).toThrow(CatalogQueryError);
+    const message = catalogQueryError(() => getPlan(catalog, "e3", "not-a-category")).message;
+    expect(message).toMatch(/Known categories/);
+    expect(message).not.toContain("not-a-category");
+  });
+
+  it("should reject an overlong plan id without echoing it", () => {
+    const planId = "e".repeat(MAX_IDENTIFIER_LENGTH + 1);
+    const message = catalogQueryError(() => getPlan(catalog, planId)).message;
+    expect(message).toMatch(/at most 64 characters/);
+    expect(message).not.toContain(planId);
+  });
+
+  it("should reject an overlong category", () => {
+    const category = "c".repeat(MAX_IDENTIFIER_LENGTH + 1);
+    expect(() => getPlan(catalog, "e3", category)).toThrow(/at most 64 characters/);
   });
 });
 
@@ -106,6 +123,11 @@ describe("searchFeatures", () => {
   it("should reject an empty query", () => {
     expect(() => searchFeatures(catalog, "  ")).toThrow(CatalogQueryError);
   });
+
+  it("should reject an overlong query", () => {
+    const query = "a".repeat(MAX_SEARCH_QUERY_LENGTH + 1);
+    expect(() => searchFeatures(catalog, query)).toThrow(/at most 256 characters/);
+  });
 });
 
 describe("catalogInfo", () => {
@@ -116,3 +138,13 @@ describe("catalogInfo", () => {
     expect(info.plans).toHaveLength(catalog.plans.length);
   });
 });
+
+function catalogQueryError(run: () => unknown): CatalogQueryError {
+  try {
+    run();
+  } catch (error) {
+    if (error instanceof CatalogQueryError) return error;
+    throw error;
+  }
+  throw new Error("Expected a CatalogQueryError.");
+}

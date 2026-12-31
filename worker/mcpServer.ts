@@ -2,12 +2,23 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { Catalog } from "../lib/catalog";
 import { comparePlans } from "../lib/catalogComparison";
-import { catalogInfo, getPlan, listPlans, searchFeatures } from "../lib/catalogQueries";
+import {
+  MAX_IDENTIFIER_LENGTH,
+  MAX_SEARCH_QUERY_LENGTH,
+  catalogInfo,
+  getPlan,
+  listPlans,
+  searchFeatures,
+} from "../lib/catalogQueries";
 
 export const MCP_SERVER_NAME = "microsoft-licensing-decoder";
 export const MCP_SERVER_VERSION = "0.1.0";
 
 const READ_ONLY = { readOnlyHint: true, openWorldHint: false } as const;
+// Published as maxLength so clients see the limits; lib/catalogQueries enforces them too.
+const PLAN_ID = z.string().max(MAX_IDENTIFIER_LENGTH, "Plan id is too long.");
+const CATEGORY_ID = z.string().max(MAX_IDENTIFIER_LENGTH, "Category id is too long.");
+const SEARCH_QUERY = z.string().max(MAX_SEARCH_QUERY_LENGTH, "Search query is too long.");
 
 const INSTRUCTIONS = [
   "Answers Microsoft 365 licensing questions from a curated, versioned catalog",
@@ -64,8 +75,8 @@ export function createMcpServer(catalog: Catalog): McpServer {
       title: "Get plan",
       description: "All features of one plan (tier and limits), optionally filtered to one category.",
       inputSchema: {
-        plan_id: z.string().describe("Plan id, e.g. business-premium or e3"),
-        category: z.string().optional().describe("Category id from catalog_info, e.g. email"),
+        plan_id: PLAN_ID.describe("Plan id, e.g. business-premium or e3"),
+        category: CATEGORY_ID.optional().describe("Category id from catalog_info, e.g. email"),
       },
       annotations: READ_ONLY,
     },
@@ -79,8 +90,8 @@ export function createMcpServer(catalog: Catalog): McpServer {
       description:
         "What users gain and lose moving from one plan to another: feature changes with impact notes, price delta and transition guidance.",
       inputSchema: {
-        from_plan_id: z.string().describe("Current plan id"),
-        to_plan_id: z.string().describe("Target plan id"),
+        from_plan_id: PLAN_ID.describe("Current plan id"),
+        to_plan_id: PLAN_ID.describe("Target plan id"),
         include_unchanged: z.boolean().optional().describe("Also list features that stay the same"),
       },
       annotations: READ_ONLY,
@@ -97,7 +108,7 @@ export function createMcpServer(catalog: Catalog): McpServer {
       title: "Search features",
       description:
         "Find a capability by name or id (e.g. 'autopilot', 'conditional access') and see which plans include it.",
-      inputSchema: { query: z.string().describe("Words to match in the feature name or id") },
+      inputSchema: { query: SEARCH_QUERY.describe("Words to match in the feature name or id") },
       annotations: READ_ONLY,
     },
     ({ query }) => respond(() => searchFeatures(catalog, query)),

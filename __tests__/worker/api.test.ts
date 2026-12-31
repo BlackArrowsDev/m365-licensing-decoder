@@ -2,6 +2,7 @@
 import { describe, it, expect } from "vitest";
 import { parseCatalog } from "@/lib/catalog";
 import { loadCatalogSources } from "@/lib/plans";
+import { MAX_SEARCH_QUERY_LENGTH } from "@/lib/catalogQueries";
 import { handleApiRequest } from "@/worker/api";
 
 const catalog = parseCatalog(loadCatalogSources());
@@ -52,5 +53,11 @@ describe("handleApiRequest", () => {
   it("should reject writes and unknown paths", () => {
     expect(get("/api/plans", "POST").status).toBe(405);
     expect(get("/api/nope").status).toBe(404);
+  });
+
+  it("should reject an overlong search query with a 400", async () => {
+    const response = get(`/api/features?q=${"a".repeat(MAX_SEARCH_QUERY_LENGTH + 1)}`);
+    expect(response.status).toBe(400);
+    expect((await response.json()).error).toMatch(/at most/);
   });
 });
