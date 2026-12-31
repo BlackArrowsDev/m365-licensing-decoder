@@ -1,4 +1,4 @@
-import { SOLID_PILL } from "./solidFill";
+import { SOLID_PILL, THEME_PILL } from "./solidFill";
 import { resolveFeatureEnds, formatLimitValues } from "./migrationPresentation";
 import {
   OFFICE_ACCESS_FEATURE_ID,
@@ -35,16 +35,16 @@ export const INCLUSION_LABEL: Record<InclusionBadgeKind, string> = {
   "entra-plan1": "Entra ID Plan 1",
 };
 
-/** Solid pills: coloured fill, dark foreground. Shared with CalloutCard tongue labels. */
+/** Theme fills for inclusion badges. Shared with CalloutCard severity labels. */
 export const INCLUSION_BADGE_CLASSES: Record<InclusionBadgeKind, string> = {
-  included: SOLID_PILL.success,
-  partial: SOLID_PILL.warning,
-  "read-only": SOLID_PILL.warning,
-  reduced: SOLID_PILL.warning,
+  included: THEME_PILL.included,
+  partial: THEME_PILL.partial,
+  "read-only": THEME_PILL.partial,
+  reduced: THEME_PILL.partial,
   addon: SOLID_PILL.info,
   "not-included": SOLID_PILL.muted,
-  "included-limited": SOLID_PILL.warning,
-  "entra-plan1": SOLID_PILL.success,
+  "included-limited": THEME_PILL.partial,
+  "entra-plan1": THEME_PILL.included,
 };
 
 const INCLUSION_STYLE = INCLUSION_BADGE_CLASSES;
@@ -73,7 +73,7 @@ export function categoryInclusionHoverCopy(kind: InclusionBadgeKind): string | n
 
 /**
  * Category **parent row** badges: never show Entra marketing tiers ("Entra ID Free / Plan 1") —
- * those belong in expanded detail. Map them to **Included** (green).
+ * those belong in expanded detail. Map them to **Included**.
  */
 export function categoryHeaderInclusionPresentation(kind: InclusionBadgeKind): {
   label: string;

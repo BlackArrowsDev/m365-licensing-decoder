@@ -871,7 +871,11 @@ describe("FeatureComparisonTable", () => {
       />,
     );
 
-    await revealHover(screen.getByText("Partial"));
+    const partial = screen.getByText("Partial");
+    expect(partial.className).toContain("var(--foreground)");
+    expect(partial.className).not.toMatch(/bg-success|bg-warning|bg-danger/);
+
+    await revealHover(partial);
     expect(screen.getByRole("tooltip")).toHaveTextContent(
       "Not all features included or limits differ.",
     );
@@ -1722,6 +1726,8 @@ describe("FeatureComparisonTable", () => {
     const included = screen.getAllByText("Included")[0];
     expect(included).toHaveClass("rounded-[4px]", "px-2", "py-0.5", "text-xs");
     expect(included).not.toHaveClass("rounded-full");
+    expect(included.className).toContain("var(--brand-fill)");
+    expect(included.className).not.toMatch(/bg-success|bg-warning|bg-danger/);
 
     const count = screen.getByText("All rows");
     expect(count).toHaveClass("rounded-[4px]", "px-2", "py-0.5", "text-xs");

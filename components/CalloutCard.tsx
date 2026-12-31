@@ -1,25 +1,12 @@
 import type { ReactNode } from "react";
-import { SOLID_FILL_LABEL } from "@/lib/solidFill";
+import { CALLOUT_SEVERITY } from "@/lib/solidFill";
 
 export type CalloutSeverity = "low" | "warning" | "high";
 
-const SEVERITY_TOKEN: Record<CalloutSeverity, string> = {
-  low: "var(--semantic-success)",
-  warning: "var(--semantic-warning)",
-  high: "var(--semantic-danger)",
-};
-
-/** Darkest readable shade of each hue for the label text. */
-const LABEL_COLOR: Record<CalloutSeverity, string> = {
-  low: SOLID_FILL_LABEL.success,
-  warning: SOLID_FILL_LABEL.warning,
-  high: SOLID_FILL_LABEL.danger,
-};
-
 /**
  * Risk/compliance callout: a themed card (`brand-card`) with a severity
- * outline and a solid severity label in a header row. Status colors are
- * semantic, so they stay the same under every theme.
+ * outline and a solid severity label in a header row. Outline and label
+ * follow the theme fill, so they restyle with DESIGN.md.
  */
 export function CalloutCard({
   severity,
@@ -32,19 +19,18 @@ export function CalloutCard({
   children: ReactNode;
   className?: string;
 }) {
-  const token = SEVERITY_TOKEN[severity];
+  const tone = CALLOUT_SEVERITY[severity];
 
   return (
     <div
       data-testid="callout-card"
       className={`brand-card border-[1.5px] p-[var(--card-padding)] ${className}`.trim()}
-      style={{ borderColor: token }}
+      style={{ borderColor: tone.border }}
     >
       <div className="mb-4 flex">
         <span
           data-testid="callout-label"
-          className="brand-display inline-flex items-center rounded-[var(--button-radius)] px-3 py-1 text-[13px]"
-          style={{ background: token, color: LABEL_COLOR[severity] }}
+          className={`brand-display inline-flex items-center rounded-[var(--button-radius)] px-3 py-1 text-[13px] ${tone.label}`}
         >
           {label}
         </span>

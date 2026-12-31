@@ -28,6 +28,10 @@ const WARNING_PILL = "border border-warning bg-warning text-ink-on-warning";
 const DANGER_PILL = "border border-danger bg-danger text-ink-on-danger";
 const INFO_PILL = "border border-line-blue bg-line-blue text-line-blue-ink";
 const ADVISE_PILL = "border border-line-purple bg-line-purple text-line-purple-ink";
+const INCLUDED_PILL =
+  "border border-[var(--brand-fill)] bg-[var(--brand-fill)] text-[color:var(--brand-fill-ink)]";
+const PARTIAL_PILL =
+  "border border-[color-mix(in_srgb,var(--foreground)_18%,var(--surface))] bg-[color-mix(in_srgb,var(--foreground)_18%,var(--surface))] text-foreground";
 
 describe("inclusion badge solid fills", () => {
   it("should not use a transparent fill on any kind", () => {
@@ -36,18 +40,22 @@ describe("inclusion badge solid fills", () => {
     }
   });
 
-  it("should use the success token classes for included and entra", () => {
-    expect(INCLUSION_BADGE_CLASSES.included).toBe(SUCCESS_PILL);
-    expect(INCLUSION_BADGE_CLASSES["entra-plan1"]).toBe(SUCCESS_PILL);
-    expect(INCLUSION_FILL.included).toBe("var(--semantic-success)");
+  it("should use the theme brand fill for included and entra", () => {
+    expect(INCLUSION_BADGE_CLASSES.included).toBe(INCLUDED_PILL);
+    expect(INCLUSION_BADGE_CLASSES["entra-plan1"]).toBe(INCLUDED_PILL);
+    expect(INCLUSION_FILL.included).toBe("var(--brand-fill)");
+    expect(INCLUSION_BADGE_CLASSES.included).not.toMatch(/success|semantic-success/);
   });
 
-  it("should use the warning token classes for partial kinds", () => {
-    expect(INCLUSION_BADGE_CLASSES.partial).toBe(WARNING_PILL);
-    expect(INCLUSION_BADGE_CLASSES["read-only"]).toBe(WARNING_PILL);
-    expect(INCLUSION_BADGE_CLASSES.reduced).toBe(WARNING_PILL);
-    expect(INCLUSION_BADGE_CLASSES["included-limited"]).toBe(WARNING_PILL);
-    expect(INCLUSION_FILL.partial).toBe("var(--semantic-warning)");
+  it("should use a theme foreground mix for partial kinds", () => {
+    expect(INCLUSION_BADGE_CLASSES.partial).toBe(PARTIAL_PILL);
+    expect(INCLUSION_BADGE_CLASSES["read-only"]).toBe(PARTIAL_PILL);
+    expect(INCLUSION_BADGE_CLASSES.reduced).toBe(PARTIAL_PILL);
+    expect(INCLUSION_BADGE_CLASSES["included-limited"]).toBe(PARTIAL_PILL);
+    expect(INCLUSION_FILL.partial).toBe(
+      "color-mix(in srgb, var(--foreground) 18%, var(--surface))",
+    );
+    expect(INCLUSION_BADGE_CLASSES.partial).not.toMatch(/warning|semantic-warning/);
   });
 
   it("should use the line-blue token classes for the add-on badge", () => {
