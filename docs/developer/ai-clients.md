@@ -9,7 +9,9 @@ The Worker exposes the licensing catalog two ways:
 
 Both are read-only and answer from the YAML in `data/` that was bundled when the Worker was deployed.
 
-Replace `https://<your-worker>` below with your deployed URL (`npm run deploy` prints it) or `http://localhost:8787` while `npm run preview` is running. Hosted apps such as claude.ai and ChatGPT cannot reach `localhost`; deploy first, or use a local client.
+You don't need to deploy anything to use it. A public instance runs at `https://licensingdecoder.app`, so its MCP server is `https://licensingdecoder.app/mcp`. Deploy your own copy only if you want to change the data or run it on your own Cloudflare account; a fork has no access to the public instance.
+
+Replace `https://<your-worker>` below with `https://licensingdecoder.app`, your deployed URL (`npm run deploy` prints it) or `http://localhost:8787` while `npm run preview` is running. Hosted apps such as claude.ai and ChatGPT cannot reach `localhost`; deploy first, or use a local client.
 
 ## MCP tools
 
