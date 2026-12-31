@@ -15,7 +15,7 @@ Use **Report an issue** in the app (it fills in the plans and feature you were l
 
 ## Changing code
 
-- Node 22 (`.nvmrc`). Run `npm ci`, then `npm run dev`.
+- Use the Node version in `.nvmrc` (`nvm install && nvm use`). Run `make install`, then `make dev`. `make` stops with a message if your Node doesn't match.
 - Write the test first. Tests live in `__tests__/`, mirroring the source path.
 - Shared, framework-free logic goes in `lib/`. The Worker in `worker/` must only import from `lib/` and `data/`.
 - UI work follows [`DESIGN.md`](DESIGN.md). User-facing words follow [`COPY-voice.md`](COPY-voice.md).

@@ -11,6 +11,7 @@ Everything you need to work in this codebase — setup, workflows, and conventio
 | [Project Structure](#project-structure) | Where things live and why |
 | [Configuration](#configuration) | Environment variables and config |
 | [Deploy to Cloudflare Workers](deploy-workers.md) | Wrangler deploy, Git-connected builds, custom domains, routing |
+| [Keeping dependencies current](dependency-updates.md) | Renovate update PRs, where versions live, `make check-node` / `make outdated` |
 | [Connect an AI client](ai-clients.md) | MCP tools, client setup (Claude, ChatGPT, Cursor, VS Code, …), JSON API |
 | [Report an issue](report-issue.md) | In-app form that opens a prefilled GitHub issue |
 | [Theming with DESIGN.md](theming.md) | `npm run theme`: rebrand colors, fonts and radii from a DESIGN.md |
@@ -52,6 +53,7 @@ All common tasks are available via `make`. Run `make help` to see the full list.
 
 | Command | Description |
 |---------|-------------|
+| `make check-node` | Fail unless the active Node matches `.nvmrc` (every target below runs it first) |
 | `make install` | Install npm dependencies |
 | `make dev` | Next.js dev server on :3000 (UI only) |
 | `make worker-dev` | Build, then run the Worker on :8787 (site + `/api` + `/mcp`) |
@@ -66,6 +68,7 @@ All common tasks are available via `make`. Run `make help` to see the full list.
 | `npm run theme -- <DESIGN.md>` | Apply a brand theme to `app/theme.css` and `app/themeFonts.ts` (`--reset` to undo) |
 | `make ci` | Full CI locally (lint → typecheck → test → validate-data → build) |
 | `make clean` | Remove build artifacts and caches |
+| `make outdated` | List dependencies with newer versions (see [dependency updates](dependency-updates.md)) |
 | `make deploy` | Build and deploy the Worker (`wrangler login` first) |
 
 ## Development Workflow
