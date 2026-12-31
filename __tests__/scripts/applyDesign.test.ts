@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, it, expect } from "vitest";
@@ -51,5 +51,27 @@ describe("npm run theme", () => {
 
   it("should fail with a readable message for a file without tokens", () => {
     expect(() => run([path.join(process.cwd(), "README.md"), "--out", out])).toThrow(/front matter/);
+  });
+
+  it("should render DESIGN.md terminal controls as visible escapes", () => {
+    const maliciousDesign = path.join(mkdtempSync(path.join(tmpdir(), "theme-controls-")), "DESIGN.md");
+    writeFileSync(maliciousDesign, String.raw`---
+name: "Theme\u001b]52;c;clipboard\u0007\r\nName"
+colors:
+  primary: "#2563eb"
+  ink: "#0f172a"
+typography:
+  body:
+    fontFamily: "Brand\u009b31m, sans-serif"
+---
+`);
+
+    const log = run([maliciousDesign, "--out", out]);
+    expect(log).toContain(String.raw`Theme\u001b]52;c;clipboard\u0007\u000d\u000aName`);
+    expect(log).toContain(String.raw`open lookalike for Brand\u009b31m`);
+    expect(log).not.toContain("\u001b");
+    expect(log).not.toContain("\u0007");
+    expect(log).not.toContain("\r");
+    expect(log).not.toContain("\u009b");
   });
 });
