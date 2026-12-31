@@ -90,7 +90,7 @@ describe("Frontline and E1 licensing corrections (2026-09-01)", () => {
       expect(feature(f1, "sharepoint-service-plan").limits?.plan).toBe("Kiosk");
       expect(feature(f1, "sharepoint").tier).toBe("kiosk");
       expect(feature(f1, "sharepoint").limits?.storage).toBe(
-        "1 TB (F-tier licences do not add per-user storage)",
+        "1 TB (F-tier licenses do not add per-user storage)",
       );
       expect(feature(f1, "office-desktop").tier).toBe("not-included");
     });
@@ -143,7 +143,7 @@ describe("Frontline and E1 licensing corrections (2026-09-01)", () => {
     it("should use the flat F-tier SharePoint pool and declare the Kiosk service plan", () => {
       expect(feature(f3, "sharepoint").tier).toBe("kiosk");
       expect(feature(f3, "sharepoint").limits?.storage).toBe(
-        "1 TB (F-tier licences do not add per-user storage)",
+        "1 TB (F-tier licenses do not add per-user storage)",
       );
       expect(feature(f3, "sharepoint-service-plan").tier).toBe("kiosk");
       expect(feature(f3, "sharepoint-service-plan").limits?.plan).toBe("Kiosk");

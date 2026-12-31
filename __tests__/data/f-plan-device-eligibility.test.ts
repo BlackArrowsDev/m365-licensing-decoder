@@ -5,11 +5,11 @@ import { getResearchCallouts } from "@/lib/transitionResearch";
 
 const DEVICE_LIMIT =
   "Limited to devices with integrated screens smaller than 10.9 inches.";
-const ELIGIBILITY_HEADING = "Confirm Frontline licence eligibility";
+const ELIGIBILITY_HEADING = "Confirm Frontline license eligibility";
 const ELIGIBILITY_BODY =
-  "Frontline Worker licences can only be assigned to users who meet at least one of Microsoft's four eligibility conditions. The common paths are a primary device with a single screen smaller than 10.9 inches, or a primary work device shared with other licensed Frontline Worker users. Confirm which users qualify before you plan the move. A desk-based worker on a large single-user device does not qualify.";
+  "Frontline Worker licenses can only be assigned to users who meet at least one of Microsoft's four eligibility conditions. The common paths are a primary device with a single screen smaller than 10.9 inches, or a primary work device shared with other licensed Frontline Worker users. Confirm which users qualify before you plan the move. A desk-based worker on a large single-user device does not qualify.";
 
-describe("F-plan device limits and licence eligibility", () => {
+describe("F-plan device limits and license eligibility", () => {
   const plans = loadAllPlans();
   const tiers = loadTiers();
 

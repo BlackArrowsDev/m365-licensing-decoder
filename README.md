@@ -2,6 +2,8 @@
 
 Compare Microsoft 365 plans and see exactly what changes when you move users from one license to another: features gained and lost, limits, price difference, and a plain-language risk summary.
 
+**Live demo:** [licensingdecoder.app](https://licensingdecoder.app)
+
 It ships as one **Cloudflare Worker** that serves:
 
 - **The web app**: a static Next.js site (compare, license advisor, plan-to-plan migration pages).
