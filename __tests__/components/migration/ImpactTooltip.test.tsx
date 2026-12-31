@@ -62,13 +62,31 @@ describe("ImpactTooltip", () => {
       "px-2",
       "py-0.5",
       "text-xs",
-      "bg-warning",
-      "text-ink-on-warning",
+      "bg-surface",
+      "text-foreground",
     );
     expect(high).not.toHaveClass("rounded-full");
+    expect(high.className).not.toMatch(/bg-warning|text-ink-on-warning|border-warning/);
 
     const userImpact = screen.getByText("User Impact");
     expect(userImpact).toHaveClass("rounded-[4px]", "text-foreground", "text-xs");
     expect(userImpact.className).not.toMatch(/text-accent|bg-accent|text-\[#|bg-\[#/);
+  });
+
+  it("should render a regression tag on the theme fill", () => {
+    render(
+      <ImpactTooltipCard
+        impact={{ ...impact, isRegression: true }}
+        onOpenDrawer={null}
+        placement="left"
+        style={{}}
+        onShow={() => {}}
+        onHide={() => {}}
+      />,
+    );
+
+    const regression = screen.getByText("Regression");
+    expect(regression).toHaveClass("bg-surface", "text-foreground");
+    expect(regression.className).not.toMatch(/bg-warning|text-ink-on-warning/);
   });
 });

@@ -3,7 +3,7 @@
  *
  * The CalloutCard severity label, inclusion badges, savings
  * chips, and impact pills use these tokens so "solid" means one thing.
- * Included / Partial / Risk labels follow the theme fill, not status hues.
+ * Included / Partial / Risk labels and impact tags follow the theme fill.
  */
 
 export const SOLID_FILL_LABEL = {
@@ -82,4 +82,15 @@ export const SOLID_PILL = {
   accent: MUTED_TILE_CLASS,
   purple: MUTED_TILE_CLASS,
   advise: "border border-line-purple bg-line-purple text-line-purple-ink",
+} as const;
+
+/** Impact severity, kind, and regression tags follow the theme fills. */
+export const IMPACT_PILL = {
+  critical: THEME_PILL.included,
+  high: THEME_PILL.partial,
+  medium: THEME_PILL.quiet,
+  low: SOLID_PILL.muted,
+  breaking: THEME_PILL.included,
+  downgrade: THEME_PILL.partial,
+  regression: THEME_PILL.partial,
 } as const;

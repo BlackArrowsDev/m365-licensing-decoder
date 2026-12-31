@@ -55,6 +55,12 @@ describe("LandingHub", () => {
     expect(container.querySelector("img")).not.toBeInTheDocument();
   });
 
+  it("should not draw arrows on the three module cards", () => {
+    const { container } = render(<LandingHub />);
+
+    expect(container.querySelectorAll("svg")).toHaveLength(0);
+  });
+
   it("should take the hero panel, headline and grid spacing from theme tokens", () => {
     const { container } = render(<LandingHub />);
 

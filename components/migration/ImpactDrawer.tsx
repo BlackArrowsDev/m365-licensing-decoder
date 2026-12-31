@@ -11,7 +11,7 @@ import {
   type PurchaseOption,
 } from "@/lib/pricingDisplay";
 import type { ImpactSeverity, ImpactType } from "@/lib/types";
-import { SOLID_PILL } from "@/lib/solidFill";
+import { IMPACT_PILL } from "@/lib/solidFill";
 
 function cn(...parts: (string | false | undefined | null)[]): string {
   return parts.filter(Boolean).join(" ");
@@ -35,16 +35,7 @@ const IMPACT_TILE_CLASS =
   "inline-flex items-center rounded-[4px] px-2 py-0.5 text-xs font-semibold leading-none";
 
 function severityClasses(severity: ImpactSeverity): string {
-  switch (severity) {
-    case "critical":
-      return "bg-danger text-ink-on-danger";
-    case "high":
-      return "bg-warning text-ink-on-warning";
-    case "medium":
-      return "border border-warning text-status-warning-text";
-    case "low":
-      return SOLID_PILL.muted;
-  }
+  return IMPACT_PILL[severity];
 }
 
 // ─── Impact type icons ────────────────────────────────────────────────────────
@@ -278,12 +269,12 @@ function DrawerContent({
                 </span>
               )}
               {impact.kind === "breaking" && (
-                <span className={`${IMPACT_TILE_CLASS} bg-danger text-ink-on-danger`}>
+                <span className={`${IMPACT_TILE_CLASS} ${IMPACT_PILL.breaking}`}>
                   Breaking Change
                 </span>
               )}
               {impact.kind === "downgrade" && (
-                <span className={`${IMPACT_TILE_CLASS} bg-warning text-ink-on-warning`}>
+                <span className={`${IMPACT_TILE_CLASS} ${IMPACT_PILL.downgrade}`}>
                   Capability Reduced
                 </span>
               )}
@@ -311,8 +302,8 @@ function DrawerContent({
 
           {/* Regression callout */}
           {impact.isRegression && (
-            <div className="rounded-lg border border-orange-500/40 bg-orange-950/20 px-4 py-3">
-              <p className="mb-1 flex items-center gap-2 text-sm font-semibold text-orange-300">
+            <div className="rounded-lg border border-border bg-page px-4 py-3">
+              <p className="mb-1 flex items-center gap-2 text-sm font-semibold text-foreground">
                 <svg className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 20 20" aria-hidden>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M10 3L2 17h16L10 3zm0 5v4m0 2v1" />
                 </svg>
@@ -320,7 +311,7 @@ function DrawerContent({
               </p>
               <p className="text-xs leading-relaxed text-muted-foreground">
                 This transition moves to a nominally higher plan yet reduces this capability.
-                Review carefully before proceeding — the impact is counterintuitive.
+                Review carefully before proceeding. The impact is counterintuitive.
               </p>
             </div>
           )}

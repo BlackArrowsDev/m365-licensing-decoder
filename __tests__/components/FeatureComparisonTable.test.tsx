@@ -1129,6 +1129,10 @@ describe("FeatureComparisonTable", () => {
     const callout = screen.getByRole("note");
     expect(callout).toHaveTextContent(/See impact/);
     expect(callout.querySelector("span.h-2.w-2")).toBeNull();
+    expect(callout).toHaveClass("text-foreground");
+    expect(callout.className).not.toMatch(
+      /text-status-danger-text|text-status-warning-text|text-status-success-text/,
+    );
   });
 
   it("should place See impact on its own line below the feature name", () => {

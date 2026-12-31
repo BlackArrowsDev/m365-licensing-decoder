@@ -1073,25 +1073,20 @@ function RowImpactCallout({
   const hasDetail = !!(
     impact.userFacingNote || impact.adminFacingNote || impact.complianceFacingNote
   );
-  const textColor =
-    impact.kind === "breaking"
-      ? riskProfileTextClass("breaking")
-      : riskProfileTextClass("downgrade");
-
   const calloutContent = (
-    <div className={cn("text-xs font-medium leading-snug", textColor)} role="note">
+    <div className="text-xs font-medium leading-snug text-foreground" role="note">
       {hasDetail && onOpenDrawer ? (
         <button
           type="button"
           onClick={onOpenDrawer}
-          className={cn("underline-offset-2 hover:underline", textColor)}
+          className="text-foreground underline-offset-2 hover:underline"
         >
           See impact
         </button>
       ) : impact.linkToDisclaimer ? (
         <a
           href="#licensing-disclaimer"
-          className={cn("underline-offset-2 hover:underline", textColor)}
+          className="text-foreground underline-offset-2 hover:underline"
         >
           See impact
           <span className="sr-only">(jump to licensing disclaimer)</span>
